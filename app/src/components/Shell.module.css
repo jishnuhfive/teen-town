@@ -1,0 +1,314 @@
+/* src/components/Shell.module.css */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: 0 var(--gutter);
+  padding-top: env(safe-area-inset-top);
+  background: linear-gradient(var(--cream) 55%, rgba(255, 248, 236, 0));
+  pointer-events: none;
+}
+.header > * { pointer-events: auto; }
+:global(html[data-contrast="high"]) .header { background: #fff; border-bottom: 2px solid #000; }
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  font-optical-sizing: auto;
+  border-radius: var(--r-pill);
+  padding-right: var(--s2);
+}
+.headerRight { display: flex; gap: var(--s2); }
+.headBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.headBtn svg { width: 20px; height: 20px; }
+.headBtn[aria-expanded="true"] { background: var(--sun); }
+.headBtn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+@media (max-width: 479px) {
+  .headBtn { padding: 0; width: 44px; }
+  .headBtnText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+.main:focus { outline: none; }
+
+.footer {
+  max-width: calc(var(--max) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter) calc(var(--tabbar-h) + var(--s6) + env(safe-area-inset-bottom));
+  margin-top: calc(-1 * (var(--tabbar-h) + var(--s5)));
+  font-size: var(--fs-small);
+  color: var(--ink-soft);
+}
+.footer p { max-width: none; }
+/* On the 3D town the footer is a small card in the corner (wide screens) — phones see it in About. */
+.footer[data-town="3d"] {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--tabbar-h) + 28px);
+  z-index: 10;
+  margin: 0;
+  padding: 8px 12px;
+  max-width: 300px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--ink);
+}
+@media (max-width: 1179px) {
+  .footer[data-town="3d"] { display: none; }
+}
+
+/* — Tab bar — */
+.tabbar {
+  position: fixed;
+  z-index: 40;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+}
+@media (min-width: 640px) {
+  .tabbar {
+    left: 50%;
+    right: auto;
+    bottom: 16px;
+    width: 560px;
+    transform: translateX(-50%);
+    border: 2px solid var(--ink);
+    border-radius: var(--r-pill);
+    box-shadow: 0 5px 0 var(--ink), var(--lift);
+    padding: 4px;
+  }
+}
+.tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 0;
+}
+.pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: var(--r-pill);
+  background: var(--sun);
+  border: 1.5px solid var(--ink);
+  transition: transform 300ms var(--ease-pop), width 300ms var(--ease-pop), opacity var(--t-fast);
+  pointer-events: none;
+}
+.tabs li { position: relative; }
+.tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 60px;
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.tab svg { width: 24px; height: 24px; stroke-width: 1.6; }
+.tab[aria-current="page"] { font-weight: 800; }
+@media (hover: hover) {
+  .tab:hover:not([aria-current]) { background: rgba(255, 194, 71, 0.25); }
+}
+
+/* — Settings sheet — */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(30, 43, 36, 0.4);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+@media (min-width: 640px) { .backdrop { align-items: center; } }
+.sheet {
+  width: min(520px, 100%);
+  max-height: 92svh;
+  overflow-y: auto;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  padding: var(--s5) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom));
+  display: grid;
+  gap: var(--s4);
+}
+@media (min-width: 640px) { .sheet { border-radius: var(--r-sheet); } }
+.sheetTop { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); }
+
+.seg { border: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.segLegend { font-weight: 800; padding: 0; margin-bottom: 6px; }
+.segRow { display: flex; flex-wrap: wrap; gap: 6px; }
+.segBtn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--forest);
+  background: var(--paper);
+  color: var(--forest);
+  font-weight: 700;
+}
+.segBtn[aria-pressed="true"] { background: var(--forest); color: var(--cream); }
+
+.switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  min-height: 44px;
+  cursor: pointer;
+}
+.switchText { display: grid; }
+.switchLabel { font-weight: 800; }
+.switch input { position: absolute; opacity: 0; width: 52px; height: 32px; right: 0; margin: 0; cursor: pointer; }
+.switchTrack {
+  flex: none;
+  width: 52px;
+  height: 32px;
+  border-radius: 99px;
+  border: 2px solid var(--ink);
+  background: var(--sand);
+  position: relative;
+  transition: background var(--t-med);
+}
+.switchThumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  transition: transform var(--t-med) var(--ease-pop);
+}
+.switch input:checked + .switchTrack { background: var(--forest); }
+.switch input:checked + .switchTrack .switchThumb { transform: translateX(20px); }
+.switch input:focus-visible + .switchTrack { outline: 3px solid var(--forest); outline-offset: 3px; }
+
+.presenter {
+  justify-self: start;
+  min-height: 44px;
+  border: none;
+  background: none;
+  color: var(--forest);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0;
+  text-align: left;
+}
+
+/* — Pip's bubble — */
+.bubble {
+  position: fixed;
+  z-index: 20;
+  left: 12px;
+  right: 12px;
+  bottom: calc(210px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  max-width: 360px;
+  padding: 8px 6px 8px 10px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 20px 20px 20px 6px;
+  box-shadow: 0 4px 0 var(--ink);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+@media (min-width: 640px) {
+  .bubble { left: 24px; right: auto; bottom: 104px; }
+}
+@media (min-width: 640px) and (max-width: 1099px) {
+  .bubble { bottom: 168px; }
+}
+.bubble p { flex: 1; }
+.bubblePip { flex: none; }
+.bubbleClose {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  border-radius: 50%;
+}
+.bubbleClose svg { width: 18px; height: 18px; }
+
+/* — Toasts — */
+.toasts {
+  position: fixed;
+  z-index: 70;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: var(--s2);
+  justify-items: center;
+  pointer-events: none;
+  width: max-content;
+  max-width: calc(100% - 32px);
+}
+@media (min-width: 640px) { .toasts { bottom: 104px; } }
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: 8px 18px 8px 8px;
+  background: var(--forest-deep);
+  color: var(--cream);
+  border-radius: var(--r-pill);
+  font-weight: 700;
+  box-shadow: var(--lift);
+  animation: rise 0.5s var(--ease-out) both;
+}
+.toast :global(svg) { color: var(--forest); }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); filter: blur(8px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0px); }
+}
+:global(body:has([data-panel])) .footer[data-town="3d"] { display: none; }

@@ -1,0 +1,33 @@
+/* src/components/ResourceCard.module.css */
+.card { display: grid; gap: var(--s4); align-content: start; }
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s3); flex-wrap: wrap; }
+.name { font-size: 1.35rem; line-height: 1.2; }
+.org { color: var(--ink-soft); font-weight: 600; font-size: var(--fs-small); }
+.block { display: grid; gap: var(--s2); }
+.sub { font-family: var(--font-body); font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+.sub4 { font-family: var(--font-body); font-size: 1rem; font-weight: 800; margin-top: var(--s2); }
+.list { margin: 0; padding-left: 1.2em; display: grid; gap: 2px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.state { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.hours { border-collapse: collapse; font-size: 0.95rem; }
+.hours th { text-align: left; font-weight: 700; padding: 2px 16px 2px 0; }
+.hours td { font-variant-numeric: tabular-nums; }
+
+.contact { display: grid; gap: var(--s2); margin: 0; }
+.field { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--s2); }
+.field dt { font-weight: 700; }
+.field dd { margin: 0; overflow-wrap: anywhere; }
+.field a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.field a svg { width: 18px; height: 18px; flex: none; }
+
+.checks { border: none; padding: 0; display: grid; gap: 4px; }
+.check { display: flex; align-items: center; gap: var(--s3); min-height: 44px; cursor: pointer; }
+.check input { width: 22px; height: 22px; accent-color: var(--forest); flex: none; }
+
+.source { font-size: var(--fs-small); color: var(--ink-soft); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.heart { display: inline-flex; }
+.heart[data-on="true"] { color: #c2412d; }
+@media (max-width: 400px) {
+  .field { grid-template-columns: 1fr; gap: 0; }
+}

@@ -1,0 +1,202 @@
+// src/pages/Lunch.tsx
+// The real weekly school lunch menu: a week strip, a hero card for the chosen day, one plate card per group,
+// a vegetarian toggle, search, + Plan buttons, milk, and the source. A day with no menu never guesses.
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Split } from "../components/Split";
+import { IconCheck, IconChevron, IconPlus, IconSearch, PeachLogo } from "../components/Icons";
+import { MENU, MILK, SCHOOL, parseItem } from "../data/menu";
+import { addDays, fmtLongDay, fmtShort, fmtWeek, fromIso, iso, mondayOf, weekDates, DAYS } from "../lib/dates";
+import { progress } from "../lib/store";
+import { earn } from "../lib/stamps";
+import { task, track } from "../lib/track";
+import { usePageReveal } from "../lib/reveal";
+import { useGo } from "../lib/nav";
+import css from "./Lunch.module.css";
+
+// Decoration only: a coloured stripe per group.
+const STRIPE: Record<string, string> = {
+  Entree: "#FF8A5B", "Chef Selection Crispy Chicken Basket": "#FFC247", "Chef Selection Hot Sandwich": "#E5603A",
+  Vegetarian: "#5FB46F", Fruit: "#F6A5B0", "Fruit Juice": "#FF9F43", Vegetable: "#3E8E5A", Bonus: "#BFE6F7",
+  Grain: "#E9D8B4", New: "#2D7FF9",
+};
+const MENU_DATES = Object.keys(MENU).filter((d) => !MENU[d]!.closed).sort();
+const nextMenuDay = (after: string) => MENU_DATES.find((d) => d > after) ?? null;
+
+export default function Lunch() {
+  const [today] = useState(() => iso(new Date()));
+  const go = useGo();
+  const todayDate = fromIso(today);
+  const weekend = todayDate.getDay() === 0 || todayDate.getDay() === 6;
+  const [monday, setMonday] = useState(() => mondayOf(todayDate));
+  const [selected, setSelected] = useState(() => (weekend ? iso(mondayOf(todayDate)) : today));
+  const [vegOnly, setVegOnly] = useState(false);
+  const [query, setQuery] = useState("");
+  const plan = progress.use().plan;
+  const root = useRef<HTMLDivElement>(null);
+  usePageReveal(root);
+
+  const days = weekDates(monday);
+  const day = MENU[selected];
+  const selDate = fromIso(selected);
+
+  useEffect(() => { track("lunch-view"); earn("menu"); }, []);
+  // Time on task: the first time today's entrees are on screen, "find today's lunch" is done.
+  useEffect(() => {
+    if (selected === today && day?.groups.Entree?.length) task.stop("find-lunch");
+  }, [selected, today, day]);
+
+  const groups = useMemo(() => {
+    if (!day || day.closed) return [];
+    const q = query.trim().toLowerCase();
+    return Object.entries(day.groups)
+      .map(([g, items]) => ({ g, items: items.map((i) => parseItem(i, g)).filter((i) => (!vegOnly || i.veg) && (!q || i.name.toLowerCase().includes(q))) }))
+      .filter((x) => x.items.length);
+  }, [day, vegOnly, query]);
+
+  const moveWeek = (n: number) => {
+    const m = addDays(monday, 7 * n);
+    setMonday(m);
+    setSelected(iso(m));
+  };
+  const chips = useRef<(HTMLButtonElement | null)[]>([]);
+  const onStripKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    const k = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : e.key === "Home" ? -i : e.key === "End" ? 4 - i : 0;
+    if (!k) return;
+    e.preventDefault();
+    const j = Math.max(0, Math.min(4, i + k));
+    setSelected(days[j]!);
+    chips.current[j]?.focus();
+  };
+
+  const toggle = (name: string) => {
+    const has = (plan[selected] ?? []).includes(name);
+    progress.set((s) => ({ plan: { ...s.plan, [selected]: has ? (s.plan[selected] ?? []).filter((x) => x !== name) : [...(s.plan[selected] ?? []), name] } }));
+    if (!has) { track("plan-add"); earn("plan"); }
+  };
+
+  const next = nextMenuDay(selected);
+  const heroTitle = selected === today ? `Today at ${SCHOOL.name}` : `${fmtLongDay(selDate)} at ${SCHOOL.name}`;
+
+  return (
+    <div className="page" ref={root}>
+      <div className="page-head">
+        <h1 aria-label="School lunch"><Split text="School lunch" /></h1>
+        <p className="lede">The {SCHOOL.district} menu for {SCHOOL.name}, day by day. Add what you like to your plan.</p>
+      </div>
+
+      <section className={css.week} aria-labelledby="week-title" data-rise>
+        <div className={css.weekHead}>
+          <button type="button" className="icon-btn" onClick={() => moveWeek(-1)} aria-label="Previous week"><IconChevron dir="left" /></button>
+          <h2 id="week-title" className={css.weekTitle}>{fmtWeek(monday)}</h2>
+          <button type="button" className="icon-btn" onClick={() => moveWeek(1)} aria-label="Next week"><IconChevron /></button>
+        </div>
+        <div className={css.strip} role="tablist" aria-label="Days of the week">
+          {days.map((d, i) => {
+            const date = fromIso(d);
+            const isSel = d === selected;
+            return (
+              <button
+                key={d}
+                ref={(el) => { chips.current[i] = el; }}
+                type="button"
+                role="tab"
+                aria-selected={isSel}
+                aria-controls="day-panel"
+                tabIndex={isSel ? 0 : -1}
+                className={css.dayChip}
+                data-today={d === today || undefined}
+                onClick={() => setSelected(d)}
+                onKeyDown={(e) => onStripKey(e, i)}
+              >
+                <span className={css.dayName}>{DAYS[date.getDay()]}</span>
+                <span className={css.dayNum}>{date.getDate()}</span>
+                {d === today && <span className="visually-hidden">(today)</span>}
+              </button>
+            );
+          })}
+        </div>
+        {weekend && monday.getTime() === mondayOf(todayDate).getTime() && (
+          <p className="small muted">There is no school lunch at the weekend. Here is the week ahead.</p>
+        )}
+      </section>
+
+      <section id="day-panel" role="tabpanel" aria-labelledby="day-title" className={css.day}>
+        <div className={`card ${css.hero}`} data-rise>
+          <p className={css.heroKicker}>{fmtShort(selDate)}</p>
+          <h2 id="day-title" className={css.heroTitle}>{heroTitle}</h2>
+          {day && !day.closed && day.groups.Entree && (
+            <p className={css.heroLine}>On the menu: {day.groups.Entree.slice(0, 3).map((i) => parseItem(i, "Entree").name).join(", ")}{day.groups.Entree.length > 3 ? " and more" : ""}.</p>
+          )}
+        </div>
+
+        {!day || day.closed ? (
+          <div className={`card ${css.empty}`} data-rise>
+            <PeachLogo width={72} height={72} />
+            <div>
+              <h3>{day?.closed ?? "We don't have the menu for this day yet."}</h3>
+              <p>Pip only shows menus we have checked. We never guess.</p>
+              {next && (
+                <button type="button" className="btn btn--sun btn--small" onClick={() => { const n = fromIso(next); setMonday(mondayOf(n)); setSelected(next); }}>
+                  See {fmtShort(fromIso(next))}
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className={css.tools}>
+              <label className={css.vegToggle}>
+                <input type="checkbox" checked={vegOnly} onChange={(e) => setVegOnly(e.target.checked)} />
+                <span>Vegetarian only</span>
+              </label>
+              <label className={css.search}>
+                <span className="visually-hidden">Search this day's menu</span>
+                <IconSearch aria-hidden="true" />
+                <input className="input" type="search" placeholder="Search this day (for example, pizza)" value={query} onChange={(e) => setQuery(e.target.value)} />
+              </label>
+            </div>
+            {groups.length === 0 && <p className={css.none} role="status">Nothing matches. Try another word, or turn off "Vegetarian only".</p>}
+            <div className={css.grid}>
+              {groups.map(({ g, items }) => (
+                <section key={g} className={`card ${css.plate}`} aria-labelledby={`g-${g}`} data-rise>
+                  <span className={css.stripe} style={{ background: STRIPE[g] ?? "#FF8A5B" }} aria-hidden="true" />
+                  <h3 id={`g-${g}`} className={css.group}>{g}</h3>
+                  <ul className={css.items}>
+                    {items.map((it) => {
+                      const added = (plan[selected] ?? []).includes(it.name);
+                      return (
+                        <li key={it.name} className={css.item}>
+                          <span className={css.itemName}>
+                            {it.name}
+                            {it.veg && <span className={css.veg} aria-label="Vegetarian" role="img">Veg</span>}
+                          </span>
+                          <button
+                            type="button"
+                            className={css.plus}
+                            aria-pressed={added}
+                            aria-label={`${added ? "Remove" : "Add"} ${it.name} ${added ? "from" : "to"} my plan for ${fmtShort(selDate)}`}
+                            onClick={() => toggle(it.name)}
+                          >
+                            {added ? <IconCheck /> : <IconPlus />}
+                            <span aria-hidden="true">{added ? "Planned" : "Plan"}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          </>
+        )}
+
+        <div className={`card ${css.milk}`} data-rise>
+          <p><strong>Milk is served every day:</strong> {MILK.join(", ")}.</p>
+          <p className="small muted">Condiments and sauces are served too. Menus can change.</p>
+          <p className="small">Source: {SCHOOL.source}. Menu typed from the district's menu pages; check the district menu if something looks different.</p>
+          <button type="button" className="btn btn--ghost btn--small" onClick={() => go("/plan")}>See my plan</button>
+        </div>
+      </section>
+    </div>
+  );
+}

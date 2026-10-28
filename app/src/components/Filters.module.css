@@ -1,0 +1,64 @@
+/* src/components/Filters.module.css */
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+}
+.root[data-floating] {
+  background: var(--glass);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-card);
+  padding: var(--s2) var(--s3);
+  box-shadow: var(--lift);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0; }
+
+.chip {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--forest);
+  background: var(--paper);
+  color: var(--forest);
+  font-size: var(--fs-button);
+  font-weight: 700;
+  line-height: 1;
+}
+/* The fill wipes in from left to right when the chip turns on. */
+.fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--forest);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 180ms var(--ease-out);
+}
+.chip[aria-pressed="true"] { color: var(--cream); }
+.chip[aria-pressed="true"] .fill { clip-path: inset(0 0 0 0); }
+.tick { display: none; }
+.tick svg { width: 18px; height: 18px; }
+.chip[aria-pressed="true"] .tick { display: inline-flex; }
+@media (hover: hover) {
+  .chip:hover { border-color: var(--forest-deep); }
+}
+
+.count { font-weight: 700; font-size: var(--fs-small); color: var(--ink); margin: 0; }
+.clear {
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  background: none;
+  color: var(--forest);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

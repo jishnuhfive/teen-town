@@ -1,0 +1,140 @@
+/* src/components/TownCanvas.module.css — the fixed WebGL layer, the sky behind it and the floating place labels. */
+.root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--sky-top, #4aa8f0), var(--sky-bottom, #d9f1ff));
+}
+
+.stars {
+  position: absolute;
+  inset: 0 0 35% 0;
+  opacity: var(--stars, 0);
+  transition: opacity 0.6s;
+  background:
+    radial-gradient(1.5px 1.5px at 4% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 11% 34%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 17% 8%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 22% 52%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 28% 21%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 33% 6%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 38% 40%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 44% 15%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 49% 60%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 53% 28%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 58% 4%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 63% 46%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 67% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 72% 64%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 76% 10%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 81% 36%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 85% 24%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 89% 55%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 93% 7%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 97% 42%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 8% 70%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 41% 74%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 60% 82%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 91% 78%, #fff 50%, transparent 51%);
+}
+
+.host {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+/* Tilt-shift: blurred bands at the top and bottom make the town read as a miniature. */
+.tiltTop,
+.tiltBottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14vh;
+  pointer-events: none;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.tiltTop {
+  top: 0;
+  mask-image: linear-gradient(#000, transparent);
+  -webkit-mask-image: linear-gradient(#000, transparent);
+}
+.tiltBottom {
+  bottom: 0;
+  mask-image: linear-gradient(transparent, #000);
+  -webkit-mask-image: linear-gradient(transparent, #000);
+}
+:global(html[data-contrast="high"]) .tiltTop,
+:global(html[data-contrast="high"]) .tiltBottom { display: none; }
+
+.labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--ink);
+  background: rgba(255, 248, 236, 0.92);
+  color: var(--ink);
+  font: 700 0.875rem/1 var(--font-body);
+  white-space: nowrap;
+  box-shadow: 0 4px 0 var(--ink);
+  opacity: 0;
+  transition: opacity 200ms, background var(--t-fast);
+  margin-top: -6px;
+}
+.label[aria-pressed="true"] { background: var(--sun); }
+@media (hover: hover) {
+  .label:hover { background: #fff; }
+  .label[aria-pressed="true"]:hover { background: var(--sun); }
+}
+:global(html[data-contrast="high"]) .label { background: #fff; box-shadow: none; }
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--butter);
+  box-shadow: 0 0 0 2px var(--butter-ink);
+  outline: 1.5px dashed var(--butter-ink);
+  outline-offset: 2px;
+}
+.label[data-state="open"] .dot {
+  background: var(--open-dot);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--open-dot);
+  outline: none;
+}
+.label[data-state="closed"] .dot {
+  background: var(--closed-dot);
+  box-shadow: none;
+  outline: none;
+  border-radius: 2px; /* a square: shape as well as colour */
+}
+
+.status {
+  display: none;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+@media (min-width: 640px) {
+  .status { display: inline; }
+}

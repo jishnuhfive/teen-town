@@ -1,0 +1,70 @@
+/* src/components/TimeTravel.module.css */
+.root {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  background: var(--glass);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-card);
+  padding: 6px 10px;
+  box-shadow: var(--lift);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  max-width: 100%;
+}
+@media (min-width: 640px) {
+  .root { flex-wrap: nowrap; border-radius: var(--r-pill); }
+}
+
+.play {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--forest-deep);
+  background: var(--forest);
+  color: var(--cream);
+  padding: 0;
+}
+.play svg { width: 20px; height: 20px; }
+
+.day select {
+  min-height: 44px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--ink-soft);
+  background: var(--paper);
+  padding: 0 10px;
+  font-weight: 700;
+}
+
+.slider { flex: 1 1 140px; display: flex; align-items: center; min-height: 44px; }
+.slider input { width: 100%; min-width: 120px; accent-color: var(--forest); height: 44px; margin: 0; }
+
+.out { display: flex; flex-direction: column; align-items: flex-start; min-width: 7.5em; line-height: 1.2; }
+.label { font-weight: 800; font-variant-numeric: tabular-nums; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: var(--sun);
+  color: var(--ink);
+  border-radius: var(--r-pill);
+  padding: 1px 8px;
+}
+.badge svg { width: 12px; height: 12px; }
+
+.now {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--forest);
+  background: var(--paper);
+  color: var(--forest);
+  font-weight: 800;
+}
+.now[aria-pressed="true"] { background: var(--mint); color: var(--forest-deep); }

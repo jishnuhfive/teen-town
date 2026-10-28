@@ -1,0 +1,94 @@
+/* src/styles/tokens.css
+   Table Town's design tokens. Every colour pair used for text was checked against WCAG 2.2 (ratios in the build prompt).
+   Use only these variables in the rest of the CSS. */
+:root {
+  /* colour */
+  --cream: #fff8ec;
+  --paper: #ffffff;
+  --ink: #1e2b24;
+  --ink-soft: #4a5a52;
+  --forest: #1f5e4b;
+  --forest-deep: #154436;
+  --sun: #ffc247;
+  --sky: #bfe6f7;
+  --mint: #d8f3e4;
+  --sand: #eee8da;
+  --butter: #fff0c7;
+  --butter-ink: #6b4300;
+  --info: #1d5fd1;
+  --error: #b42318;
+  --peach: #ff8a5b; /* decoration only: never text, never the only border of a control */
+  --open-dot: #2e9e5b;
+  --closed-dot: #8a948e;
+
+  --border: rgba(30, 43, 36, 0.14);
+  --border-strong: var(--ink);
+  --glass: rgba(255, 248, 236, 0.92);
+
+  /* type */
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-body: "Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-hero: clamp(3rem, 9vw, 6.5rem);
+  --fs-h1: clamp(2rem, 5vw, 3rem);
+  --fs-h2: clamp(1.4rem, 3vw, 1.9rem);
+  --fs-body: 1.0625rem;
+  --fs-small: 0.875rem;
+  --fs-button: 1rem;
+
+  /* shape and depth */
+  --r-pill: 999px;
+  --r-card: 22px;
+  --r-sheet: 28px;
+  --r-input: 14px;
+  --lift: 0 1px 0 rgba(30, 43, 36, 0.06), 0 14px 24px -18px rgba(30, 43, 36, 0.5);
+  --press: 0 5px 0 var(--forest-deep);
+  --press-sun: 0 5px 0 #c48a12;
+
+  /* spacing */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --gutter: 16px;
+  --max: 1100px;
+  --header-h: 64px;
+  --tabbar-h: 76px;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-fast: 120ms;
+  --t-med: 220ms;
+  --t-slow: 400ms;
+}
+
+@media (min-width: 640px) {
+  :root { --gutter: 24px; }
+}
+@media (min-width: 1024px) {
+  :root { --gutter: 32px; }
+}
+
+/* High contrast: pure black on white, solid borders, no translucency, no shadows. */
+html[data-contrast="high"] {
+  --cream: #ffffff;
+  --paper: #ffffff;
+  --ink: #000000;
+  --ink-soft: #000000;
+  --forest: #003d2b;
+  --forest-deep: #000000;
+  --border: #000000;
+  --glass: #ffffff;
+  --lift: none;
+  --press: none;
+  --press-sun: none;
+}
+
+html[data-readable="true"] {
+  --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-display: "Atkinson Hyperlegible", system-ui, sans-serif;
+}

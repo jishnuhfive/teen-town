@@ -1,0 +1,17 @@
+/* src/pages/About.module.css */
+.toc { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); }
+.toc a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
+.section { display: grid; gap: var(--s3); margin-bottom: var(--s7); scroll-margin-top: calc(var(--header-h) + 16px); }
+.section:focus { outline: none; }
+.section ul { padding-left: 1.2em; display: grid; gap: var(--s2); max-width: 68ch; }
+.steps { padding-left: 1.4em; display: grid; gap: var(--s4); max-width: 68ch; }
+.steps h3 { font-size: 1.1rem; }
+.todo { display: inline-block; background: var(--butter); color: var(--butter-ink); border: 1px dashed var(--butter-ink); border-radius: 8px; padding: 2px 8px; font-weight: 600; font-size: var(--fs-small); }
+.tableWrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-card); background: var(--paper); }
+.table { width: 100%; border-collapse: collapse; font-size: 0.95rem; min-width: 640px; }
+.table th, .table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.table thead th { background: var(--forest); color: var(--cream); }
+.table tbody th { font-weight: 700; }
+.blank { color: var(--ink-soft); font-style: italic; }
+.sources li { overflow-wrap: anywhere; }
+.url { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }

@@ -1,0 +1,114 @@
+/* src/pages/Lunch.module.css */
+.week { display: grid; gap: var(--s3); margin-bottom: var(--s5); }
+.weekHead { display: flex; align-items: center; gap: var(--s3); }
+.weekTitle { font-size: var(--fs-h2); flex: 1; text-align: center; }
+@media (min-width: 640px) { .weekTitle { flex: none; text-align: left; } }
+
+.strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s2); }
+.dayChip {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 8px 4px;
+  border-radius: 18px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+.dayChip[aria-selected="true"] { background: var(--forest); color: var(--cream); border-color: var(--forest-deep); box-shadow: var(--press); }
+.dayName { font-weight: 700; font-size: 0.875rem; }
+.dayNum { font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; line-height: 1; }
+/* Today breathes: the only looping animation on this page (off with reduced motion). */
+.dayChip[data-today]::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 22px;
+  border: 3px solid var(--sun);
+  animation: breathe 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes breathe {
+  0%, 100% { opacity: 0.9; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(1.04); }
+}
+:global(html[data-motion="reduce"]) .dayChip[data-today]::after { animation: none; }
+
+.day { display: grid; gap: var(--s4); }
+.hero {
+  background: linear-gradient(135deg, var(--paper) 60%, #fff0c7);
+  display: grid;
+  gap: var(--s2);
+}
+.heroKicker { font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--fs-small); }
+.heroTitle { font-size: var(--fs-h1); line-height: 1.05; }
+.heroLine { font-size: 1.125rem; }
+
+.tools { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
+.vegToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 48px;
+  padding: 0 16px;
+  border: 2px solid var(--forest);
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  font-weight: 700;
+  cursor: pointer;
+}
+.vegToggle input { width: 22px; height: 22px; accent-color: var(--forest); }
+.search { position: relative; flex: 1 1 260px; max-width: 460px; }
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--ink-soft); }
+.search input { padding-left: 44px; }
+.none { font-weight: 600; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s4); }
+.plate { position: relative; overflow: hidden; padding-top: calc(var(--s5) + 6px); display: grid; gap: var(--s2); align-content: start; }
+.stripe { position: absolute; left: 0; right: 0; top: 0; height: 10px; }
+.group { font-size: 1.2rem; }
+.items { list-style: none; margin: 0; padding: 0; display: grid; }
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: 6px 0;
+  border-top: 1px dashed var(--border);
+}
+.item:first-child { border-top: none; }
+.itemName { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.veg {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--mint);
+  color: var(--forest-deep);
+  border: 1px solid rgba(21, 68, 54, 0.3);
+}
+.plus {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--forest);
+  background: var(--paper);
+  color: var(--forest);
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+.plus svg { width: 18px; height: 18px; }
+.plus[aria-pressed="true"] { background: var(--forest); color: var(--cream); }
+
+.empty { display: flex; gap: var(--s4); align-items: center; flex-wrap: wrap; }
+.empty > div { display: grid; gap: var(--s2); justify-items: start; flex: 1 1 240px; }
+.milk { display: grid; gap: var(--s2); justify-items: start; }

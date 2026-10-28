@@ -1,0 +1,103 @@
+/* src/pages/Town.module.css */
+.town { position: relative; min-height: 100svh; }
+
+.hero {
+  position: fixed;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: 18vh;
+  text-align: center;
+  pointer-events: none;
+  padding: 0 var(--gutter);
+  transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+}
+.hero[data-gone] { opacity: 0 !important; transform: translateY(-16px) scale(0.96); }
+.heroTitle {
+  font-size: var(--fs-hero);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  -webkit-text-stroke: 4px var(--cream);
+  paint-order: stroke fill;
+}
+.heroSub {
+  margin: var(--s3) auto 0;
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--ink);
+  background: var(--glass);
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: var(--r-pill);
+}
+
+.topRow {
+  position: fixed;
+  z-index: 15;
+  top: calc(var(--header-h) + env(safe-area-inset-top));
+  left: var(--gutter);
+  right: var(--gutter);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s3);
+  pointer-events: none;
+}
+.topRow > * { pointer-events: auto; }
+.filterSlot { min-width: 0; }
+
+.stampChip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 14px 4px 8px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 3px 0 var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) { .stampChip:hover { background: var(--sun); } }
+
+.timeDock {
+  position: fixed;
+  z-index: 15;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100% - 2 * var(--gutter));
+}
+@media (max-width: 639px) {
+  .timeDock { width: calc(100% - 2 * var(--gutter)); bottom: calc(66px + 10px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 640px) {
+  .timeDock { bottom: 100px; }
+}
+@media (max-width: 899px) {
+  .timeDock[data-hide-on-sheet] { display: none; }
+}
+
+.slow {
+  position: fixed;
+  z-index: 25;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 140px;
+  width: min(440px, calc(100% - 32px));
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4);
+}
+.slowBtns { display: flex; flex-wrap: wrap; gap: var(--s2); }
+
+/* — 2D town — */
+.page2d { padding-bottom: calc(var(--tabbar-h) + 200px); }
+.head2d { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s4); margin-bottom: var(--s4); }
+.notice { display: grid; gap: var(--s3); margin-bottom: var(--s4); }

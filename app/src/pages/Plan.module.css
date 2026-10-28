@@ -1,0 +1,42 @@
+/* src/pages/Plan.module.css */
+.weekHead { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s4); }
+.weekTitle { font-size: var(--fs-h2); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--s4); margin: 0; padding: 0; list-style: none; }
+.day { display: grid; gap: var(--s3); align-content: start; padding: var(--s4); }
+.day[data-today] { border: 2px solid var(--forest); }
+.dayTitle { font-size: 1.2rem; }
+.plate { display: grid; place-items: center; }
+.plateArt { width: 120px; height: 120px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 12px;
+  border-radius: var(--r-pill);
+  background: var(--mint);
+  color: var(--forest-deep);
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: 1px solid rgba(21, 68, 54, 0.3);
+}
+.chip button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: none;
+  color: var(--forest-deep);
+  border-radius: 50%;
+  padding: 0;
+}
+.chip button svg { width: 16px; height: 16px; }
+.clear { justify-self: start; min-height: 44px; border: none; background: none; color: var(--forest); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; padding: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; margin-top: var(--s6); }
+.fallback { margin-top: var(--s4); max-width: 640px; }
+@media print {
+  .grid { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .plate { display: none; }
+  .chip { background: none; border: 1px solid #000; color: #000; padding: 2px 8px; }
+}

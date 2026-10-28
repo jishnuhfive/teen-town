@@ -1,0 +1,44 @@
+# Table Town — design notes
+
+Plain-English notes for the team: what was built at each step, why it helps the people using the site, and which
+rubric row it supports. Use these as speaker notes.
+
+## 1. Project setup, tokens and fonts
+- **Built:** a Vite + React + strict TypeScript project, one design-token file (`tokens.css`) with every colour, size, radius and timing, a global stylesheet, and three fonts bundled into the site (Fraunces, Plus Jakarta Sans, Atkinson Hyperlegible).
+- **Why:** one place for every colour means every page matches, and every text colour pair was checked for contrast. Fonts are bundled so the site still looks right on unreliable conference Wi-Fi.
+- **Rubric:** UX Design (consistency, colour, type); Website Features (works offline).
+
+## 2. The 3D town
+- **Built:** the floating island, seven buildings, the Stamp Tree, Pip the peach, walkers, clouds, day and night. Drawn live with three.js using flat colours and cartoon outlines; no image files.
+- **Why:** a small, friendly town makes "where can I get food help?" feel less like a form and more like a place you can explore. Every building is also a real button, so nobody needs the 3D view to use the site.
+- **Rubric:** Website Features (interactivity), UX Design (visual appeal), Accessibility.
+
+## 3. The shell: header, tab bar, settings
+- **Built:** the same header, footer line and five-tab bar on every page; a "Make it comfortable" settings sheet (calm motion, 2D town, bigger text, high contrast, easy-read font, sound); page changes cross-fade and move focus to the new heading.
+- **Why:** people always know where they are and how to get back. The settings let each visitor make the site work for their eyes, attention and device.
+- **Rubric:** Consistent pages; UX Design; Accessibility.
+
+## 4. Data, place panels, filters, time travel, stamps
+- **Built:** the data files (one real record, the school lunch, plus clearly tagged sample records), the place panel with "Before you go" checklists and source lines, filter chips that wash out places that don't match, time travel, and passport stamps.
+- **Why:** we never invent facts. When something isn't checked, the site says "Not verified yet — call ahead" instead of guessing. Time travel answers "who is open late on Sunday?". Stamps reward exploring without shaming anyone.
+- **Rubric:** Website Features (filters, time travel, passport); sources (every card's source line); honesty.
+
+## 5. Lunch, Help, Plan, Passport, About and the 2D town
+- **Built:** the real Alpharetta High lunch menu for five weeks (typed from the district's menu pages), a searchable directory with a "Suggest a place" form, a printable week plan, the passport page, the About page with sources and live metrics, and a full flat version of the town.
+- **Why:** these pages are plain and fast so anyone can use them on any phone. The menu shows a "Veg" pill and a vegetarian-only switch. The plan prints on one page for the fridge door.
+- **Rubric:** Website Features (plan, print, 2D mode); Planning/Development (About #how); metrics (About #metrics).
+
+## 6. Motion polish
+- **Built:** letter-by-letter title reveals, cards that rise in, the stamp "slam", a peach burst at 3, 7 and 12 stamps, chip fills, the sliding tab pill, and presenter mode (press P).
+- **Why:** small, warm feedback tells people their tap worked. Nothing loops for attention except today's lunch chip, and all of it turns off with "Calm".
+- **Rubric:** UX Design (motion with an off switch); interactivity.
+
+## 7. Calm motion, lite mode, WebGL failure, print
+- **Built:** "Calm" removes every animation; phones and slow devices get a lighter town; if 3D can't start, the 2D town appears with a "Try again" button; the print stylesheet prints one place sheet or one week plan cleanly.
+- **Why:** the site must work for someone on an old phone, with motion sensitivity, or with a printer at the library.
+- **Rubric:** Accessibility; multiple platforms; interactivity error-free.
+
+## 8–9. Checks, scripts and docs
+- **Built:** `npm run check-data` lists every sample, unverified or out-of-date record; README, these notes and `TODO-TEAM.md`.
+- **Why:** before presenting, one command tells us whether any content still needs checking.
+- **Rubric:** sources; Planning/Development.

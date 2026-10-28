@@ -1,0 +1,39 @@
+/* src/components/Town2D.module.css */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--s4);
+  margin: var(--s5) 0 0;
+}
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s4);
+  align-items: start;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  box-shadow: var(--lift);
+  padding: var(--s4);
+  transition: opacity var(--t-slow), filter var(--t-slow);
+}
+.card[data-dim] { opacity: 0.55; filter: grayscale(0.8); }
+.card[data-selected] { border: 2px solid var(--forest); }
+:global(html[data-contrast="high"]) .card { border: 2px solid #000; }
+:global(html[data-contrast="high"]) .card[data-dim] { opacity: 1; filter: none; border-style: dashed; }
+.art {
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: linear-gradient(#d9f1ff, #fff3dc);
+  border: 1px solid var(--border);
+}
+.body { display: grid; gap: var(--s2); justify-items: start; }
+.name { font-size: 1.35rem; }
+.status { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.blurb { color: var(--ink-soft); font-size: 0.975rem; }
+@media (max-width: 360px) {
+  .card { grid-template-columns: 1fr; }
+}
