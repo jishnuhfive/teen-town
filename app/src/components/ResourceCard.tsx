@@ -15,7 +15,8 @@ import { isReduced } from "../lib/motion";
 import { blip } from "../lib/audio";
 import { DAYS, fmtDate, fromIso } from "../lib/dates";
 import { PLACES } from "../data/places";
-import { IconFlag, IconHeart, IconLink, IconMap, IconPhone, IconPrint } from "./Icons";
+import { IconFlag, IconHeart, IconLink, IconPhone, IconPrint } from "./Icons";
+import { MapPreview } from "./MapPreview";
 import css from "./ResourceCard.module.css";
 
 function dayRange(days: number[]) {
@@ -52,7 +53,7 @@ function HoursTable({ hours, season }: { hours: NonNullable<Hours>; season?: Sea
 }
 
 const webHref = (w: string) => (/^https?:\/\//.test(w) ? w : `https://${w}`);
-const mapsUrl = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+
 
 const TAGS: { key: "free" | "kidFriendly" | "veg" | "noId"; yes: string; no: string }[] = [
   { key: "free", yes: "Free", no: "Not free" },
@@ -200,18 +201,18 @@ export function ResourceCard({ r, at, headingLevel = 2, showOnTown }: Props) {
         <span className={`badge ${fresh.kind === "fresh" ? "badge--open" : fresh.kind === "stale" ? "badge--closed" : "badge--unknown"}`}>{fresh.text}</span>
       </p>
 
-      {mapQuery && <p className={`small muted ${css.url}`}>Map link: {mapsUrl(mapQuery)}</p>}
+      {r.kind !== "guide" && mapQuery && (
+        <section className={css.block} aria-label="Map">
+          <h3 className={css.sub}>Map</h3>
+          <MapPreview place={{ name: r.name, address: r.address, mapQuery: r.mapQuery }} phone={r.phone} />
+        </section>
+      )}
 
       <div className={css.actions} data-no-print>
         <button type="button" className="btn btn--ghost btn--small" aria-pressed={saved} onClick={toggleSave}>
           <span ref={heart} className={css.heart} data-on={saved}><IconHeart filled={saved} /></span>
           {saved ? "Saved" : "Save"}
         </button>
-        {mapQuery && (
-          <a className="btn btn--ghost btn--small" href={mapsUrl(mapQuery)} target="_blank" rel="noopener noreferrer">
-            <IconMap /> Directions
-          </a>
-        )}
         <button type="button" className="btn btn--ghost btn--small" onClick={print}><IconPrint /> Print sheet</button>
         {showOnTown && (
           <Link className="btn btn--sun btn--small" to={`/?place=${r.place}`}>Show on the town</Link>

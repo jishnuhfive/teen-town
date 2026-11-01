@@ -89,3 +89,8 @@ rubric row it supports. Use these as speaker notes.
 - **Built:** three small, tested modules: Georgia's work-hour rules for 14–15 year olds ("Can I work today?", with summer hours through Labor Day), the hours-log maths (totals, milestones at 10/25/50/100, tree growth, CSV export) and the Google Maps link builders. `npm run check:teen` tests them.
 - **Why:** rules about minors' work must be right every time, so they live in one place with tests instead of being scattered through the pages.
 - **Rubric:** interactivity error-free, Planning/Development.
+
+## T4. Google Maps preview
+- **Built:** every place with an address has a map card. Nothing loads from Google until the visitor presses "Show map"; then the Maps Embed API shows a live map they can pan and zoom. "Open in Google Maps" and "Directions" always work, and the address and web link are plain text too.
+- **Why:** teens need to know how to get there. Loading the map only on request keeps the site fast, keeps it private (no request to Google until asked) and means a missing key or no Wi-Fi at the competition just shows the text card.
+- **Rubric:** Website Features, UX, privacy and offline use.

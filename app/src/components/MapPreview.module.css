@@ -1,0 +1,20 @@
+/* src/components/MapPreview.module.css */
+.root { display: grid; gap: var(--s2); }
+.frame { border: 0; border-radius: var(--r-input); display: block; background: var(--sand); }
+.card {
+  min-height: 220px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  gap: var(--s3);
+  padding: var(--s4);
+  border-radius: var(--r-input);
+  border: 2px dashed var(--ink-soft);
+  background: linear-gradient(135deg, #e7f4ec, #fff8ec);
+}
+.card > :global(.btn) { grid-column: 1 / -1; justify-self: start; }
+.pin { width: 32px; height: 32px; color: var(--forest); }
+.name { font-weight: 800; }
+.addr { overflow-wrap: anywhere; }
+.buttons { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.url { overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: 0.75rem; }
