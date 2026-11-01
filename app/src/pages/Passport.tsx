@@ -6,15 +6,17 @@ import { Split } from "../components/Split";
 import { Stamp } from "../components/Stamp";
 import { PeachLogo } from "../components/Icons";
 import { progress } from "../lib/store";
+import { STAMP_TOTAL } from "../lib/types";
 import { STAMPS, stampDates, streak, clearStampDates, MILESTONES } from "../lib/stamps";
 import { ui } from "../lib/ui";
 import { fmtDate } from "../lib/dates";
 import { usePageReveal } from "../lib/reveal";
 import css from "./Passport.module.css";
 
-// Twelve peach spots on the illustrated tree, in the order they grow.
+// Eighteen peach spots on the illustrated tree, in the order they grow.
 const SPOTS: [number, number][] = [
   [150, 92], [104, 120], [196, 116], [128, 70], [176, 64], [84, 158], [216, 154], [150, 136], [118, 176], [184, 178], [62, 124], [238, 120],
+  [150, 40], [104, 92], [198, 88], [70, 150], [230, 146], [150, 182],
 ];
 
 function StampTreeArt({ n }: { n: number }) {
@@ -28,7 +30,7 @@ function StampTreeArt({ n }: { n: number }) {
       ))}
       {SPOTS.slice(0, n).map(([x, y], i) => (
         <g key={i} className={css.peach} style={{ animationDelay: `${i * 0.05}s` }}>
-          <circle cx={x} cy={y} r="12" fill="#FF9A6B" stroke="#2B2118" strokeWidth="2.5" />
+          <circle cx={x} cy={y} r="10.5" fill="#FF9A6B" stroke="#2B2118" strokeWidth="2.5" />
           <path d={`M${x} ${y - 12}c2-5 7-6 10-5-2 4-6 6-10 5Z`} fill="#3E8E5A" stroke="#2B2118" strokeWidth="1.5" />
         </g>
       ))}
@@ -74,10 +76,10 @@ export default function Passport() {
       </div>
 
       <section className={`card ${css.hero}`} aria-labelledby="tree-title" data-rise>
-        <StampTreeArt n={Math.min(n, 12)} />
+        <StampTreeArt n={Math.min(n, STAMP_TOTAL)} />
         <div className={css.heroText}>
-          <h2 id="tree-title">{n} of 12 stamps</h2>
-          <div className={css.meter} aria-hidden="true"><span style={{ width: `${(n / 12) * 100}%` }} /></div>
+          <h2 id="tree-title">{n} of {STAMP_TOTAL} stamps</h2>
+          <div className={css.meter} aria-hidden="true"><span style={{ width: `${(n / STAMP_TOTAL) * 100}%` }} /></div>
           {s > 0 && <p className={css.streak}>{s === 1 ? "You're here today." : `${s} days in a row.`}</p>}
           <p className="muted">{nextGoal ? `${nextGoal - n} more for the next peach party.` : "Every stamp collected. The tree is full."}</p>
           <div className={css.pip} data-wave={waving || undefined} aria-hidden="true"><PeachLogo width={64} height={64} /></div>

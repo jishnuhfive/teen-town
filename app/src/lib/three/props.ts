@@ -1,13 +1,13 @@
 // src/lib/three/props.ts
 import * as THREE from "three";
-import { Kit, PALETTE as P, type V3 } from "./palette";
+import { Kit, PALETTE as P, mergeStatic, type V3 } from "./palette";
 
 // Scenery. Each prop is a small group plus a dispose(); lamps also expose their glass so the town can light them at night.
 export type Prop = { root: THREE.Group; glass: THREE.MeshToonMaterial; dispose: () => void };
 
 function start() {
   const root = new THREE.Group();
-  return { root, kit: new Kit(root) };
+  return { root, kit: new Kit(root, true) }; // shared materials: see Kit
 }
 function done(root: THREE.Group, kit: Kit): Prop {
   return { root, glass: kit.glass, dispose: () => kit.dispose() };
@@ -84,7 +84,9 @@ export function cloud(scale = 1): Prop {
   const blobs: [number, number, number, number][] = [[0, 0, 0, 1.2], [1.2, -0.1, 0.2, 0.95], [-1.2, -0.15, 0, 0.9], [0.4, 0.5, 0, 0.9], [-0.5, 0.35, 0.3, 0.7]];
   for (const [x, y, z, r] of blobs) kit.sph(r, "#ffffff", [x, y, z], { ...o, scale: [1, 0.72, 1] });
   root.scale.setScalar(scale);
-  return done(root, kit);
+  const freeMerged = mergeStatic(root, [root]); // five blobs become one draw call
+  const prop = done(root, kit);
+  return { ...prop, dispose: () => { freeMerged(); prop.dispose(); } };
 }
 
 // The Stamp Tree: the town's centrepiece. Peaches appear on it as the visitor collects stamps.
@@ -105,13 +107,13 @@ export function buildStampTree(): StampTree {
   for (const [x, y, z, r, c] of blobs) kit.sph(r, c, [x, y, z], { parent: canopy });
 
   const peaches: THREE.Group[] = [];
-  const N = 12;
+  const N = 18;
   for (let i = 0; i < N; i++) {
     const phi = i * 2.399963; // golden angle: spreads the peaches evenly around the canopy
     const yy = -0.15 + (0.95 * (i + 0.5)) / N;
     const rr = Math.sqrt(1 - yy * yy);
     const g = kit.group([Math.cos(phi) * rr * 2.35, 3.9 + yy * 2.35, Math.sin(phi) * rr * 2.35], canopy);
-    kit.sph(0.28, P.peachFruit, [0, 0, 0], { parent: g });
+    kit.sph(0.24, P.peachFruit, [0, 0, 0], { parent: g });
     kit.cone(0.09, 0.2, P.leafDark, [0, 0.24, 0], { parent: g, outline: false }, 6);
     g.scale.setScalar(0.0001);
     g.visible = false;

@@ -24,6 +24,7 @@ const TABS = [
   { to: "/passport", label: "Passport", icon: "passport" },
 ] as const;
 
+const MARKET_TIP_TEXT = "Saturday morning? The farmers market is on the Town Green from April to mid-November.";
 const PIP_TIPS = [
   "Drag to turn the town. Tap a building to visit.",
   "Try time travel: see who is open late.",
@@ -31,7 +32,13 @@ const PIP_TIPS = [
   "Each stamp grows a peach on the Stamp Tree.",
   "Hungry? Look for the Lunch Hall.",
   "Everything here is free or low-cost, and we say so when we aren't sure.",
+  MARKET_TIP_TEXT,
+  "Tap a landmark to learn something about Alpharetta.",
+  "Find all five landmarks for the Explorer stamp.",
 ];
+// The farmers market tip only makes sense in its season (April to November).
+const inMarketMonths = () => { const m = new Date().getMonth(); return m >= 3 && m <= 10; };
+const TIPS = PIP_TIPS.filter((t) => t !== MARKET_TIP_TEXT || inMarketMonths());
 const TIP_MS = 14_000;
 
 // A link that navigates with a view transition (see lib/nav.ts).
@@ -207,23 +214,23 @@ function SettingsSheet({ onClose }: { onClose: () => void }) {
 function PipBubble({ reduced }: { reduced: boolean }) {
   const { pipSay: said } = ui.use();
   const [tip, setTip] = useState(0);
-  const [text, setText] = useState(PIP_TIPS[0]!);
+  const [text, setText] = useState(TIPS[0]!);
   const [dismissed, setDismissed] = useState(() => {
     try { return sessionStorage.getItem("tt-pip-off") === "1"; } catch { return false; }
   });
   useEffect(() => {
     if (dismissed) return;
     const t = window.setInterval(() => {
-      setTip((i) => { const n = (i + 1) % PIP_TIPS.length; setText(PIP_TIPS[n]!); return n; });
+      setTip((i) => { const n = (i + 1) % TIPS.length; setText(TIPS[n]!); return n; });
     }, TIP_MS);
     return () => window.clearInterval(t);
   }, [dismissed]);
   useEffect(() => {
     if (!said) return;
     if (said.text === "__next") {
-      const n = (tip + 1) % PIP_TIPS.length; // never the same tip twice in a row
+      const n = (tip + 1) % TIPS.length; // never the same tip twice in a row
       setTip(n);
-      setText(PIP_TIPS[n]!);
+      setText(TIPS[n]!);
     } else setText(said.text);
     setDismissed(false);
   }, [said?.n]);
@@ -316,7 +323,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {(
         <footer className={css.footer} data-shell data-town={isTown && !mode2D ? "3d" : undefined}>
           <p>
-            A student project. Not run by or affiliated with Fulton County Schools or any organization listed.{" "}
+            A student project. Not run by or affiliated with Fulton County Schools, the City of Alpharetta or any organization listed.{" "}
             <TLink to="/about">About &amp; sources →</TLink>
           </p>
         </footer>

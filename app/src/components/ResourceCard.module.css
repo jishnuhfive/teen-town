@@ -31,3 +31,4 @@
 @media (max-width: 400px) {
   .field { grid-template-columns: 1fr; gap: 0; }
 }
+.url { overflow-wrap: anywhere; word-break: break-word; }

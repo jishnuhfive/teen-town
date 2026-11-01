@@ -42,3 +42,31 @@ rubric row it supports. Use these as speaker notes.
 - **Built:** `npm run check-data` lists every sample, unverified or out-of-date record; README, these notes and `TODO-TEAM.md`.
 - **Why:** before presenting, one command tells us whether any content still needs checking.
 - **Rubric:** sources; Planning/Development.
+
+---
+
+# Alpharetta Edition (update, 1 November 2026)
+
+## A1. The bigger town
+- **Built:** the island grew from 35 × 35 to 50 × 50 units, and five Alpharetta landmarks joined the original seven: City Hall on the Town Green, Ameris Bank Amphitheatre, Avalon, Big Creek Greenway and Wills Park. They use the same cartoon style and light up at night.
+- **Why:** visitors recognise their own town at a glance, which makes the site feel local and trustworthy. Merging every still part of a building into a few meshes cut the draw calls from about 1,100 (seven buildings) to about 500 (twelve), so it stays smooth on phones (about 440 in lite mode). On tall phones the camera now steps back far enough to fit the whole island.
+- **Rubric:** UX Design (visual appeal, performance), Website Features (interactivity), multiple platforms.
+
+## A2. Real Alpharetta information
+- **Built:** every service building now holds real, researched records (Alpharetta High's lunch and meal applications, North Fulton Community Charities, the Alpharetta Library, the Farmers Market, 2-1-1, SNAP, STARline, CAPS, St. James UMC's pantry, the Community Garden and Grow-A-Row). Each card names its source, the web address, and "read 1 Nov 2026".
+- **Why:** researched is not the same as confirmed. Until the team calls a place, its card says "Not confirmed by our team yet" and its building says "Unverified", and hours are never used to claim "Open now". This keeps us honest with people who may be relying on the information.
+- **Rubric:** sources (every card's source line), content quality, honesty.
+
+## A3. The interface for 12 places
+- **Built:** landmarks show a "Landmark" flag instead of a status dot, a "Did you know?" list, and never fade when filters are on (filters are about services, and count the seven service buildings only). The Passport has 18 stamps, including five landmark visits and an "Explorer" stamp; the Stamp Tree grows 18 peaches. About has a "Why Alpharetta" section listing every source.
+- **Why:** landmarks give people a reason to explore without mixing tourist spots up with places to get help.
+- **Rubric:** Website Features (passport, filters), consistency, accessibility (every label is a real button with a spoken name such as "City Hall, landmark").
+
+## A4. A lunch menu for any day
+- **Built:** the district posts one month, and the same month repeats. The Lunch and Plan pages now show a menu for any school day: the posted menu first, otherwise the matching day of the monthly cycle, tagged "Usual menu · repeats each month". `npm run check:menu` tests the rule.
+- **Why:** Lunch and Plan never run empty, and the tag tells people exactly how sure we are.
+- **Rubric:** Website Features (lunch, plan), honesty.
+
+## A5. Checks and the confirm kit
+- **Built:** `npm run check-data` lists every unconfirmed record, every unconfirmed set of hours, and every "Did you know?" fact to proofread. `TODO-TEAM.md` has a confirm-by-phone kit with each phone number and the questions to ask.
+- **Presenting tip:** after the team confirms a record, its card and the About page's "Where this information came from" list say "Confirmed {date}". In the demo, point out that every card says how recent and how confirmed its information is.

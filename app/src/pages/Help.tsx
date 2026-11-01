@@ -7,8 +7,8 @@ import { Filters } from "../components/Filters";
 import { ResourceCard } from "../components/ResourceCard";
 import { BuildingGlyph, IconSearch } from "../components/Icons";
 import { PLACES } from "../data/places";
-import { BUILDING_IDS, type BuildingId } from "../lib/types";
-import { ALL, resourceMatches, type FilterId } from "../lib/places";
+import { LANDMARK_IDS, RESOURCE_IDS, type BuildingId } from "../lib/types";
+import { ALL, SERVICES, resourceMatches, type FilterId } from "../lib/places";
 import { track } from "../lib/track";
 import { usePageReveal } from "../lib/reveal";
 import css from "./Help.module.css";
@@ -96,7 +96,7 @@ function SuggestForm() {
         <label className="label" htmlFor="f-type">What kind of place is it?</label>
         <select id="f-type" className="select" value={d.type} onChange={(e) => set("type", e.target.value)}>
           <option value="">Not sure</option>
-          {BUILDING_IDS.map((id) => <option key={id} value={id}>{PLACES[id].name}</option>)}
+          {RESOURCE_IDS.map((id) => <option key={id} value={id}>{PLACES[id].name}</option>)}
         </select>
       </div>
       <div>
@@ -129,14 +129,12 @@ export default function Help() {
   }, []);
 
   const q = query.trim().toLowerCase();
-  const results = useMemo(
-    () =>
-      ALL.filter((r) => resourceMatches(r, filters, now)).filter(
-        (r) => !q || [r.name, r.org, r.summary, PLACES[r.place].name, ...r.offers].join(" ").toLowerCase().includes(q),
-      ),
-    [filters, now, q],
-  );
-  const places = BUILDING_IDS.filter((id) => results.some((r) => r.place === id));
+  const matchesText = (r: (typeof ALL)[number]) => !q || [r.name, r.org, r.summary, PLACES[r.place].name, ...r.offers, ...(r.facts ?? [])].join(" ").toLowerCase().includes(q);
+  // Filters are about services; landmarks are listed after them and only follow the search box.
+  const results = useMemo(() => SERVICES.filter((r) => resourceMatches(r, filters, now)).filter(matchesText), [filters, now, q]); // eslint-disable-line
+  const landmarks = useMemo(() => ALL.filter((r) => r.kind === "landmark").filter(matchesText), [q]); // eslint-disable-line
+  const places = RESOURCE_IDS.filter((id) => results.some((r) => r.place === id));
+  const landmarkPlaces = LANDMARK_IDS.filter((id) => landmarks.some((r) => r.place === id));
 
   return (
     <div className="page" ref={root}>
@@ -151,10 +149,10 @@ export default function Help() {
           <IconSearch aria-hidden="true" />
           <input className="input" type="search" placeholder="Search (for example, groceries or SNAP)" value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
-        <Filters active={filters} onChange={(f) => { setFilters(f); track("filter-toggle"); }} count={`${results.length} of ${ALL.length} listings match`} />
+        <Filters active={filters} onChange={(f) => { setFilters(f); track("filter-toggle"); }} count={`${results.length} of ${SERVICES.length} listings match`} />
       </div>
 
-      {places.length === 0 && (
+      {places.length === 0 && landmarkPlaces.length === 0 && (
         <p className={css.none} role="status">Nothing matches that. Try fewer filters or another word.</p>
       )}
       {places.map((id) => (
@@ -171,6 +169,27 @@ export default function Help() {
           </div>
         </section>
       ))}
+
+      {landmarkPlaces.length > 0 && (
+        <section className={css.group} aria-labelledby="around-alpharetta">
+          <h2 id="around-alpharetta">Around Alpharetta</h2>
+          <p className="muted">Landmarks everyone in Alpharetta knows. They are not services, so they have no hours here.</p>
+          {landmarkPlaces.map((id) => (
+            <div key={id} className={css.group}>
+              <div className={css.groupHead} data-rise>
+                <BuildingGlyph id={id} size={52} />
+                <div>
+                  <h3>{PLACES[id].name}</h3>
+                  <p className="muted">{PLACES[id].blurb}</p>
+                </div>
+              </div>
+              <div className={css.grid}>
+                {landmarks.filter((r) => r.place === id).map((r) => <ResourceCard key={r.id} r={r} at={now} headingLevel={3} showOnTown />)}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
 
       <section className={css.group} aria-labelledby="suggest-title">
         <h2 id="suggest-title">Suggest a place</h2>

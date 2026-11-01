@@ -5,6 +5,7 @@
 .day { display: grid; gap: var(--s3); align-content: start; padding: var(--s4); }
 .day[data-today] { border: 2px solid var(--forest); }
 .dayTitle { font-size: 1.2rem; }
+.tag { font-size: 0.8125rem; font-weight: 700; color: var(--ink-soft); margin-top: -8px; }
 .plate { display: grid; place-items: center; }
 .plateArt { width: 120px; height: 120px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }

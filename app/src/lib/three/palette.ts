@@ -1,5 +1,6 @@
 // src/lib/three/palette.ts
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 // Table Town's colours (the same family as tokens.css) and the Kit: a tiny toolbox that builds the town out of
 // primitives, each with a cartoon outline. Units are metres-ish: a person is about 0.9 tall, a building about 3–6.
@@ -12,6 +13,7 @@ export const PALETTE = {
   soilDark: "#4E3323", grass: "#8CCB6B", grassDark: "#6FB257", path: "#EAD7B0", plaza: "#F7E9C8",
   blue: "#2D7FF9", heart: "#E4503F", brick: "#B7573A", burlap: "#E9D8B4", steel: "#9AA5A8",
   rock: "#B9B2A6", pink: "#F6A5B0", red: "#E4503F", orange: "#FF9F43",
+  verdigris: "#5CB5A0", slate: "#46515E", creek: "#7FC8EE", chestnut: "#6B3F24",
 } as const;
 
 export type V3 = [number, number, number];
@@ -46,12 +48,23 @@ export type PartOpts = {
 export class Kit {
   root: THREE.Object3D;
   glass: THREE.MeshToonMaterial; // windows and lanterns: its emissiveIntensity is the glow
+  // Props (trees, lamps, clouds…) use ONE shared set of materials, so thousands of them can be merged into a few meshes.
+  private static sharedMats = new Map<string, THREE.MeshToonMaterial>();
+  private static sharedGlass: THREE.MeshToonMaterial | null = null;
+  private shared: boolean;
   private materials = new Map<string, THREE.MeshToonMaterial>();
   private tracked: { mat: THREE.MeshToonMaterial; base: THREE.Color }[] = [];
   private geos: THREE.BufferGeometry[] = [];
 
-  constructor(root: THREE.Object3D) {
+  constructor(root: THREE.Object3D, shared = false) {
     this.root = root;
+    this.shared = shared;
+    if (shared) {
+      this.materials = Kit.sharedMats;
+      Kit.sharedGlass ??= new THREE.MeshToonMaterial({ color: PALETTE.glass, gradientMap: toonGradient(), emissive: new THREE.Color(PALETTE.lamp), emissiveIntensity: 0 });
+      this.glass = Kit.sharedGlass;
+      return;
+    }
     this.glass = new THREE.MeshToonMaterial({
       color: PALETTE.glass,
       gradientMap: toonGradient(),
@@ -67,7 +80,7 @@ export class Kit {
     if (!m) {
       m = new THREE.MeshToonMaterial({ color: hex, gradientMap: toonGradient() });
       this.materials.set(hex, m);
-      this.tracked.push({ mat: m, base: m.color.clone() });
+      if (!this.shared) this.tracked.push({ mat: m, base: m.color.clone() });
     }
     return m;
   }
@@ -144,13 +157,67 @@ export class Kit {
   group(pos: V3 = [0, 0, 0], parent?: THREE.Object3D) {
     const g = new THREE.Group();
     g.position.set(...pos);
+    g.userData.dyn = true; // an animated group: mergeStatic() leaves everything inside it alone
     (parent ?? this.root).add(g);
     return g;
   }
 
   dispose() {
     this.geos.forEach((g) => g.dispose());
+    if (this.shared) return; // the shared materials live as long as the page
     this.materials.forEach((m) => m.dispose());
     this.glass.dispose();
   }
+}
+
+// Draw-call saver. Merges every STATIC mesh found under `sources` into a few big meshes (one per material and shadow
+// setting) that live under `parent`. Anything inside a kit.group() (an animated part) is left untouched, and so are
+// instanced meshes. Outline meshes are merged too, and keep their `userData.outline` flag so lite mode can hide them.
+// Returns a function that frees the merged geometry.
+export function mergeStatic(parent: THREE.Object3D, sources: THREE.Object3D[]): () => void {
+  parent.updateWorldMatrix(true, false);
+  const inv = parent.matrixWorld.clone().invert();
+  type Bucket = { mat: THREE.Material; cast: boolean; receive: boolean; outline: boolean; geos: THREE.BufferGeometry[] };
+  const buckets = new Map<string, Bucket>();
+  const meshes: THREE.Mesh[] = [];
+  const visit = (o: THREE.Object3D) => {
+    if (o.userData.dyn) return;
+    const m = o as THREE.Mesh;
+    if (m.isMesh && !(m as THREE.InstancedMesh).isInstancedMesh) meshes.push(m);
+    for (const c of o.children) visit(c);
+  };
+  for (const s of sources) {
+    s.updateWorldMatrix(true, true);
+    visit(s);
+  }
+  const mat4 = new THREE.Matrix4();
+  for (const m of meshes) {
+    const material = m.material as THREE.Material;
+    const outline = !!m.userData.outline;
+    const key = `${material.uuid}|${m.castShadow}|${m.receiveShadow}|${outline}`;
+    let b = buckets.get(key);
+    if (!b) buckets.set(key, (b = { mat: material, cast: m.castShadow, receive: m.receiveShadow, outline, geos: [] }));
+    const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+    for (const name of Object.keys(g.attributes)) if (name !== "position" && name !== "normal" && name !== "uv") g.deleteAttribute(name);
+    mat4.multiplyMatrices(inv, m.matrixWorld);
+    g.applyMatrix4(mat4);
+    b.geos.push(g);
+    m.removeFromParent();
+  }
+  const made: THREE.BufferGeometry[] = [];
+  for (const b of buckets.values()) {
+    const geo = mergeGeometries(b.geos, false);
+    b.geos.forEach((g) => g.dispose());
+    if (!geo) continue;
+    made.push(geo);
+    const mesh = new THREE.Mesh(geo, b.mat);
+    mesh.castShadow = b.cast;
+    mesh.receiveShadow = b.receive;
+    if (b.outline) {
+      mesh.userData.outline = true;
+      mesh.raycast = () => {};
+    }
+    parent.add(mesh);
+  }
+  return () => made.forEach((g) => g.dispose());
 }

@@ -1,6 +1,6 @@
 // src/lib/three/town.ts
 import * as THREE from "three";
-import { Kit, PALETTE as P } from "./palette";
+import { Kit, PALETTE as P, mergeStatic } from "./palette";
 import { BUILDERS, type Building } from "./buildings";
 import { buildStampTree, bush, bench, cloud, flowers, lamp, pineTree, rock, roundTree, type Prop, type StampTree } from "./props";
 import { buildPip, type Pip } from "./pip";
@@ -9,9 +9,10 @@ import { BUILDING_IDS, type BuildingId } from "../types";
 
 const rad = (d: number) => (d * Math.PI) / 180;
 
-// Where each building stands (x, z in world units) and which way its front faces (degrees about y; 0 = toward the viewer).
-// The island is 35 × 35, the plaza and ring road are at the centre, nothing stands within 7 units of the middle.
-export const LAYOUT: Record<BuildingId, { x: number; z: number; ry: number }> = {
+// Where each building stands (x, z in world units), which way its front faces (degrees about y; 0 = toward the viewer)
+// and an optional scale. The island is 50 × 50: the original seven places form the inner ring around the plaza; the five
+// Alpharetta landmarks stand on the outer ring. Nothing stands within 7 units of the middle.
+export const LAYOUT: Record<BuildingId, { x: number; z: number; ry: number; s?: number }> = {
   lunch: { x: -11.6, z: -4.4, ry: 32 },
   pantry: { x: 11.2, z: -3.6, ry: -32 },
   library: { x: 0, z: -11.8, ry: 0 },
@@ -19,8 +20,13 @@ export const LAYOUT: Record<BuildingId, { x: number; z: number; ry: number }> = 
   help: { x: -11.4, z: 5.6, ry: 14 },
   fridge: { x: -5.8, z: 11.4, ry: 8 },
   garden: { x: 2.8, z: 12.4, ry: -6 },
+  cityhall: { x: -14, z: -18.5, ry: 14, s: 0.88 },
+  amphitheatre: { x: 15, z: -18, ry: -16, s: 0.88 },
+  willspark: { x: -21, z: 4.5, ry: 52, s: 0.88 },
+  avalon: { x: -14.5, z: 19.5, ry: 22, s: 0.88 },
+  greenway: { x: 14.5, z: 19, ry: -22, s: 0.88 },
 };
-export const ISLAND_HALF = 17.5;
+export const ISLAND_HALF = 25;
 
 export type Town = {
   root: THREE.Group;
@@ -76,10 +82,10 @@ export function buildTown(): Town {
     g.translate(0, top - depth, 0);
     kit.mesh(g, color, [0, 0, 0], { outline: false });
   };
-  slab(ISLAND_HALF, 5, 0.5, P.grass, 0);
-  slab(ISLAND_HALF - 0.8, 4.4, 1.6, P.soil, -0.5);
-  slab(ISLAND_HALF - 2.6, 3.8, 1.8, P.stoneDark, -2.1);
-  slab(ISLAND_HALF - 5.5, 3, 1.4, P.soilDark, -3.9);
+  slab(ISLAND_HALF, 7, 0.5, P.grass, 0);
+  slab(ISLAND_HALF - 0.8, 6.4, 1.8, P.soil, -0.5);
+  slab(ISLAND_HALF - 3.2, 5.6, 2.2, P.stoneDark, -2.3);
+  slab(ISLAND_HALF - 7.5, 4.5, 1.8, P.soilDark, -4.5);
 
   // — Plaza, ring road and the little paths to every building —
   const flat = (geo: THREE.BufferGeometry, color: string, y: number) => {
@@ -108,6 +114,7 @@ export function buildTown(): Town {
     const b = BUILDERS[id]();
     b.root.position.set(LAYOUT[id].x, 0, LAYOUT[id].z);
     b.root.rotation.y = rad(LAYOUT[id].ry);
+    if (LAYOUT[id].s) b.root.scale.setScalar(LAYOUT[id].s!);
     root.add(b.root);
     buildings[id] = b;
     disposers.push(b.dispose);
@@ -122,9 +129,14 @@ export function buildTown(): Town {
     kit.mesh(g, P.path, [w.x, 0.05, w.z], { outline: false, cast: false });
   }
 
+  // Merge the ground, paths and door mats into a few meshes (they never move)
+  const groundParts = island.children.filter((c) => (c as THREE.Mesh).isMesh);
+  disposers.push(mergeStatic(island, groundParts));
+
   // — The Stamp Tree and Pip, in the middle of the plaza —
   const tree = buildStampTree();
   root.add(tree.root);
+  disposers.push(mergeStatic(tree.root, [tree.root]));
   disposers.push(tree.dispose);
   const pip = buildPip();
   pip.root.position.set(2.7, 0.07, 1.9);
@@ -154,10 +166,10 @@ export function buildTown(): Town {
       n++;
     }
   };
-  scatter(() => (rnd() > 0.45 ? roundTree(0.9 + rnd() * 0.5) : pineTree(0.9 + rnd() * 0.5)), 24, 6, 8.5);
-  scatter(() => bush(0.8 + rnd() * 0.5), 16, 5, 7.5);
-  scatter(() => flowers(), 14, 4.6, 7.2);
-  scatter(() => rock(0.6 + rnd() * 0.5), 6, 5, 9);
+  scatter(() => (rnd() > 0.45 ? roundTree(0.9 + rnd() * 0.5) : pineTree(0.9 + rnd() * 0.5)), 46, 6.5, 8.5);
+  scatter(() => bush(0.8 + rnd() * 0.5), 30, 5.5, 7.5);
+  scatter(() => flowers(), 26, 5, 7.2);
+  scatter(() => rock(0.6 + rnd() * 0.5), 10, 5.5, 9);
 
   const lamps: Prop[] = [];
   for (let i = 0; i < 6; i++) {
@@ -166,18 +178,31 @@ export function buildTown(): Town {
     place(l, Math.cos(a) * 6.7, Math.sin(a) * 6.7, 0);
     lamps.push(l);
   }
+  for (let i = 0; i < 8; i++) { // a second ring of lamps lights the outer landmarks
+    const a = (i / 8) * Math.PI * 2 + 0.55;
+    const l = lamp();
+    place(l, Math.cos(a) * 16.5, Math.sin(a) * 16.5, 0);
+    lamps.push(l);
+  }
   for (const a of [0.9, 2.4, 4.0]) {
     const b = bench();
     place(b, Math.cos(a) * 6.9, Math.sin(a) * 6.9, -a + Math.PI / 2);
   }
 
-  // — Grass tufts: 260 instances in one draw call —
+  // The scenery never moves, so merge it: half goes in group A and half in group B (lite mode hides B)
+  const sceneryA = new THREE.Group();
+  const sceneryB = new THREE.Group();
+  island.add(sceneryA, sceneryB);
+  disposers.push(mergeStatic(sceneryA, scenery.filter((_, i) => i % 2 === 0)));
+  disposers.push(mergeStatic(sceneryB, scenery.filter((_, i) => i % 2 === 1)));
+
+  // — Grass tufts: 520 instances in one draw call —
   const tuftGeo = new THREE.ConeGeometry(0.1, 0.38, 4);
   tuftGeo.translate(0, 0.19, 0);
   const tuftMat = new THREE.MeshToonMaterial({ color: P.grassDark });
-  const tufts = new THREE.InstancedMesh(tuftGeo, tuftMat, 260);
+  const tufts = new THREE.InstancedMesh(tuftGeo, tuftMat, 520);
   const dummy = new THREE.Object3D();
-  for (let n = 0, tries = 0; n < 260 && tries < 3000; tries++) {
+  for (let n = 0, tries = 0; n < 520 && tries < 6000; tries++) {
     const x = (rnd() * 2 - 1) * (ISLAND_HALF - 1);
     const z = (rnd() * 2 - 1) * (ISLAND_HALF - 1);
     if (!free(x, z, 4.2, 6.4)) continue;
@@ -194,7 +219,7 @@ export function buildTown(): Town {
   // — Clouds: a ring of them framing the island, and big puffs underneath it —
   const clouds: THREE.Object3D[] = [];
   const cloudSpec: [number, number, number, number][] = [
-    [-30, 7, -14, 1.6], [28, 9, -20, 2], [-36, 5, 6, 1.4], [34, 6, 10, 1.7], [-12, 10, -34, 2.2], [14, 8, -38, 1.8], [0, 7, 36, 1.5],
+    [-42, 7, -20, 1.8], [40, 9, -28, 2.2], [-50, 5, 8, 1.6], [48, 6, 14, 1.9], [-16, 10, -50, 2.4], [20, 8, -54, 2], [0, 7, 52, 1.7], [-34, 8, 34, 1.5], [36, 7, 38, 1.6],
   ];
   for (const [x, y, z, s] of cloudSpec) {
     const c = cloud(s);
@@ -203,7 +228,7 @@ export function buildTown(): Town {
     clouds.push(c.root);
     disposers.push(c.dispose);
   }
-  for (const [x, z, s] of [[-6, -4, 3.4], [7, 3, 3.8], [0, 8, 3]] as const) {
+  for (const [x, z, s] of [[-10, -6, 4.6], [10, 4, 5.2], [0, 12, 4], [-14, 14, 3.4], [16, -10, 3.8]] as const) {
     const c = cloud(s);
     c.root.position.set(x, -6.4, z);
     root.add(c.root);
@@ -247,7 +272,7 @@ export function buildTown(): Town {
     tree.canopy.rotation.z = Math.sin(t * 0.8) * 0.012;
     clouds.forEach((c, i) => {
       c.position.x += dt * (0.25 + (i % 3) * 0.12);
-      if (c.position.x > 46) c.position.x = -46;
+      if (c.position.x > 64) c.position.x = -64;
     });
     puffs.forEach((p, i) => {
       const k = (t * 0.35 + i / puffs.length) % 1;
@@ -275,7 +300,7 @@ export function buildTown(): Town {
 
   function setLite(lite: boolean) {
     root.traverse((o) => { if (o.userData.outline) o.visible = !lite; });
-    scenery.forEach((o, i) => { o.visible = !lite || i % 2 === 0; });
+    sceneryB.visible = !lite;
   }
 
   return { root, island, buildings, tree, pip, pickables, update, setNight, setLite, dispose: () => disposers.forEach((d) => d()) };

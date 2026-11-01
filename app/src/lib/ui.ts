@@ -26,7 +26,9 @@ export type UiState = {
   presenter: number; // bumped to start or stop presenter mode
   celebrate: number; // bumped when a milestone is reached
 };
-export const ui = memoryStore<UiState>({ toasts: [], pipSay: null, filtersOpen: true, presenter: 0, celebrate: 0 });
+// On phones the filter row starts closed (the Filters button opens it) so it doesn't cover the town.
+const wide = typeof window === "undefined" || window.innerWidth >= 640;
+export const ui = memoryStore<UiState>({ toasts: [], pipSay: null, filtersOpen: wide, presenter: 0, celebrate: 0 });
 
 let toastId = 0;
 export function toast(text: string, stampId?: string) {

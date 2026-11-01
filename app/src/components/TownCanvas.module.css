@@ -138,3 +138,15 @@
 @media (min-width: 640px) {
   .status { display: inline; }
 }
+
+/* Landmarks: a flag instead of a status dot, and a compact pill on phones so the twelve labels don't crowd. */
+.flag { width: 16px; height: 16px; flex: none; color: var(--forest); stroke-width: 2.2; }
+.label[data-state="landmark"] { background: rgba(255, 240, 199, 0.94); }
+.label[data-state="landmark"][aria-pressed="true"] { background: var(--sun); }
+@media (max-width: 639px) {
+  /* Twelve labels on a phone: compact pills (name only). Zooming in spreads them out; the 2D town lists them too. */
+  .label { font-size: 0.75rem; min-height: 32px; padding: 3px 9px; gap: 4px; box-shadow: 0 2px 0 var(--ink); border-width: 1.5px; }
+  .dot { width: 8px; height: 8px; }
+  .flag { width: 13px; height: 13px; }
+}
+.stats { position: absolute; left: 8px; top: 150px; z-index: 50; background: rgba(30, 43, 36, 0.85); color: #fff; font: 600 12px/1.4 ui-monospace, monospace; padding: 4px 8px; border-radius: 6px; pointer-events: none; }

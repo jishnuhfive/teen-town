@@ -1,35 +1,36 @@
 // scripts/check-data.mjs
-// Lists every resource that is a placeholder, has unverified hours, was never verified, or is older than 90 days.
-// Exits with code 1 if any exist, so the team can run it before presenting:  npm run check-data
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+// Lists everything the team still has to confirm before presenting, and exits with code 1 while anything is left:
+//   npm run check-data
+// It prints placeholders, records the team has not confirmed (source.verified is null), hours that are not confirmed,
+// stale confirmations (over 90 days), and every "Did you know?" fact so the team can proofread it.
+// (Run through tsx so it can read the real TypeScript data file.)
+import { RESOURCES } from "../src/data/resources.ts";
 
-const file = fileURLToPath(new URL("../src/data/resources.ts", import.meta.url));
-const src = readFileSync(file, "utf8");
 const STALE_DAYS = 90;
+const todo = [];
+const facts = [];
 
-// Real records are object literals inside RESOURCES with an `id: "..."`; sample() calls are placeholders.
-const issues = [];
-for (const m of src.matchAll(/sample\("(\w+)",\s*"([^"]+)"/g)) issues.push(`sample-${m[1]}: placeholder ("Sample: ${m[2]}"), replace it with a real, checked record`);
-
-const body = src.slice(src.indexOf("export const RESOURCES"));
-const records = body.split(/\n  \{\n/).slice(1);
-for (const rec of records) {
-  const id = rec.match(/id:\s*"([^"]+)"/)?.[1] ?? "(no id)";
-  if (/placeholder:\s*true/.test(rec)) issues.push(`${id}: placeholder`);
-  if (/hours:\s*null/.test(rec)) issues.push(`${id}: hours not verified (hours: null)`);
-  const verified = rec.match(/verified:\s*(null|"([\d-]+)")/);
-  if (!verified || verified[1] === "null") issues.push(`${id}: source never verified`);
+for (const r of RESOURCES) {
+  const where = `${r.id} (${r.name})`;
+  if (r.placeholder) todo.push(`${where}: placeholder, replace it with a real, checked record`);
+  if (!r.source.verified) todo.push(`${where}: not confirmed by the team yet (source.verified is null). Call ${r.phone ?? "them"} and set the date.`);
   else {
-    const age = (Date.now() - new Date(`${verified[2]}T00:00:00`).getTime()) / 86_400_000;
-    if (age > STALE_DAYS) issues.push(`${id}: last checked ${verified[2]}, over ${STALE_DAYS} days ago`);
+    const age = (Date.now() - new Date(`${r.source.verified}T00:00:00`).getTime()) / 86_400_000;
+    if (age > STALE_DAYS) todo.push(`${where}: confirmed ${r.source.verified}, over ${STALE_DAYS} days ago`);
   }
-  if (/url:\s*null/.test(rec)) issues.push(`${id}: source has no URL`);
+  if (r.hours && !r.hoursConfirmed) todo.push(`${where}: has hours but hoursConfirmed is false (the town shows "Unverified")`);
+  if (!r.source.url) todo.push(`${where}: the source has no web address`);
+  for (const f of r.facts ?? []) facts.push(`${r.name}: ${f}`);
 }
 
-if (issues.length) {
-  console.log(`Table Town data check: ${issues.length} thing(s) to fix before presenting\n`);
-  for (const i of issues) console.log(`  • ${i}`);
+if (facts.length) {
+  console.log(`Facts to proofread (${facts.length}):`);
+  for (const f of facts) console.log(`  • ${f}`);
+  console.log("");
+}
+if (todo.length) {
+  console.log(`Table Town data check: ${todo.length} thing(s) to confirm before presenting\n`);
+  for (const t of todo) console.log(`  • ${t}`);
   process.exit(1);
 }
-console.log("Table Town data check: everything is verified and fresh.");
+console.log("Table Town data check: every record is confirmed and fresh.");

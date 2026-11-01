@@ -4,7 +4,8 @@
 // Lines that start with "w/" are joined to the item above them. A few "w/" lines start a group in the
 // screenshots (no item above them); they are kept exactly as shown. THE TEAM MUST RE-CHECK EVERY WEEK
 // against the district site before presenting. Condiments are left out on purpose.
-export type MenuDay = { closed?: string; groups: Record<string, string[]> };
+import { makeMenuLookup, type MenuDay } from "../lib/menuCycle";
+export type { MenuDay };
 export const SCHOOL = { name: "Alpharetta High", district: "Fulton County Schools", source: "Fulton County Schools Nutrition" };
 export const MILK = ["1% Milk", "Skim Chocolate Milk", "Skim Milk", "Skim Strawberry Milk"]; // served daily (Breakfast, Lunch)
 
@@ -12,7 +13,8 @@ const SALAD = "Signature Romaine & Spinach Side Salad";
 const BASKET = "Chef Selection Crispy Chicken Basket";
 const SANDWICH = "Chef Selection Hot Sandwich";
 
-export const MENU: Record<string, MenuDay> = {
+// The menus the district actually posted (one month). lookupMenu() below repeats them for any other date.
+export const POSTED: Record<string, MenuDay> = {
   // — Week of 28 September —
   "2026-09-28": { groups: {
     "Entree": ["Oven Roasted Wings", "Lemon Pepper Hot Wings w/ Wheat Roll", "Pepperoni Pizza", "Cheese Pizza (V)", "Tangerine Chicken w/ Steamed White Rice"],
@@ -220,6 +222,9 @@ export const MENU: Record<string, MenuDay> = {
     "Fruit Juice": ["Mango Guava Frost", "Strawberry Frost"],
     "Vegetable": ["Steamed Broccoli", "Tater Tots", SALAD, "Carrot & Cucumber"] } },
 };
+
+// A menu for ANY date: the posted menu first, otherwise the same day of the repeating monthly cycle.
+export const lookupMenu = makeMenuLookup(POSTED);
 
 export type MenuItem = { name: string; veg: boolean };
 

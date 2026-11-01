@@ -1,9 +1,10 @@
 // src/pages/Plan.tsx
 // Plan my week: five plates (Mon–Fri) filled from the Lunch page, then print it or copy it as text.
+// Any week can be planned: each day says whether its menu is the posted one or the usual monthly cycle.
 import { useRef, useState } from "react";
 import { Split } from "../components/Split";
 import { IconChevron, IconClose, IconCopy, IconPrint } from "../components/Icons";
-import { SCHOOL } from "../data/menu";
+import { SCHOOL, lookupMenu } from "../data/menu";
 import { addDays, fmtShort, fmtWeek, fromIso, iso, mondayOf, weekDates } from "../lib/dates";
 import { progress } from "../lib/store";
 import { earn } from "../lib/stamps";
@@ -12,6 +13,12 @@ import { printElement } from "../lib/print";
 import { usePageReveal } from "../lib/reveal";
 import { useGo } from "../lib/nav";
 import css from "./Plan.module.css";
+
+function tagFor(d: string) {
+  const r = lookupMenu(fromIso(d));
+  if (!("source" in r)) return r.reason === "no-school" ? "No school" : "No menu for this day";
+  return r.source === "posted" ? "Posted menu" : "Usual menu · repeats each month";
+}
 
 export default function Plan() {
   const [monday, setMonday] = useState(() => mondayOf(new Date()));
@@ -32,8 +39,8 @@ export default function Plan() {
   });
   const text = [
     `My lunch plan: ${fmtWeek(monday)} (${SCHOOL.name})`,
-    ...days.map((d) => `${fmtShort(fromIso(d))}: ${(plan[d] ?? []).join(", ") || "nothing planned"}`),
-    `Menu source: ${SCHOOL.source}. Menus can change.`,
+    ...days.map((d) => `${fmtShort(fromIso(d))} (${tagFor(d)}): ${(plan[d] ?? []).join(", ") || "nothing planned"}`),
+    `Source: ${SCHOOL.source}. Menus can change.`,
   ].join("\n");
 
   const copy = async () => {
@@ -68,7 +75,7 @@ export default function Plan() {
       <div ref={sheet} className={css.sheet}>
         <div className="print-only">
           <h2>My lunch plan · {fmtWeek(monday)}</h2>
-          <p>{SCHOOL.name} · Menu source: {SCHOOL.source}. Menus can change. Made with Table Town (a student project).</p>
+          <p>{SCHOOL.name} · Source: {SCHOOL.source}. The district posts one month at a time and the menu repeats each month; menus can change. Made with Table Town (a student project).</p>
         </div>
         <ul className={css.grid} role="list">
           {days.map((d) => {
@@ -77,6 +84,7 @@ export default function Plan() {
             return (
               <li key={d} className={`card ${css.day}`} data-today={d === today || undefined} data-rise>
                 <h3 className={css.dayTitle}>{fmtShort(date)}</h3>
+                <p className={css.tag}>{tagFor(d)}</p>
                 <div className={css.plate}>
                   <svg viewBox="0 0 120 120" aria-hidden="true" className={css.plateArt}>
                     <circle cx="60" cy="60" r="56" fill="#fff" stroke="#1E2B24" strokeWidth="2.5" />

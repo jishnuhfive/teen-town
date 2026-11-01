@@ -12,7 +12,7 @@ import { TimeTravel } from "../components/TimeTravel";
 import { PlacePanel } from "../components/PlacePanel";
 import { PeachLogo } from "../components/Icons";
 import { PLACE_NAMES } from "../data/places";
-import { BUILDING_IDS, type BuildingId } from "../lib/types";
+import { BUILDING_IDS, RESOURCE_IDS, STAMP_TOTAL, type BuildingId } from "../lib/types";
 import { allStates, matchingPlaces, type FilterId } from "../lib/places";
 import { settings, progress } from "../lib/store";
 import { useReduced } from "../lib/motion";
@@ -147,7 +147,7 @@ export default function Town() {
   // — filters —
   const [filters, setFilters] = useState<Set<FilterId>>(() => new Set());
   const match = useMemo(() => matchingPlaces(filters, at), [filters, stateKey]); // eslint-disable-line
-  const matchCount = match ? match.size : BUILDING_IDS.length;
+  const matchCount = match ? match.size : RESOURCE_IDS.length;
   const onFilters = (next: Set<FilterId>) => { setFilters(next); track("filter-toggle"); };
   useEffect(() => { if (match && match.size === 0) pipSay("Nothing matches that mix. Try fewer filters."); }, [match]);
 
@@ -218,15 +218,15 @@ export default function Town() {
     return () => { window.clearTimeout(t); window.removeEventListener("pointermove", hide); };
   }, [ready, heroGone]);
 
-  const peaches = Math.min(stamps.length, 12);
+  const peaches = Math.min(stamps.length, STAMP_TOTAL);
   const panel = selected && <PlacePanel key={selected} id={selected} at={at} onClose={closePanel} />;
 
   const timeTravel = (
     <TimeTravel day={when.day} hour={shownHour} isNow={when.isNow} playing={playing || presenting} onDay={setDay} onHour={setHour} onNow={backToNow} onPlay={presenting ? togglePresenter : togglePlay} />
   );
   const stampChip = (
-    <a className={css.stampChip} href="#/passport" onClick={(e) => { e.preventDefault(); go("/passport"); }} data-stamp-anchor aria-label={`My passport: ${stamps.length} of 12 stamps`}>
-      <PeachLogo width={26} height={26} /> <span>{stamps.length} / 12</span>
+    <a className={css.stampChip} href="#/passport" onClick={(e) => { e.preventDefault(); go("/passport"); }} data-stamp-anchor aria-label={`My passport: ${stamps.length} of ${STAMP_TOTAL} stamps`}>
+      <PeachLogo width={26} height={26} /> <span>{stamps.length} / {STAMP_TOTAL}</span>
     </a>
   );
   const filterBar = filtersOpen && (
@@ -241,7 +241,7 @@ export default function Town() {
         <div className={css.head2d}>
           <div>
             <h1 aria-label="Table Town" tabIndex={-1}><Split text="Table Town" /></h1>
-            <p className="lede">Every place to eat, in one little town.</p>
+            <p className="lede">Alpharetta's places to eat and get help, in one little town.</p>
           </div>
           {stampChip}
         </div>
@@ -280,7 +280,7 @@ export default function Town() {
       />
       <div ref={hero} className={css.hero} data-gone={heroGone || !!selected || undefined}>
         <h1 aria-label="Table Town" tabIndex={-1} className={css.heroTitle}><Split text="Table Town" /></h1>
-        <p data-sub className={css.heroSub}>Every place to eat, in one little town.</p>
+        <p data-sub className={css.heroSub}>Alpharetta's places to eat and get help, in one little town.</p>
       </div>
       <div className={css.topRow}>
         <div ref={filterRow} className={css.filterSlot}>{filterBar}</div>

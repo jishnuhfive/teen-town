@@ -1,7 +1,8 @@
 // src/components/TownCanvas.tsx
 import { useEffect, useRef } from "react";
 import { createTownController, type TownController } from "../lib/three/controller";
-import { BUILDING_IDS, type BuildingId, type OpenState } from "../lib/types";
+import { BUILDING_IDS, isLandmark, type BuildingId, type OpenState } from "../lib/types";
+import { IconFlag } from "./Icons";
 import css from "./TownCanvas.module.css";
 
 type Props = {
@@ -22,7 +23,7 @@ type Props = {
   panelOpen?: boolean; // the info panel is open: shift the town left on wide screens
 };
 
-const STATUS: Record<OpenState, string> = { open: "open now", closed: "closed now", unknown: "hours not verified yet" };
+const STATUS: Record<OpenState, string> = { open: "open now", closed: "closed now", unknown: "hours not confirmed yet" };
 const SHORT: Record<OpenState, string> = { open: "Open", closed: "Closed", unknown: "Unverified" };
 
 export function TownCanvas(p: Props) {
@@ -85,6 +86,18 @@ export function TownCanvas(p: Props) {
   useEffect(() => ctl.current?.setPeaches(p.peaches), [p.peaches]);
   useEffect(() => ctl.current?.setReduced(p.reduced), [p.reduced]);
   useEffect(() => ctl.current?.setPanelOpen(!!p.panelOpen), [p.panelOpen]);
+
+  // ?stats=1: a small corner readout of draw calls and triangles, for checking the performance budget.
+  const statsEl = useRef<HTMLOutputElement>(null);
+  const showStats = /[?&]stats=1\b/.test(window.location.search + window.location.hash);
+  useEffect(() => {
+    if (!showStats) return;
+    const t = window.setInterval(() => {
+      const s = ctl.current?.stats();
+      if (s && statsEl.current) statsEl.current.textContent = `${s.calls} draw calls · ${(s.triangles / 1000).toFixed(0)}k triangles`;
+    }, 500);
+    return () => window.clearInterval(t);
+  }, [showStats]);
   useEffect(() => {
     if (p.selected) ctl.current?.select(p.selected);
     else ctl.current?.resetView();
@@ -98,22 +111,28 @@ export function TownCanvas(p: Props) {
       <div ref={host} className={css.host} role="img" aria-label="A small floating town with seven places to eat and get help. Use the list of places, or the 2D version, to explore without the 3D view." />
       <div className={css.tiltTop} aria-hidden="true" />
       <div className={css.tiltBottom} aria-hidden="true" />
+      {showStats && <output ref={statsEl} className={css.stats} aria-hidden="true" />}
       <nav aria-label="Places in Table Town" className={css.labels}>
-        {BUILDING_IDS.map((id) => (
-          <button
-            key={id}
-            ref={(el) => { labels.current[id] = el; }}
-            className={css.label}
-            data-state={p.open[id] ?? "unknown"}
-            aria-pressed={p.selected === id}
-            aria-label={`${p.names[id]}, ${STATUS[p.open[id] ?? "unknown"]}`}
-            onClick={() => p.onSelect(p.selected === id ? null : id)}
-          >
-            <span className={css.dot} aria-hidden="true" />
-            {p.names[id]}
-            <span className={css.status}>{SHORT[p.open[id] ?? "unknown"]}</span>
-          </button>
-        ))}
+        {BUILDING_IDS.map((id) => {
+          // Landmarks are not services: they say "Landmark" with a flag, never an open/closed dot.
+          const landmark = isLandmark(id);
+          const state = p.open[id] ?? "unknown";
+          return (
+            <button
+              key={id}
+              ref={(el) => { labels.current[id] = el; }}
+              className={css.label}
+              data-state={landmark ? "landmark" : state}
+              aria-pressed={p.selected === id}
+              aria-label={landmark ? `${p.names[id]}, landmark` : `${p.names[id]}, ${STATUS[state]}`}
+              onClick={() => p.onSelect(p.selected === id ? null : id)}
+            >
+              {landmark ? <IconFlag className={css.flag} aria-hidden="true" /> : <span className={css.dot} aria-hidden="true" />}
+              {p.names[id]}
+              <span className={css.status}>{landmark ? "Landmark" : SHORT[state]}</span>
+            </button>
+          );
+        })}
       </nav>
     </div>
   );

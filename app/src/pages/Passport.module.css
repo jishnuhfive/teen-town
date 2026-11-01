@@ -14,9 +14,9 @@
 @keyframes wave { from { transform: rotate(-10deg) translateY(0); } to { transform: rotate(10deg) translateY(-8px); } }
 
 .stampsSection { display: grid; gap: var(--s4); margin-bottom: var(--s6); }
-.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s5) var(--s3); margin: 0; padding: 0; list-style: none; }
-@media (min-width: 560px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 860px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s5) var(--s2); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 960px) { .grid { grid-template-columns: repeat(6, 1fr); } }
+@media (max-width: 400px) { .grid :global(.small) { font-size: 0.8125rem; } }
 
 .privacy { display: grid; gap: var(--s3); justify-items: start; }
 .confirm { display: grid; gap: var(--s3); border: 2px solid var(--ink); border-radius: var(--r-card); padding: var(--s4); background: var(--paper); }

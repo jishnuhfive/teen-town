@@ -37,3 +37,4 @@
 @media (max-width: 360px) {
   .card { grid-template-columns: 1fr; }
 }
+.groupTitle { margin-top: var(--s7); margin-bottom: var(--s2); }

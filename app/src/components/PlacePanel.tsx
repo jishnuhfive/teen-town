@@ -3,12 +3,12 @@
 // It slides in (fades with reduced motion), closes with the button or Esc, and never traps focus.
 import { useEffect, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
-import type { BuildingId } from "../lib/types";
-import { PLACES } from "../data/places";
+import { isLandmark, type BuildingId } from "../lib/types";
+import { LANDMARK_BLURB, PLACES } from "../data/places";
 import { byPlace, placeNext, placeState, STATUS_TEXT } from "../lib/places";
 import { isReduced } from "../lib/motion";
 import { ResourceCard } from "./ResourceCard";
-import { IconClose } from "./Icons";
+import { IconClose, IconFlag } from "./Icons";
 import css from "./PlacePanel.module.css";
 
 const IN_MS = 0.38;
@@ -25,6 +25,8 @@ export function PlacePanel({ id, at, onClose }: Props) {
   const state = placeState(id, at);
   const next = placeNext(id, at);
   const resources = byPlace(id);
+  const landmark = isLandmark(id);
+  const unconfirmed = resources.some((r) => !r.source.verified);
 
   useLayoutEffect(() => {
     const el = root.current!;
@@ -62,11 +64,19 @@ export function PlacePanel({ id, at, onClose }: Props) {
           <IconClose />
         </button>
       </div>
-      <p className={css.status}>
-        <span className={`badge badge--${state}`}>{STATUS_TEXT[state]}</span>
-        {next && <span className="small">{next}</span>}
-      </p>
+      {landmark ? (
+        <p className={css.status}><span className="badge badge--sun"><IconFlag /> Landmark</span></p>
+      ) : (
+        <>
+          <p className={css.status}>
+            <span className={`badge badge--${state}`}>{state === "unknown" ? "Unverified" : STATUS_TEXT[state]}</span>
+            {next && <span className="small">{next === "Closed for the season" ? "Closed for the season. Returns in spring; dates not posted yet." : next}</span>}
+          </p>
+          {unconfirmed && <p className="small muted">Not confirmed by our team yet. Call ahead before you go.</p>}
+        </>
+      )}
       <p className={css.blurb}>{PLACES[id].blurb}</p>
+      {landmark && <p className="small muted">{LANDMARK_BLURB}</p>}
       <div className={css.list}>
         {resources.map((r) => <ResourceCard key={r.id} r={r} at={at} headingLevel={3} />)}
       </div>

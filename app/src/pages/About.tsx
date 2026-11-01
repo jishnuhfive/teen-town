@@ -7,6 +7,9 @@ import { metrics, summarize } from "../lib/track";
 import { usePageReveal } from "../lib/reveal";
 import { useGo } from "../lib/nav";
 import { settings } from "../lib/store";
+import { RESOURCES } from "../data/resources";
+import { PLACES } from "../data/places";
+import { freshness, readText } from "../lib/places";
 import css from "./About.module.css";
 
 const STEPS = [
@@ -18,7 +21,8 @@ const STEPS = [
 ];
 
 const SOURCES: { what: string; who: string; url: string; note?: string }[] = [
-  { what: "School lunch menu", who: "Fulton County Schools Nutrition", url: "TODO-TEAM: add the district menu web address", note: "Menu typed from the district's menu pages. No school or district logo is used." },
+  { what: "School lunch menu", who: "Fulton County Schools Nutrition", url: "https://nutrition.fultonschools.org/MenuCalendar", note: "Menu typed from the district's menu pages. No school or district logo is used." },
+  { what: "Landmark facts", who: "Wikipedia (text available under CC BY-SA) and Awesome Alpharetta, the City of Alpharetta's tourism site", url: "https://en.wikipedia.org/wiki/Alpharetta,_Georgia", note: "Facts are summarised in our own words; no text, logos or photos were copied." },
   { what: "Display font: Fraunces", who: "Undercase Type, SIL Open Font License 1.1", url: "https://fonts.google.com/specimen/Fraunces" },
   { what: "Body font: Plus Jakarta Sans", who: "Tokotype, SIL Open Font License 1.1", url: "https://fonts.google.com/specimen/Plus+Jakarta+Sans" },
   { what: "Easy-read font: Atkinson Hyperlegible", who: "Braille Institute, SIL Open Font License 1.1", url: "https://www.brailleinstitute.org/freefont/" },
@@ -86,7 +90,7 @@ export default function About() {
         <h1 aria-label="About Table Town"><Split text="About Table Town" /></h1>
         <p className="lede">A little town of free and low-cost places to eat and get help, made by students for our community.</p>
         <nav aria-label="On this page" className={css.toc}>
-          {[["why", "Why"], ["how", "How we made it"], ["access", "Accessibility"], ["metrics", "Measuring success"], ["sources", "Sources"], ["privacy", "Privacy"], ["disclaimer", "Disclaimer"]].map(([id, t]) => (
+          {[["why", "Why"], ["alpharetta", "Why Alpharetta"], ["how", "How we made it"], ["access", "Accessibility"], ["metrics", "Measuring success"], ["sources", "Sources"], ["privacy", "Privacy"], ["disclaimer", "Disclaimer"]].map(([id, t]) => (
             <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView(); document.getElementById(id)?.focus(); }}>{t}</a>
           ))}
         </nav>
@@ -96,6 +100,26 @@ export default function About() {
         <h2>Why</h2>
         <p>Food help exists near us, but it is spread across many websites, flyers and phone numbers. When you are hungry or worried, hunting for the right hours and the right form is hard, and asking can feel embarrassing.</p>
         <p>Table Town puts it in one friendly place: today's school lunch, free and reduced-price meals, pantries, the library, markets and more. It says plainly what we have checked and what we haven't. <span className={css.todo}>TODO-TEAM: add your survey findings here (how many people you asked, and what they said).</span></p>
+      </section>
+
+      <section id="alpharetta" tabIndex={-1} className={css.section} data-rise>
+        <h2>Why Alpharetta</h2>
+        <p><span className={css.todo}>TODO-TEAM: in your own words, why you made this for Alpharetta (paragraph one).</span></p>
+        <p><span className={css.todo}>TODO-TEAM: in your own words, what you learned about food help in Alpharetta (paragraph two).</span></p>
+        <p>Landmarks are not services; they show what makes Alpharetta ours.</p>
+        <h3>Where this information came from</h3>
+        <ul className={css.sources}>
+          {RESOURCES.map((r) => {
+            const f = freshness(r);
+            return (
+              <li key={r.id}>
+                <strong>{r.name}</strong> ({PLACES[r.place].name}) — {r.source.label}. <span className={css.url}>{r.source.url ?? "No web address"}</span>
+                {readText(r) && <> · {readText(r)}</>} · {f.kind === "fresh" ? f.text : f.kind === "stale" ? f.text : "not confirmed by our team yet"}
+              </li>
+            );
+          })}
+        </ul>
+        <p>Information was read on 1 November 2026 and is confirmed only where a card says "Confirmed" with a date.</p>
       </section>
 
       <section id="how" tabIndex={-1} className={css.section} data-rise>
@@ -150,7 +174,7 @@ export default function About() {
 
       <section id="disclaimer" tabIndex={-1} className={css.section} data-rise>
         <h2>Disclaimer</h2>
-        <p>Table Town is a student project. It is not run by, or affiliated with, Fulton County Schools or any organization listed. Always check with a place before you go.</p>
+        <p>Table Town is a student project. It is not run by, or affiliated with, Fulton County Schools, the City of Alpharetta or any organization listed. Always check with a place before you go.</p>
       </section>
     </div>
   );

@@ -4,7 +4,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import gsap from "gsap";
 import { buildTown, type Town } from "./town";
 import { skyAt, sunDirection } from "../sky";
-import { BUILDING_IDS, type BuildingId, type OpenState } from "../types";
+import { BUILDING_IDS, isLandmark, type BuildingId, type OpenState } from "../types";
 
 // The 3D town as one object the React side drives. It owns the renderer, camera, lights, picking, camera flights
 // and the day/night cycle; React tells it what to show (time, open states, filters, peaches) and listens for clicks.
@@ -28,13 +28,16 @@ export type TownController = {
   setPeaches: (n: number) => void;
   select: (id: BuildingId | null) => void; // flies the camera there (no event fired)
   resetView: () => void;
+  stats: () => { calls: number; triangles: number }; // draw calls and triangles of the last frame (shown with ?stats=1)
   setReduced: (v: boolean) => void;
   setPanelOpen: (open: boolean) => void; // shifts the view left on wide screens so the panel never covers the town
   dispose: () => void;
 };
 
 function homeView(aspect: number) {
-  const dist = THREE.MathUtils.clamp(50 + (1.6 - aspect) * 40, 46, 84); // portrait phones sit further back
+  // Portrait phones sit further back: far enough that the 50-unit island's width fits the narrow horizontal view.
+  const fitWidth = 26.5 / (Math.tan(THREE.MathUtils.degToRad(16)) * aspect);
+  const dist = Math.min(Math.max(THREE.MathUtils.clamp(74 + (1.6 - aspect) * 58, 68, 122), fitWidth), 210);
   const target = new THREE.Vector3(0, 1, 0);
   const pos = new THREE.Vector3(0, 0.62, 0.78).normalize().multiplyScalar(dist).add(target);
   return { pos, target };
@@ -60,7 +63,7 @@ export function createTownController(host: HTMLElement, ev: TownEvents, opts: { 
   sun.castShadow = true;
   sun.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048);
   const sc = sun.shadow.camera;
-  sc.left = -26; sc.right = 26; sc.top = 26; sc.bottom = -26; sc.near = 1; sc.far = 120;
+  sc.left = -38; sc.right = 38; sc.top = 38; sc.bottom = -38; sc.near = 1; sc.far = 200;
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.04;
   scene.add(hemi, sun, sun.target);
@@ -77,7 +80,7 @@ export function createTownController(host: HTMLElement, ev: TownEvents, opts: { 
   controls.minAzimuthAngle = -0.9;
   controls.maxAzimuthAngle = 0.9;
   controls.minDistance = 14;
-  controls.maxDistance = 95;
+  controls.maxDistance = 220; // room for the portrait home view (see homeView)
   controls.screenSpacePanning = false;
   controls.rotateSpeed = 0.6;
 
@@ -119,7 +122,8 @@ export function createTownController(host: HTMLElement, ev: TownEvents, opts: { 
   const applyGlow = () => {
     for (const id of BUILDING_IDS) {
       const open = states[id] === "open";
-      town.buildings[id].setGlow(open ? 0.35 + 0.65 * night : night * 0.2);
+      // Landmarks have no hours: they simply light up after dark.
+      town.buildings[id].setGlow(isLandmark(id) ? night * 0.9 : open ? 0.35 + 0.65 * night : night * 0.2);
     }
   };
   const setTime = (h: number) => {
@@ -128,7 +132,7 @@ export function createTownController(host: HTMLElement, ev: TownEvents, opts: { 
     sun.color.copy(s.sun);
     sun.intensity = s.sunI;
     hemi.intensity = s.amb;
-    sunDirection(h, sun.position).multiplyScalar(45);
+    sunDirection(h, sun.position).multiplyScalar(70);
     night = s.night;
     town.setNight(night);
     applyGlow();
@@ -180,7 +184,7 @@ export function createTownController(host: HTMLElement, ev: TownEvents, opts: { 
     const dir = camera.position.clone().sub(controls.target).normalize();
     dir.y = THREE.MathUtils.clamp(dir.y, 0.35, 0.6);
     dir.normalize();
-    const near = 16 * THREE.MathUtils.clamp(1.3 / camera.aspect, 1, 2.2); // portrait phones stand further back
+    const near = (isLandmark(id) ? 25 : 16) * THREE.MathUtils.clamp(1.3 / camera.aspect, 1, 2.2); // landmarks are bigger; portrait phones stand further back
     fly(target.clone().add(dir.multiplyScalar(near)), target);
     if (!reduced) gsap.fromTo(b.body.scale, { y: 0.9 }, { y: 1.05, duration: 0.7, ease: "elastic.out(1,0.4)", overwrite: "auto" });
   };
@@ -236,7 +240,7 @@ export function createTownController(host: HTMLElement, ev: TownEvents, opts: { 
   const dimTweens: Record<string, { v: number }> = {};
   const setMatch = (ids: ReadonlySet<BuildingId> | null) => {
     for (const id of BUILDING_IDS) {
-      const target = ids && !ids.has(id) ? 1 : 0;
+      const target = ids && !ids.has(id) && !isLandmark(id) ? 1 : 0; // landmarks never fade: filters are about services
       const s = (dimTweens[id] ??= { v: 0 });
       gsap.to(s, { v: target, duration: reduced ? 0 : 0.5, ease: "power2.out", overwrite: true, onUpdate: () => town.buildings[id].setDim(s.v) });
     }
@@ -285,8 +289,8 @@ export function createTownController(host: HTMLElement, ev: TownEvents, opts: { 
     const dt = Math.min(timer.getDelta(), 0.1);
     const t = timer.getElapsed();
     town.update(t, dt, reduced);
-    controls.target.x = THREE.MathUtils.clamp(controls.target.x, -9, 9);
-    controls.target.z = THREE.MathUtils.clamp(controls.target.z, -9, 9);
+    controls.target.x = THREE.MathUtils.clamp(controls.target.x, -14, 14);
+    controls.target.z = THREE.MathUtils.clamp(controls.target.z, -14, 14);
     controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0, 3);
     controls.update();
     renderer.render(scene, camera);
@@ -327,6 +331,7 @@ export function createTownController(host: HTMLElement, ev: TownEvents, opts: { 
     setTime,
     setOpen: (s) => { Object.assign(states, s); applyGlow(); },
     setMatch,
+    stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
     setPeaches,
     select,
     resetView,

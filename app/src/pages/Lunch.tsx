@@ -1,10 +1,12 @@
 // src/pages/Lunch.tsx
 // The real weekly school lunch menu: a week strip, a hero card for the chosen day, one plate card per group,
-// a vegetarian toggle, search, + Plan buttons, milk, and the source. A day with no menu never guesses.
+// a vegetarian toggle, search, + Plan buttons, milk, and the source. Any school day gets a menu: the posted one first,
+// otherwise the same day of the district's repeating monthly cycle (tagged as such). It never guesses beyond that.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Split } from "../components/Split";
 import { IconCheck, IconChevron, IconPlus, IconSearch, PeachLogo } from "../components/Icons";
-import { MENU, MILK, SCHOOL, parseItem } from "../data/menu";
+import { MILK, SCHOOL, lookupMenu, parseItem } from "../data/menu";
+import { nextMenuDay, type MenuResult } from "../lib/menuCycle";
 import { addDays, fmtLongDay, fmtShort, fmtWeek, fromIso, iso, mondayOf, weekDates, DAYS } from "../lib/dates";
 import { progress } from "../lib/store";
 import { earn } from "../lib/stamps";
@@ -19,16 +21,22 @@ const STRIPE: Record<string, string> = {
   Vegetarian: "#5FB46F", Fruit: "#F6A5B0", "Fruit Juice": "#FF9F43", Vegetable: "#3E8E5A", Bonus: "#BFE6F7",
   Grain: "#E9D8B4", New: "#2D7FF9",
 };
-const MENU_DATES = Object.keys(MENU).filter((d) => !MENU[d]!.closed).sort();
-const nextMenuDay = (after: string) => MENU_DATES.find((d) => d > after) ?? null;
+const EMPTY: Record<"weekend" | "no-menu" | "no-school", string> = {
+  "no-school": "No school this day.",
+  weekend: "No lunch on weekends.",
+  "no-menu": "No menu for this day in the usual cycle. Try the next day.",
+};
+const CYCLE_NOTE = "The district posts one month at a time, and our team noticed the same menu repeats each month. Menus can change, so check nutrition.fultonschools.org/MenuCalendar.";
 
 export default function Lunch() {
   const [today] = useState(() => iso(new Date()));
   const go = useGo();
   const todayDate = fromIso(today);
   const weekend = todayDate.getDay() === 0 || todayDate.getDay() === 6;
-  const [monday, setMonday] = useState(() => mondayOf(todayDate));
-  const [selected, setSelected] = useState(() => (weekend ? iso(mondayOf(todayDate)) : today));
+  // On a weekend (or a day without a menu) start on the next school day that has one.
+  const [start] = useState(() => (lookupMenu(todayDate).menu ? todayDate : nextMenuDay(lookupMenu, todayDate) ?? todayDate));
+  const [monday, setMonday] = useState(() => mondayOf(start));
+  const [selected, setSelected] = useState(() => iso(start));
   const [vegOnly, setVegOnly] = useState(false);
   const [query, setQuery] = useState("");
   const plan = progress.use().plan;
@@ -36,8 +44,9 @@ export default function Lunch() {
   usePageReveal(root);
 
   const days = weekDates(monday);
-  const day = MENU[selected];
   const selDate = fromIso(selected);
+  const result: MenuResult = useMemo(() => lookupMenu(fromIso(selected)), [selected]);
+  const day = result.menu;
 
   useEffect(() => { track("lunch-view"); earn("menu"); }, []);
   // Time on task: the first time today's entrees are on screen, "find today's lunch" is done.
@@ -46,7 +55,7 @@ export default function Lunch() {
   }, [selected, today, day]);
 
   const groups = useMemo(() => {
-    if (!day || day.closed) return [];
+    if (!day) return [];
     const q = query.trim().toLowerCase();
     return Object.entries(day.groups)
       .map(([g, items]) => ({ g, items: items.map((i) => parseItem(i, g)).filter((i) => (!vegOnly || i.veg) && (!q || i.name.toLowerCase().includes(q))) }))
@@ -74,7 +83,8 @@ export default function Lunch() {
     if (!has) { track("plan-add"); earn("plan"); }
   };
 
-  const next = nextMenuDay(selected);
+  const nextDate = day ? null : nextMenuDay(lookupMenu, addDays(selDate, 1));
+  const next = nextDate ? iso(nextDate) : null;
   const heroTitle = selected === today ? `Today at ${SCHOOL.name}` : `${fmtLongDay(selDate)} at ${SCHOOL.name}`;
 
   return (
@@ -115,7 +125,7 @@ export default function Lunch() {
             );
           })}
         </div>
-        {weekend && monday.getTime() === mondayOf(todayDate).getTime() && (
+        {weekend && monday.getTime() === mondayOf(start).getTime() && (
           <p className="small muted">There is no school lunch at the weekend. Here is the week ahead.</p>
         )}
       </section>
@@ -124,17 +134,20 @@ export default function Lunch() {
         <div className={`card ${css.hero}`} data-rise>
           <p className={css.heroKicker}>{fmtShort(selDate)}</p>
           <h2 id="day-title" className={css.heroTitle}>{heroTitle}</h2>
-          {day && !day.closed && day.groups.Entree && (
+          {"source" in result && (
+            <p><span className={`badge ${result.source === "posted" ? "badge--open" : "badge--info"}`}>{result.source === "posted" ? "Posted menu" : "Usual menu · repeats each month"}</span></p>
+          )}
+          {day && day.groups.Entree && (
             <p className={css.heroLine}>On the menu: {day.groups.Entree.slice(0, 3).map((i) => parseItem(i, "Entree").name).join(", ")}{day.groups.Entree.length > 3 ? " and more" : ""}.</p>
           )}
         </div>
 
-        {!day || day.closed ? (
+        {!day ? (
           <div className={`card ${css.empty}`} data-rise>
             <PeachLogo width={72} height={72} />
             <div>
-              <h3>{day?.closed ?? "We don't have the menu for this day yet."}</h3>
-              <p>Pip only shows menus we have checked. We never guess.</p>
+              <h3>{"reason" in result ? EMPTY[result.reason] : EMPTY["no-menu"]}</h3>
+              <p>Pip only shows the district's menus and their monthly cycle. We never guess.</p>
               {next && (
                 <button type="button" className="btn btn--sun btn--small" onClick={() => { const n = fromIso(next); setMonday(mondayOf(n)); setSelected(next); }}>
                   See {fmtShort(fromIso(next))}
@@ -189,6 +202,8 @@ export default function Lunch() {
             </div>
           </>
         )}
+
+        <p className="small muted">{CYCLE_NOTE}</p>
 
         <div className={`card ${css.milk}`} data-rise>
           <p><strong>Milk is served every day:</strong> {MILK.join(", ")}.</p>

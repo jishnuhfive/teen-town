@@ -5,7 +5,7 @@ import { track } from "./track";
 import { toast, ui } from "./ui";
 import { blip, buzz } from "./audio";
 import { PLACES } from "../data/places";
-import type { BuildingId } from "./types";
+import { LANDMARK_IDS, type BuildingId } from "./types";
 
 export type StampDef = { id: string; name: string; how: string; glyph: string; fill: string };
 
@@ -26,9 +26,15 @@ export const STAMPS: StampDef[] = [
   { id: "save", name: "Keeper", how: "Save a place with the heart button.", glyph: "save", fill: "#F6D0D6" },
   { id: "print", name: "Printer", how: "Print a place sheet or your week.", glyph: "print", fill: "#E6E1F5" },
   { id: "time", name: "Time traveller", how: "Use time travel in the town.", glyph: "time", fill: "#BFE6F7" },
+  visit("cityhall", "#F2C7B6"),
+  visit("amphitheatre", "#E8EEF5"),
+  visit("avalon", "#FFE3D6"),
+  visit("greenway", "#CDEBF8"),
+  visit("willspark", "#EBDCC8"),
+  { id: "explorer", name: "Explorer", how: "Find all five Alpharetta landmarks.", glyph: "explorer", fill: "#FFF0C7" },
 ];
 export const STAMP_BY_ID = Object.fromEntries(STAMPS.map((s) => [s.id, s])) as Record<string, StampDef>;
-export const MILESTONES = [3, 7, 12];
+export const MILESTONES = [3, 9, 18];
 
 // When each stamp was earned, kept next to the stamp list on this device only.
 const DATES_KEY = "tt-stamp-dates";
@@ -54,6 +60,8 @@ export function earn(id: string) {
   toast(`New stamp: ${STAMP_BY_ID[id].name}`, id);
   const n = progress.get().stamps.length;
   if (MILESTONES.includes(n)) ui.set((s) => ({ celebrate: s.celebrate + 1 }));
+  // Finding all five Alpharetta landmarks earns the Explorer stamp.
+  if (id.startsWith("visit:") && LANDMARK_IDS.every((l) => progress.get().stamps.includes(`visit:${l}`))) earn("explorer");
 }
 
 export function clearStampDates() {

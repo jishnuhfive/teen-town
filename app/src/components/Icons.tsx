@@ -45,6 +45,7 @@ export const IconPhone = (p: P) => base(p, <path d="M6 3h3l2 5-2.5 1.5a11 11 0 0
 export const IconLink = (p: P) => base(p, <><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></>);
 export const IconChevron = ({ dir = "right", ...p }: P & { dir?: "left" | "right" }) => base(p, <path d={dir === "right" ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"} />);
 export const IconClock = (p: P) => base(p, <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></>);
+export const IconFlag = (p: P) => base(p, <><path d="M6 21V4" /><path d="M6 4h11l-2.5 4L17 12H6" /></>);
 export const IconLeaf = (p: P) => base(p, <><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z" /><path d="M5 19l7-7" /></>);
 
 const TAB_ICONS = { town: IconTown, lunch: IconLunch, help: IconHelp, plan: IconPlan, passport: IconPassport };
@@ -124,6 +125,51 @@ export function BuildingGlyph({ id, size = 64 }: { id: BuildingId; size?: number
       <rect x="22" y="14" width="18" height="14" fill="#B9824F" {...s} />
       <path d="M19 15 31 7 43 15Z" fill="#8A5A33" {...s} />
     </>),
+    cityhall: (<>
+      <rect x="10" y="26" width="44" height="28" fill="#B7573A" {...s} />
+      <path d="M8 27h48l-4-6H12Z" fill="#9C948A" {...s} />
+      <rect x="27" y="12" width="10" height="9" fill="#fff" {...s} />
+      <path d="M26 13a6 6 0 0 1 12 0Z" fill="#5CB5A0" {...s} />
+      {[18, 26, 38, 46].map((x) => <rect key={x} x={x - 1.5} y="30" width="3" height="24" fill="#fff" {...s} />)}
+      <rect x="29" y="40" width="6" height="14" fill="#8A5A33" {...s} />
+      <path d="M32 7V2" stroke={OL} strokeWidth="2" />
+      <path d="M32 2h6v3h-6Z" fill="#E4503F" {...s} strokeWidth={1.2} />
+    </>),
+    amphitheatre: (<>
+      <path d="M8 44a24 24 0 0 1 48 0h-5a19 19 0 0 0-38 0Z" fill="#fff" {...s} />
+      <rect x="12" y="44" width="40" height="5" fill="#46515E" {...s} />
+      {[20, 26, 32, 38, 44].map((x) => <circle key={x} cx={x} cy="30" r="1.8" fill="#FFD27A" {...s} strokeWidth={1} />)}
+      <path d="M6 54h52" stroke={OL} strokeWidth="2" />
+      {[16, 24, 32, 40, 48].map((x, i) => <circle key={x} cx={x} cy="52" r="2.2" fill={["#FF8A5B", "#FFC247", "#2D7FF9", "#F6A5B0", "#5FB46F"][i]} {...s} strokeWidth={1} />)}
+    </>),
+    avalon: (<>
+      <rect x="6" y="28" width="16" height="26" fill="#F7B7A3" {...s} />
+      <rect x="23" y="20" width="18" height="34" fill="#CFE9F5" {...s} />
+      <rect x="42" y="30" width="16" height="24" fill="#FFE0A6" {...s} />
+      <path d="M4 29 14 21 24 29Z" fill="#E5603A" {...s} />
+      <path d="M41 31 50 23 59 31Z" fill="#3B6FA8" {...s} />
+      <path d="M6 14q26 10 52 0" fill="none" stroke={OL} strokeWidth="1.5" />
+      {[12, 22, 32, 42, 52].map((x) => <circle key={x} cx={x} cy={16 + (x === 32 ? 3 : x === 22 || x === 42 ? 2 : 0)} r="1.8" fill="#FFD27A" {...s} strokeWidth={1} />)}
+      {[[9, 40], [26, 40], [45, 40]].map(([x, y]) => <rect key={x} x={x} y={y} width="8" height="8" fill="#BEE7FF" {...s} strokeWidth={1.5} />)}
+    </>),
+    greenway: (<>
+      <path d="M2 40c12-4 20 4 30 0s20-4 30 0v6c-10-4-20 4-30 0S14 42 2 46Z" fill="#7FC8EE" {...s} />
+      <path d="M18 40q14-12 28 0" fill="none" stroke={OL} strokeWidth="5" />
+      <path d="M18 40q14-12 28 0" fill="none" stroke="#B9824F" strokeWidth="3" />
+      <path d="M28 54 32 46 36 54Z" fill="#D9D2C5" {...s} />
+      <circle cx="12" cy="24" r="8" fill="#5FB46F" {...s} />
+      <circle cx="52" cy="24" r="8" fill="#3E8E5A" {...s} />
+    </>),
+    willspark: (<>
+      <rect x="6" y="28" width="24" height="26" fill="#C9503C" {...s} />
+      <path d="M3 29 18 16 33 29Z" fill="#8A5A33" {...s} />
+      <rect x="12" y="38" width="12" height="16" fill="#FFF3DC" {...s} />
+      <path d="M12 38l12 16M24 38 12 54" stroke="#C9503C" strokeWidth="1.5" />
+      <ellipse cx="46" cy="40" rx="9" ry="5" fill="#8A5A33" {...s} />
+      <path d="M53 37l4-7 3 2-3 6Z" fill="#8A5A33" {...s} />
+      {[40, 44, 48, 52].map((x) => <path key={x} d={`M${x} 44v10`} stroke={OL} strokeWidth="2" />)}
+      <path d="M36 54h24" stroke="#FFF3DC" strokeWidth="2" />
+    </>),
   };
   return (
     <svg viewBox="0 0 64 60" width={size} height={size * 0.94} aria-hidden="true" focusable="false">
@@ -149,6 +195,12 @@ export function StampGlyph({ glyph }: { glyph: string }) {
     save: <path d="M24 36s-11-6.5-11-14.5a6 6 0 0 1 11-3.3 6 6 0 0 1 11 3.3C35 29.5 24 36 24 36Z" {...s} />,
     print: <><path d="M16 18v-7h16v7" {...s} /><rect x="11" y="18" width="26" height="12" rx="2" {...s} /><path d="M16 26h16v10H16z" {...s} /></>,
     time: <><circle cx="24" cy="24" r="13" {...s} /><path d="M24 16v8l6 4" {...s} /><path d="M9 14l4 3M39 14l-4 3" {...s} /></>,
+    cityhall: <><path d="M14 36V24h20v12M11 36h26" {...s} /><path d="M18 24a6 6 0 0 1 12 0" {...s} /><path d="M24 18v-6M24 12h5v3h-5" {...s} /><path d="M19 36v-7M24 36v-7M29 36v-7" {...s} /></>,
+    amphitheatre: <><path d="M9 34a15 15 0 0 1 30 0" {...s} /><path d="M13 34a11 11 0 0 1 22 0" {...s} /><path d="M7 34h34M17 40h14" {...s} /></>,
+    avalon: <><path d="M8 14q16 10 32 0" {...s} />{[12, 18, 24, 30, 36].map((x) => <circle key={x} cx={x} cy={x === 24 ? 19 : x === 18 || x === 30 ? 18 : 16} r="2" {...s} />)}<path d="M14 38V28h20v10" {...s} /></>,
+    greenway: <><path d="M8 32c5-2 9 2 16 0s11-2 16 0" {...s} /><path d="M13 30q11-10 22 0" {...s} /><path d="M18 26v4M24 24v6M30 26v4" {...s} /></>,
+    willspark: <><path d="M16 14v10a8 8 0 0 0 16 0V14" {...s} /><path d="M13 14h6M29 14h6" {...s} /><circle cx="19" cy="22" r="0.8" fill="#1F5E4B" /><circle cx="29" cy="22" r="0.8" fill="#1F5E4B" /></>,
+    explorer: <><circle cx="24" cy="24" r="13" {...s} /><path d="M24 24l5-9-9 5Z" {...s} /><path d="M24 24l-5 9 9-5Z" {...s} /><path d="M24 9v3M24 36v3M9 24h3M36 24h3" {...s} /></>,
   };
   return (
     <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false">
