@@ -84,3 +84,8 @@ rubric row it supports. Use these as speaker notes.
 - **Built:** 30 researched records, each tagged with a track (give, work, go, school), a minimum age when the organisation's own page states one, and whether a parent must sign. A separate list of five employers keeps the exact age quote from each employer's own page and whether it applies to that store or company-wide. Records for adults (SNAP, senior and child-care lines, a church pantry) were removed from the teen build.
 - **Why:** teens need to know "am I old enough?" before anything else, and a quote with its link lets anyone check our work. Where our first list disagreed with an official page, the official page won.
 - **Rubric:** sources, content quality, honesty.
+
+## T3. Logic modules and tests
+- **Built:** three small, tested modules: Georgia's work-hour rules for 14–15 year olds ("Can I work today?", with summer hours through Labor Day), the hours-log maths (totals, milestones at 10/25/50/100, tree growth, CSV export) and the Google Maps link builders. `npm run check:teen` tests them.
+- **Why:** rules about minors' work must be right every time, so they live in one place with tests instead of being scattered through the pages.
+- **Rubric:** interactivity error-free, Planning/Development.
