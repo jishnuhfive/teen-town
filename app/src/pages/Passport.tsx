@@ -72,7 +72,7 @@ export default function Passport() {
     <div className="page" ref={root}>
       <div className="page-head">
         <h1 aria-label="My passport"><Split text="My passport" /></h1>
-        <p className="lede">Explore Table Town to collect stamps. Each one grows a peach on the Stamp Tree.</p>
+        <p className="lede">Volunteer, work and explore to collect stamps. Each one grows a peach on the Stamp Tree.</p>
       </div>
 
       <section className={`card ${css.hero}`} aria-labelledby="tree-title" data-rise>

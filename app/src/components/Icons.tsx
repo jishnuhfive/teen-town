@@ -1,5 +1,5 @@
 // src/components/Icons.tsx
-// Every icon in Table Town, drawn inline as SVG (no image files). Icons are decorative: the button or link
+// Every icon in Teen Town, drawn inline as SVG (no image files). Icons are decorative: the button or link
 // that holds one always carries the words.
 import type { ReactNode, SVGProps } from "react";
 import type { BuildingId } from "../lib/types";

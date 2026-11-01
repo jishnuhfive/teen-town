@@ -12,6 +12,7 @@ import { useGo } from "../lib/nav";
 import { STAMP_BY_ID } from "../lib/stamps";
 import { track } from "../lib/track";
 import { DEMO } from "../lib/places";
+import { me } from "../lib/me";
 import { IconClose, IconFilter, IconSettings, PeachLogo, TabIcon } from "./Icons";
 import { Stamp } from "./Stamp";
 import css from "./Shell.module.css";
@@ -24,21 +25,16 @@ const TABS = [
   { to: "/passport", label: "Passport", icon: "passport" },
 ] as const;
 
-const MARKET_TIP_TEXT = "Saturday morning? The farmers market is on the Town Green from April to mid-November.";
 const PIP_TIPS = [
-  "Drag to turn the town. Tap a building to visit.",
-  "Try time travel: see who is open late.",
-  "Places marked Unverified haven't been checked yet. Call ahead.",
-  "Each stamp grows a peach on the Stamp Tree.",
-  "Hungry? Look for the Lunch Hall.",
-  "Everything here is free or low-cost, and we say so when we aren't sure.",
-  MARKET_TIP_TEXT,
-  "Tap a landmark to learn something about Alpharetta.",
-  "Find all five landmarks for the Explorer stamp.",
+  "Not sure where to start? Set your age in the filters.",
+  "Volunteer under 18? A parent has to sign the form.",
+  "Under 16 and want a job? You need a work permit first.",
+  "Tap a place, then tap the map to get there.",
+  "Log your hours. The tree grows when you do.",
 ];
-// The farmers market tip only makes sense in its season (April to November).
-const inMarketMonths = () => { const m = new Date().getMonth(); return m >= 3 && m <= 10; };
-const TIPS = PIP_TIPS.filter((t) => t !== MARKET_TIP_TEXT || inMarketMonths());
+// Only seniors see the service-cord reminder.
+const SENIOR_TIP = "Seniors: the AHS Service Cord deadline is coming up.";
+const tipsFor = (grade: number | null) => (grade === 12 ? [...PIP_TIPS, SENIOR_TIP] : PIP_TIPS);
 const TIP_MS = 14_000;
 
 // A link that navigates with a view transition (see lib/nav.ts).
@@ -57,9 +53,9 @@ function Header({ onSettings, isTown }: { onSettings: () => void; isTown: boolea
   const { filtersOpen } = ui.use();
   return (
     <header className={css.header} data-shell>
-      <TLink to="/" className={css.wordmark} aria-label="Table Town, home">
+      <TLink to="/" className={css.wordmark} aria-label="Teen Town, home">
         <PeachLogo width={34} height={34} />
-        <span>Table Town</span>
+        <span>Teen Town</span>
       </TLink>
       <div className={css.headerRight}>
         {isTown && (
@@ -213,6 +209,7 @@ function SettingsSheet({ onClose }: { onClose: () => void }) {
 // — Pip's speech bubble (Town page only) —
 function PipBubble({ reduced }: { reduced: boolean }) {
   const { pipSay: said } = ui.use();
+  const TIPS = tipsFor(me.use().grade);
   const [tip, setTip] = useState(0);
   const [text, setText] = useState(TIPS[0]!);
   const [dismissed, setDismissed] = useState(() => {
@@ -323,7 +320,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {(
         <footer className={css.footer} data-shell data-town={isTown && !mode2D ? "3d" : undefined}>
           <p>
-            A student project. Not run by or affiliated with Fulton County Schools, the City of Alpharetta or any organization listed.{" "}
+            Teen Town is a student project. It is not run by, or affiliated with, Fulton County Schools, Alpharetta High School, FBLA, the City of Alpharetta or any organisation listed.{" "}
             <TLink to="/about">About &amp; sources →</TLink>
           </p>
         </footer>

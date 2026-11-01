@@ -1,18 +1,19 @@
-// src/data/places.ts — the twelve places: seven services and five Alpharetta landmarks (final copy; keep as given)
+// src/data/places.ts — the twelve places in Teen Town (final copy; keep as given). Seven service buildings
+// (give, work, school) and five landmarks (go).
 import type { BuildingId } from "../lib/types";
 export const PLACES: Record<BuildingId, { name: string; blurb: string }> = {
-  lunch:   { name: "Lunch Hall",          blurb: "Today's lunch at Alpharetta High, and how to get free or reduced-price meals." },
-  pantry:  { name: "The Pantry",          blurb: "Free groceries from North Fulton Community Charities, which serves Alpharetta." },
-  library: { name: "Alpharetta Library",  blurb: "Free books, Wi-Fi and programs on the Town Green." },
-  market:  { name: "Farmers Market",      blurb: "Saturday mornings on the Town Green, April to mid-November." },
-  help:    { name: "Help Center",         blurb: "Apply for meal help, SNAP and more. Dial 211 to ask someone." },
-  fridge:  { name: "Neighbor Pantries",   blurb: "Free groceries at local churches, on set days each month." },
-  garden:  { name: "Community Garden",    blurb: "A volunteer garden at Wills Park, and a farm that grows food for neighbors." },
-  cityhall:     { name: "City Hall",        blurb: "The heart of Downtown, right on the Town Green." },
-  amphitheatre: { name: "Amphitheatre",     blurb: "Concerts under a giant shell, and the Atlanta Symphony's summer home." },
-  avalon:       { name: "Avalon",           blurb: "A shopping village with a fountain and string lights." },
-  greenway:     { name: "Big Creek Greenway", blurb: "A paved trail along the creek, free for walking and biking." },
-  willspark:    { name: "Wills Park",       blurb: "Alpharetta's biggest park: horses, ball fields, a pool and trails." },
+  pantry:  { name: "Neighbor Aid",        blurb: "Volunteer to help neighbors: pantry, foster families, seniors, kids." },
+  library: { name: "Library & History",   blurb: "Study, read, or volunteer: the library and the Historical Society." },
+  garden:  { name: "Outdoors & Animals", blurb: "Gardens, recycling, nature and shelter animals." },
+  fridge:  { name: "Hours & Awards",     blurb: "Get your hours verified and earn awards." },
+  help:    { name: "Work Permit Office", blurb: "How to get a Georgia work permit and what the rules are." },
+  cityhall:{ name: "City Jobs",          blurb: "Summer and seasonal jobs from the City of Alpharetta (16+)." },
+  lunch:   { name: "Lunch Hall",         blurb: "Today's lunch at Alpharetta High, and meal help." },
+  market:  { name: "Farmers Market",     blurb: "Saturday mornings on the Town Green." },
+  willspark:{ name: "Wills Park",        blurb: "Trails, a rec center, a pool and horses." },
+  greenway:{ name: "Big Creek Greenway", blurb: "A paved trail along the creek." },
+  avalon:  { name: "Avalon",             blurb: "A shopping village with a plaza." },
+  amphitheatre:{ name: "Amphitheatre",   blurb: "Concerts under a giant shell." },
 };
 export const LANDMARK_BLURB = "Landmarks are places everyone in Alpharetta knows. They are not services, so they have no hours here.";
 

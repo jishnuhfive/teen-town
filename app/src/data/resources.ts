@@ -1,5 +1,5 @@
 // src/data/resources.ts
-// Every resource in Table Town, researched on 1 November 2026 from the sources named on each record.
+// Every resource in Teen Town, researched on 1 November 2026 from the sources named on each record.
 // Researched is not confirmed: `source.verified` stays null until the TEAM confirms a record by phone or in person,
 // and hours are used for "Open now" only when `hoursConfirmed` is true. Never add a fact without a source.
 import type { Hours, Season } from "../lib/hours";

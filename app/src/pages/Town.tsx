@@ -240,8 +240,9 @@ export default function Town() {
       <div className={`page ${css.page2d}`}>
         <div className={css.head2d}>
           <div>
-            <h1 aria-label="Table Town" tabIndex={-1}><Split text="Table Town" /></h1>
-            <p className="lede">Alpharetta's places to eat and get help, in one little town.</p>
+            <h1 aria-label="Teen Town" tabIndex={-1}><Split text="Teen Town" /></h1>
+            <p className={css.tagline}>Your town. Give. Work. Go.</p>
+            <p className="lede">Alpharetta's guide for teens: where to volunteer, how to get your first job, and where to hang out. Log your hours and watch your town grow.</p>
           </div>
           {stampChip}
         </div>
@@ -279,8 +280,11 @@ export default function Town() {
         onSlow={() => setSlow(true)}
       />
       <div ref={hero} className={css.hero} data-gone={heroGone || !!selected || undefined}>
-        <h1 aria-label="Table Town" tabIndex={-1} className={css.heroTitle}><Split text="Table Town" /></h1>
-        <p data-sub className={css.heroSub}>Alpharetta's places to eat and get help, in one little town.</p>
+        <h1 aria-label="Teen Town" tabIndex={-1} className={css.heroTitle}><Split text="Teen Town" /></h1>
+        <div data-sub>
+          <p className={css.heroTag}>Your town. Give. Work. Go.</p>
+          <p className={css.heroSub}>Alpharetta's guide for teens: where to volunteer, how to get your first job, and where to hang out. Log your hours and watch your town grow.</p>
+        </div>
       </div>
       <div className={css.topRow}>
         <div ref={filterRow} className={css.filterSlot}>{filterBar}</div>

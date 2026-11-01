@@ -70,3 +70,12 @@ rubric row it supports. Use these as speaker notes.
 ## A5. Checks and the confirm kit
 - **Built:** `npm run check-data` lists every unconfirmed record, every unconfirmed set of hours, and every "Did you know?" fact to proofread. `TODO-TEAM.md` has a confirm-by-phone kit with each phone number and the questions to ask.
 - **Presenting tip:** after the team confirms a record, its card and the About page's "Where this information came from" list say "Confirmed {date}". In the demo, point out that every card says how recent and how confirmed its information is.
+
+---
+
+# Teen Town (update, 1 November 2026)
+
+## T1. Rename and re-aim the town
+- **Built:** the app is now Teen Town, Alpharetta's guide for teens, with three kinds of places: Give (volunteer), Work (first jobs) and Go (places to be). The twelve buildings keep their 3D shapes; their names and jobs changed (for example the old pantry is now "Neighbor Aid", the old help center is the "Work Permit Office").
+- **Why:** teens told us they need volunteer hours, a first job and places to go; one town that answers all three is easier than three websites. Keeping the 3D style means no new art and no new performance risk.
+- **Rubric:** Planning (clear audience), Website Features, consistency.

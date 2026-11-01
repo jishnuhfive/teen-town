@@ -99,7 +99,7 @@ export function ResourceCard({ r, at, headingLevel = 2, showOnTown }: Props) {
   return (
     <article ref={root} className={`card ${css.card}`} aria-labelledby={`res-${r.id}`} data-rise>
       <div className="print-only">
-        <p><strong>Table Town</strong> · {PLACES[r.place].name}</p>
+        <p><strong>Teen Town</strong> · {PLACES[r.place].name}</p>
       </div>
       <header className={css.head}>
         <div>

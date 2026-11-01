@@ -69,7 +69,7 @@ export function TownCanvas(p: Props) {
         { lite: latest.current.lite, reduced: latest.current.reduced },
       );
     } catch (e) {
-      console.error("Table Town: WebGL failed", e);
+      console.error("Teen Town: WebGL failed", e);
       latest.current.onFail();
       return;
     }
@@ -108,11 +108,11 @@ export function TownCanvas(p: Props) {
       <div ref={sky} className={css.sky}>
         <div className={css.stars} />
       </div>
-      <div ref={host} className={css.host} role="img" aria-label="A small floating town with seven places to eat and get help. Use the list of places, or the 2D version, to explore without the 3D view." />
+      <div ref={host} className={css.host} role="img" aria-label="A small floating town with twelve Alpharetta places to volunteer, work and hang out. Use the list of places, or the 2D version, to explore without the 3D view." />
       <div className={css.tiltTop} aria-hidden="true" />
       <div className={css.tiltBottom} aria-hidden="true" />
       {showStats && <output ref={statsEl} className={css.stats} aria-hidden="true" />}
-      <nav aria-label="Places in Table Town" className={css.labels}>
+      <nav aria-label="Places in Teen Town" className={css.labels}>
         {BUILDING_IDS.map((id) => {
           // Landmarks are not services: they say "Landmark" with a flag, never an open/closed dot.
           const landmark = isLandmark(id);

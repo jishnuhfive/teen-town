@@ -17,12 +17,12 @@ import About from "./pages/About";
 const Town = lazy(() => import("./pages/Town"));
 
 const TITLES: Record<string, string> = {
-  "/": "Table Town — every place to eat and get help",
-  "/lunch": "Lunch · Table Town",
-  "/help": "Help · Table Town",
-  "/plan": "Plan · Table Town",
-  "/passport": "Passport · Table Town",
-  "/about": "About · Table Town",
+  "/": "Teen Town — give, work and go in Alpharetta",
+  "/lunch": "Lunch · Teen Town",
+  "/work": "Work · Teen Town",
+  "/hours": "Hours · Teen Town",
+  "/passport": "Passport · Teen Town",
+  "/about": "About · Teen Town",
 };
 
 // Runs once per page load (StrictMode runs effects twice in development; this guard keeps the count honest).
@@ -53,11 +53,11 @@ function RouteEffects() {
   const [announce, setAnnounce] = useState("");
   const first = useRef(true);
   useEffect(() => {
-    const title = TITLES[pathname] ?? "Table Town";
+    const title = TITLES[pathname] ?? "Teen Town";
     document.title = title;
     pageView();
     if (first.current) { first.current = false; return; }
-    setAnnounce(title.replace(" · Table Town", " page"));
+    setAnnounce(title.replace(" · Teen Town", " page"));
     // Move focus to the new page's heading once it has rendered.
     const t = window.setTimeout(() => {
       const h1 = document.querySelector<HTMLElement>("main h1");
@@ -70,7 +70,7 @@ function RouteEffects() {
 }
 
 function Loading() {
-  return <div className="page"><h1>Table Town</h1><p className="muted">Building the town…</p></div>;
+  return <div className="page"><h1>Teen Town</h1><p className="muted">Building the town…</p></div>;
 }
 
 function NotFound() {

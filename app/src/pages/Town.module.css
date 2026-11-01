@@ -21,7 +21,18 @@
   -webkit-text-stroke: 4px var(--cream);
   paint-order: stroke fill;
 }
+.heroTag {
+  margin: var(--s2) auto 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.3rem, 3.2vw, 2rem);
+  color: var(--ink);
+  -webkit-text-stroke: 3px var(--cream);
+  paint-order: stroke fill;
+}
+.tagline { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-h2); margin-top: var(--s2); }
 .heroSub {
+  max-width: 46ch;
   margin: var(--s3) auto 0;
   font-weight: 700;
   font-size: 1.125rem;

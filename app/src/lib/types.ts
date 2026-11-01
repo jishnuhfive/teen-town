@@ -1,5 +1,5 @@
 // src/lib/types.ts
-// Shared types. The seven places in Table Town, in the order they appear in lists and the stamp passport.
+// Shared types. The places in Teen Town, in the order they appear in lists and the stamp passport.
 export const RESOURCE_IDS = ["lunch", "pantry", "library", "market", "help", "fridge", "garden"] as const;
 export const LANDMARK_IDS = ["cityhall", "amphitheatre", "avalon", "greenway", "willspark"] as const;
 export const BUILDING_IDS = [...RESOURCE_IDS, ...LANDMARK_IDS] as const;
