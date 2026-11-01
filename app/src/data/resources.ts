@@ -1,28 +1,35 @@
 // src/data/resources.ts
 // Every resource in Teen Town, researched on 1 November 2026 from the sources named on each record.
-// Researched is not confirmed: `source.verified` stays null until the TEAM confirms a record by phone or in person,
-// and hours are used for "Open now" only when `hoursConfirmed` is true. Never add a fact without a source.
+// Researched is not confirmed: `source.verified` stays null until the TEAM confirms a record by phone or in person.
+// Hours are used for "Open now" only when `hoursConfirmed` is true, which is allowed only when the hours were read
+// from the organisation's own page and the quote is in `hoursNote` (today: the Alpharetta Library). Never add a fact
+// without a source.
 import type { Hours, Season } from "../lib/hours";
-import type { BuildingId } from "../lib/types";
+import type { BuildingId, Track } from "../lib/types";
 
 const READ = "2026-11-01";
+const src = (label: string, url: string) => ({ label, url, read: READ, verified: null as string | null });
 
 export type Resource = {
-  id: string; place: BuildingId; kind?: "service" | "landmark";
+  id: string; place: BuildingId; kind?: "service" | "landmark" | "guide"; // a guide is information (no hours, no map pin)
+  track: Track[]; // give = volunteer, work = jobs, go = places to be, school = lunch and meal help
+  minAge?: number | null; ageNote?: string; needsParent?: boolean | null; // null = not stated
   name: string; org: string; summary: string;
   offers: string[];
   free: boolean | null; kidFriendly: boolean | null; veg: boolean | null; noId: boolean | null;
   hours: Hours; hoursConfirmed?: boolean; season?: Season; hoursNote?: string;
-  address: string | null; mapQuery?: string; phone: string | null; email?: string | null; website: string | null;
+  address: string | null; mapQuery?: string | null; phone: string | null; email?: string | null; website: string | null;
+  signup?: { label: string; url: string }[];
+  deadline?: { date: string; label: string };
   bring: string[]; expect: string[]; facts?: string[];
   source: { label: string; url: string | null; read: string | null; verified: string | null };
   placeholder?: boolean;
 };
 
 export const RESOURCES: Resource[] = [
-  // ─── Lunch Hall ───
+  // ─── Kept from the Alpharetta Edition (lunch and meal help, go places, gardens) ───
   {
-    id: "ahs-school-lunch", place: "lunch", name: "School lunch at Alpharetta High", org: "Fulton County Schools School Nutrition Program",
+    id: "ahs-school-lunch", place: "lunch", track: ["school"], minAge: null, name: "School lunch at Alpharetta High", org: "Fulton County Schools School Nutrition Program",
     summary: "Hot lunch and breakfast on school days. In 2026–27 a high school lunch costs $3.35 and breakfast $1.85 at full price, and reduced-price meals cost $0.00 this year.",
     offers: ["A hot lunch with a vegetarian choice every day", "Breakfast before school", "Milk served every day (see the menu)", "Today's menu on the Lunch page"],
     free: null, kidFriendly: true, veg: true, noId: null,
@@ -32,7 +39,7 @@ export const RESOURCES: Resource[] = [
     source: { label: "Fulton County Schools Nutrition (meal prices 2026–27); school contact from a public school directory", url: "https://nutrition.fultonschools.org/MealPrices", read: READ, verified: null },
   },
   {
-    id: "fcs-free-reduced", place: "lunch", name: "Free and reduced-price school meals", org: "Fulton County Schools School Nutrition Program",
+    id: "fcs-free-reduced", place: "lunch", track: ["school"], minAge: null, name: "Free and reduced-price school meals", org: "Fulton County Schools School Nutrition Program",
     summary: "Apply once for your whole household. Every household applies again each school year, including 2026–27, and you can apply any time during the year if things change. It can take up to 10 days, and families pay for meals until the application is approved.",
     offers: ["Apply online at myschoolapps.com", "Or give a paper application to the School Nutrition Manager at your youngest child's school, or mail it to the School Nutrition Program", "Children in households that receive SNAP or TANF, foster children, and children who are homeless, runaway or migrant can qualify", "Children in households under the income limits can qualify (the district page lists the limits for every household size)", "In 2026–27 reduced-price meals cost $0.00 because of Georgia Department of Education funding"],
     free: null, kidFriendly: true, veg: null, noId: null,
@@ -42,10 +49,18 @@ export const RESOURCES: Resource[] = [
     expect: ["Example yearly income limits on the district page: $29,526 for a household of one and $40,034 for two. Check the page for your household size.", "Last year's approval only lasts until September 14, 2026, so a new application is needed.", "The district keeps your information private."],
     source: { label: "Fulton County Schools Nutrition: Free & Reduced FAQ", url: "https://nutrition.fultonschools.org/FreeAndReducedFAQ", read: READ, verified: null },
   },
-
-  // ─── The Pantry ───
   {
-    id: "nfcc-food-pantry", place: "pantry", name: "North Fulton Community Charities Food Pantry", org: "North Fulton Community Charities (NFCC)",
+    id: "georgia-211", place: "lunch", track: ["school"], minAge: null, name: "Need help yourself? Dial 2-1-1", org: "United Way of Greater Atlanta 2-1-1",
+    summary: "A free helpline and website that points you to local help with food, shelter, counseling and more.",
+    offers: ["Call 2-1-1 from any phone", "Search online for local services"],
+    free: null, kidFriendly: null, veg: null, noId: null,
+    hours: null, hoursConfirmed: false, hoursNote: "Hours were not listed in the sources we read. Call 2-1-1 to find out.",
+    address: null, phone: "2-1-1", email: null, website: "http://211online.unitedwayatlanta.org",
+    bring: [], expect: ["A person asks what you need and suggests places that can help near you."],
+    source: { label: "Fulton County Community Development: resource guide (2025); Fulton County Library: Emergency assistance", url: "https://fulcolibrary.org/emergency-assistance", read: READ, verified: null },
+  },
+  {
+    id: "nfcc-food-pantry", place: "pantry", track: ["school"], minAge: null, name: "Need food? North Fulton Community Charities Food Pantry", org: "North Fulton Community Charities (NFCC)",
     summary: "A food pantry in Roswell that serves Alpharetta and nearby ZIP codes. It is the pantry Alpharetta's own Grow-A-Row program grows produce for.",
     offers: ["Free groceries", "Other help from NFCC (call to ask what is offered now)"],
     free: true, kidFriendly: true, veg: null, noId: false,
@@ -61,10 +76,8 @@ export const RESOURCES: Resource[] = [
     expect: ["The pantry serves ZIP codes 30004, 30005, 30009, 30022, 30075, 30076 and 30097, according to a public listing.", "You may need to fill in an application the first time. Call to ask what to bring."],
     source: { label: "Phone number: Fulton County resource guide; hours, ID and ZIP codes: public food-pantry listings (Lemontree, foodpantries.org)", url: "https://www.foodhelpline.org/locations/fulton_3", read: READ, verified: null },
   },
-
-  // ─── Alpharetta Library ───
   {
-    id: "alpharetta-library", place: "library", name: "Alpharetta Library", org: "Fulton County Library System",
+    id: "alpharetta-library", place: "library", track: ["go"], minAge: null, name: "Alpharetta Library", org: "Fulton County Library System",
     summary: "The Alpharetta branch of the Fulton County Library System, in Alpharetta City Center.",
     offers: ["Books and a library card", "Free programs (ask at the desk)", "A quiet place to read or study"],
     free: true, kidFriendly: true, veg: null, noId: null,
@@ -72,17 +85,15 @@ export const RESOURCES: Resource[] = [
       { days: [1, 2], open: "10:00", close: "20:00" },
       { days: [3, 4, 5, 6], open: "10:00", close: "18:00" },
     ],
-    hoursConfirmed: false,
-    hoursNote: "Fulton County's library page lists these hours for the whole system (Mon–Tue 10 AM–8 PM, Wed–Sat 10 AM–6 PM). The Alpharetta branch's own hours were not listed there, so confirm them.",
-    address: "10 Park Plaza, Alpharetta, GA 30009", phone: "404-613-6735", email: null, website: "https://fulcolibrary.org/locations",
+    hoursConfirmed: true,
+    hoursNote: "Hours from the Alpharetta Library's own page, read 1 Nov 2026. Check holiday closures.",
+    address: "10 Park Plaza, Alpharetta, GA 30009", phone: "404-613-6735", email: null, website: "https://www.fulcolibrary.org/locations/ALPH/",
     bring: ["A photo ID if you want a library card (ask the desk what they need)"],
-    expect: ["Wi-Fi, computers and printing were not confirmed on the pages we read. Ask at the desk."],
-    source: { label: "Fulton County Library System: Locations; Fulton County Government: Library", url: "https://fulcolibrary.org/locations", read: READ, verified: null },
+    expect: ["Sunday: closed.", "The branch page lists no program labelled for teens. Wi-Fi, computers and printing were not confirmed on the pages we read. Ask at the desk."],
+    source: { label: "Fulton County Library System: Alpharetta Library", url: "https://www.fulcolibrary.org/locations/ALPH/", read: READ, verified: null },
   },
-
-  // ─── Farmers Market ───
   {
-    id: "alpharetta-farmers-market", place: "market", name: "Alpharetta Farmers Market", org: "Alpharetta Business Association with the City of Alpharetta",
+    id: "alpharetta-farmers-market", place: "market", track: ["go"], minAge: null, name: "Alpharetta Farmers Market", org: "Alpharetta Business Association with the City of Alpharetta",
     summary: "A weekly Saturday-morning market on the Town Green in Alpharetta City Center. In 2026 it runs from April 4 to November 14 and was closed on October 10.",
     offers: ["Fresh local food from market vendors", "SNAP/EBT shoppers can buy $1 and $5 wooden tokens with their EBT card to spend with participating vendors (from a local news report; confirm for this season)", "Tokens cover fresh produce, meats, dairy and grains. They do not cover hot food, alcohol, pet food or supplements."],
     free: false, kidFriendly: true, veg: null, noId: null,
@@ -93,69 +104,8 @@ export const RESOURCES: Resource[] = [
     bring: ["Your EBT card, if you want to use SNAP tokens", "A bag"], expect: ["Not every vendor takes tokens. Ask at the market table."],
     source: { label: "Awesome Alpharetta (City of Alpharetta tourism site); SNAP tokens: Appen Media news report", url: "https://www.awesomealpharetta.com/events/alpharetta-farmers-market/", read: READ, verified: null },
   },
-
-  // ─── Help Center ───
   {
-    id: "georgia-211", place: "help", name: "Dial 2-1-1", org: "United Way of Greater Atlanta 2-1-1",
-    summary: "A free helpline and website that points you to local help with food, shelter, counseling and more.",
-    offers: ["Call 2-1-1 from any phone", "Search online for local services"],
-    free: null, kidFriendly: null, veg: null, noId: null,
-    hours: null, hoursConfirmed: false, hoursNote: "Hours were not listed in the sources we read. Call 2-1-1 to find out.",
-    address: null, phone: "2-1-1", email: null, website: "http://211online.unitedwayatlanta.org",
-    bring: [], expect: ["A person asks what you need and suggests places that can help near you."],
-    source: { label: "Fulton County Community Development: resource guide (2025); Fulton County Library: Emergency assistance", url: "https://fulcolibrary.org/emergency-assistance", read: READ, verified: null },
-  },
-  {
-    id: "georgia-snap", place: "help", name: "Apply for SNAP (food stamps)", org: "State of Georgia · Georgia Gateway",
-    summary: "SNAP helps families buy groceries. You can apply online with Georgia Gateway.",
-    offers: ["Apply online at georgia.gov", "Georgia Gateway online-help hotline: 1-877-423-4746"],
-    free: null, kidFriendly: null, veg: null, noId: null,
-    hours: null, hoursConfirmed: false, hoursNote: "Hotline hours were not listed. Ask when you call.",
-    address: null, phone: "1-877-423-4746", email: null, website: "https://georgia.gov/apply-snap-supplemental-nutrition-assistance-program",
-    bring: [], expect: ["The application is online. The hotline helps with the website, not with whether you qualify."],
-    source: { label: "Fulton County Community Development: resource guide (2025)", url: "https://www.fultoncountyga.gov/-/media/Departments/Community-Development/Fulton-County-HAC-Office-Resource-Guide-5302025-v1.pdf", read: READ, verified: null },
-  },
-  {
-    id: "fulton-starline", place: "help", name: "Help for seniors: STARline", org: "Fulton County",
-    summary: "A Fulton County line for help and services for older adults.",
-    offers: ["Call (404) 613-6000"],
-    free: null, kidFriendly: false, veg: null, noId: null,
-    hours: null, hoursConfirmed: false, hoursNote: "Hours were not listed. Call to ask.",
-    address: null, phone: "(404) 613-6000", email: null, website: null,
-    bring: [], expect: [],
-    source: { label: "Fulton County Library: Emergency assistance", url: "https://fulcolibrary.org/emergency-assistance", read: READ, verified: null },
-  },
-  {
-    id: "georgia-caps", place: "help", name: "Help paying for child care: CAPS", org: "State of Georgia",
-    summary: "Child Care and Parent Services (CAPS) gives subsidies to low-income families.",
-    offers: ["Call 1-833-442-2277"],
-    free: null, kidFriendly: true, veg: null, noId: null,
-    hours: null, hoursConfirmed: false, hoursNote: "Hours were not listed. Call to ask.",
-    address: null, phone: "1-833-442-2277", email: null, website: null,
-    bring: [], expect: [],
-    source: { label: "Fulton County Library: Emergency assistance", url: "https://fulcolibrary.org/emergency-assistance", read: READ, verified: null },
-  },
-
-  // ─── Neighbor Pantries ───
-  {
-    id: "st-james-umc-pantry", place: "fridge", name: "St. James United Methodist Church food pantry", org: "St. James United Methodist Church",
-    summary: "A church pantry in Alpharetta open on two days each month: the 4th Friday morning and the 4th Saturday late morning.",
-    offers: ["Free groceries on pantry days"],
-    free: true, kidFriendly: true, veg: null, noId: null,
-    hours: [
-      { days: [5], open: "09:30", close: "12:00", nth: 4 },
-      { days: [6], open: "11:30", close: "13:30", nth: 4 },
-    ],
-    hoursConfirmed: false,
-    hoursNote: "4th Friday 9:30 AM–12:00 PM and 4th Saturday 11:30 AM–1:30 PM, according to a public pantry listing. The listing says it may close on December 25. Call ahead.",
-    address: "3000 Webb Bridge Road, Alpharetta, GA 30009", phone: "(678) 762-1543", email: null, website: null,
-    bring: [], expect: ["The listing names no requirements. Call to ask."],
-    source: { label: "Lemontree food helpline listing", url: "https://www.foodhelpline.org/locations/fulton_3", read: READ, verified: null },
-  },
-
-  // ─── Community Garden ───
-  {
-    id: "alpharetta-community-garden", place: "garden", name: "Alpharetta Community Garden", org: "Alpharetta Arboretum, Inc. (volunteers)",
+    id: "alpharetta-community-garden", place: "garden", track: ["give"], minAge: null, ageNote: "The pages we read do not say how old you must be. Ask.", name: "Alpharetta Community Garden", org: "Alpharetta Arboretum, Inc. (volunteers)",
     summary: "A volunteer-run organic garden at Wills Park with 42 garden beds, open year-round. Gardeners learn, teach and share what they know. Service groups and school groups are welcome to help.",
     offers: ["An educational organic garden", "Service projects for groups", "Garden tours (see the garden's website)"],
     free: null, kidFriendly: true, veg: null, noId: null,
@@ -165,7 +115,7 @@ export const RESOURCES: Resource[] = [
     source: { label: "Awesome Alpharetta (City tourism site); Alpharetta Community Garden brochure (2021)", url: "https://www.awesomealpharetta.com/play/attraction/alpharetta-community-garden-wills-park", read: READ, verified: null },
   },
   {
-    id: "grow-a-row", place: "garden", name: "Grow-A-Row at Old Rucker Farm", org: "City of Alpharetta",
+    id: "grow-a-row", place: "garden", track: ["give"], minAge: null, ageNote: "The pages we read do not say how old you must be. Ask.", name: "Grow-A-Row at Old Rucker Farm", org: "City of Alpharetta",
     summary: "A City of Alpharetta program that grows produce for the North Fulton Community Charities food pantry at Old Rucker Farm. The information we found is from 2021, so check that it is still running.",
     offers: ["Residents can volunteer (in 2021: at least five hours a week, with a Friday-morning harvest)", "The City provided seeds and started plants and taught planting (2021)"],
     free: null, kidFriendly: null, veg: null, noId: null,
@@ -174,12 +124,10 @@ export const RESOURCES: Resource[] = [
     bring: [], expect: ["This is a volunteer program, not a place to get food. To get food, use The Pantry."],
     source: { label: "Patch: Alpharetta Grow-A-Row (April 2021); phone is the City of Alpharetta main line", url: "https://patch.com/georgia/alpharetta/city-alpharetta-new-grow-row-program-receives-abundant-volunteer-support", read: READ, verified: null },
   },
-
-  // ─── Landmarks (no hours; they are not services) ───
   {
-    id: "alpharetta-city-hall", place: "cityhall", kind: "landmark", name: "Alpharetta City Hall", org: "City of Alpharetta",
-    summary: "City Hall stands in Alpharetta City Center in Downtown, next to the Town Green and the library branch.",
-    offers: ["The City's main phone line is 678-297-6000", "The Town Green next door hosts the farmers market and city events"],
+    id: "alpharetta-city-hall", place: "cityhall", track: ["go"], minAge: null, kind: "landmark", name: "Alpharetta City Hall", org: "City of Alpharetta",
+    summary: "City Hall is in Alpharetta City Center, next to the Town Green. The library branch is next door.",
+    offers: ["Jobs: see City Jobs (same building)", "The City's main phone line is 678-297-6000", "The Town Green next door hosts the farmers market and city events"],
     free: null, kidFriendly: null, veg: null, noId: null, hours: null, hoursConfirmed: false, hoursNote: "Office hours were not listed. Call or check the City's website.",
     address: "2 Park Plaza, Alpharetta, GA", phone: "678-297-6000", email: null, website: "https://www.alpharetta.ga.us/",
     bring: [], expect: [],
@@ -187,7 +135,7 @@ export const RESOURCES: Resource[] = [
     source: { label: "Awesome Alpharetta (City tourism site); Wikipedia: Alpharetta, Georgia", url: "https://en.wikipedia.org/wiki/Alpharetta,_Georgia", read: READ, verified: null },
   },
   {
-    id: "ameris-bank-amphitheatre", place: "amphitheatre", kind: "landmark", name: "Ameris Bank Amphitheatre", org: "Live music venue",
+    id: "ameris-bank-amphitheatre", place: "amphitheatre", track: ["go"], minAge: null, kind: "landmark", name: "Ameris Bank Amphitheatre", org: "Live music venue",
     summary: "A 12,000-seat outdoor concert venue that opened in 2008. It is the summer home of the Atlanta Symphony Orchestra and hosts touring bands and comedians.",
     offers: ["Concerts and symphony nights (tickets are sold by the venue)"],
     free: false, kidFriendly: null, veg: null, noId: null, hours: null, hoursConfirmed: false, hoursNote: "Open for events only. Check the venue's calendar.",
@@ -197,7 +145,7 @@ export const RESOURCES: Resource[] = [
     source: { label: "Wikipedia: Ameris Bank Amphitheatre", url: "https://en.wikipedia.org/wiki/Ameris_Bank_Amphitheatre", read: READ, verified: null },
   },
   {
-    id: "avalon", place: "avalon", kind: "landmark", name: "Avalon", org: "Mixed-use shopping village",
+    id: "avalon", place: "avalon", track: ["go"], minAge: null, kind: "landmark", name: "Avalon", org: "Mixed-use shopping village",
     summary: "An 86-acre mixed-use development that opened in 2014, with shops, restaurants and a central plaza.",
     offers: ["Shops and places to eat (prices vary)"],
     free: null, kidFriendly: null, veg: null, noId: null, hours: null, hoursConfirmed: false, hoursNote: "Each shop sets its own hours.",
@@ -207,23 +155,291 @@ export const RESOURCES: Resource[] = [
     source: { label: "Wikipedia: Alpharetta, Georgia", url: "https://en.wikipedia.org/wiki/Alpharetta,_Georgia", read: READ, verified: null },
   },
   {
-    id: "big-creek-greenway", place: "greenway", kind: "landmark", name: "Big Creek Greenway", org: "Public trail",
+    id: "big-creek-greenway", place: "greenway", track: ["go"], minAge: null, kind: "landmark", name: "Big Creek Greenway", org: "Public trail",
     summary: "A paved, 12-foot-wide trail along Big Creek for walking, running and biking. Sources give its length as about 9 to 12 miles, so check before you quote it.",
     offers: ["A free paved trail", "One entrance is at Haynes Bridge Park"],
     free: null, kidFriendly: true, veg: null, noId: null, hours: null, hoursConfirmed: false, hoursNote: "Park hours were not listed. Check before you go.",
     address: "Haynes Bridge Park, 10701 Haynes Bridge Road, Alpharetta, GA", phone: null, email: null, website: null,
     bring: ["Water", "A bike or comfortable shoes"], expect: [],
-    facts: ["The trail runs through the woods along Big Creek on a concrete path."],
+    facts: ["The trail runs through the woods along Big Creek on a concrete path.", "Georgia's tourism site (Explore Georgia) lists 7 AM–7 PM daily, free admission, all ages; the City's own current hours and closures were not found. The YMCA access point is 3655 Preston Ridge Road, Alpharetta."],
     source: { label: "Awesome Alpharetta (City tourism site); Wikipedia: Alpharetta, Georgia", url: "https://www.awesomealpharetta.com/alpharettas-parks-trails-open-spaces/", read: READ, verified: null },
   },
   {
-    id: "wills-park", place: "willspark", kind: "landmark", name: "Wills Park", org: "City of Alpharetta",
+    id: "wills-park", place: "willspark", track: ["go", "work"], minAge: null, kind: "landmark", name: "Wills Park", org: "City of Alpharetta",
     summary: "Alpharetta's largest park at about 120 acres, with sports fields, a pool, an equestrian center and walking trails. The Alpharetta Community Garden is inside the park.",
-    offers: ["Walking trails and an arboretum", "Sports fields and a pool", "The equestrian center", "The Alpharetta Community Garden (see Community Garden)"],
+    offers: ["The City's pool and recreation jobs are posted on the City Jobs page", "Walking trails and an arboretum", "Sports fields and a pool", "The equestrian center", "The Alpharetta Community Garden (see Community Garden)"],
     free: null, kidFriendly: true, veg: null, noId: null, hours: null, hoursConfirmed: false, hoursNote: "Facility hours were not listed. Check the City's website.",
-    address: "11925 Wills Road, Alpharetta, GA", phone: null, email: null, website: "https://www.alpharetta.ga.us/",
-    bring: [], expect: [],
-    facts: ["The Alpharetta Arboretum at Wills Park was started in September 2008 and has 26 trees.", "A walking-tour brochure of the arboretum is at the Downtown Welcome Center."],
+    address: "11925 Wills Road, Alpharetta, GA", phone: "678-297-6100", email: null, website: "https://www.alpharetta.ga.us/",
+    bring: [], expect: ["Recreation center: 678-297-6100 (from the City's tourism site)."],
+    facts: ["The Alpharetta Arboretum at Wills Park was started in September 2008 and has 26 trees.", "A walking-tour brochure of the arboretum is at the Downtown Welcome Center.", "The pool is listed at 1815 Old Milton Parkway."],
     source: { label: "Awesome Alpharetta (City tourism site); Wikipedia: Alpharetta, Georgia", url: "https://www.awesomealpharetta.com/alpharettas-parks-trails-open-spaces/", read: READ, verified: null },
+  },
+
+  // ─── Teen Town records (read 1 Nov 2026) ───
+  // ───── GIVE ─────
+  {
+    id: "nfcc-student-volunteer", place: "pantry", kind: "service", track: ["give"],
+    name: "Student volunteering at NFCC", org: "North Fulton Community Charities (NFCC)",
+    summary: "Students 16 and up can volunteer at the NFCC Thrift Shop, Food Pantry or childcare room in Roswell. Sign up ahead of time online; walk-ins are not taken.",
+    offers: [
+      "Food Pantry / Thrift Shop: sort donations, count goods, stock shelves, move and clean",
+      "Thrift Donor Door: help unload cars and sort donations",
+      "Childcare: help the attendant while parents attend classes",
+    ],
+    minAge: 16, ageNote: "Students 16 and up. Under 18 needs a parent-signed waiver.", needsParent: true,
+    free: true, kidFriendly: null, veg: null, noId: null,
+    hours: null, hoursConfirmed: false, hoursNote: "Shifts are chosen on the sign-up page. The page lists no days or times.",
+    address: "11270 Elkins Road, Roswell, GA 30076 (childcare room: 11275 Elkins Road)", phone: "678-387-4471", email: "vsharma@nfcchelp.org", website: "https://nfcchelp.org/student-volunteer-opportunities/",
+    signup: [
+      { label: "Food Pantry / Thrift Shop shifts", url: "https://vhub.at/StudentVolunteering" },
+      { label: "Childcare shifts", url: "https://vhub.at/childcareattendant" },
+      { label: "Thrift Donor Door shifts", url: "https://nfcc.volunteerhub.com" },
+    ],
+    bring: ["A parent-signed waiver (under 18)", "A water bottle and a snack", "Leave valuables at home; there is no secure storage"],
+    expect: [
+      "Everyone is scheduled ahead of time. Walk-ins cannot bring friends.",
+      "For a service-hours letter, email vsharma@nfcchelp.org after your hours. NFCC says to allow 7–10 business days. For a form during a shift, ask the on-site manager to sign it.",
+      "Court-related hours use a different form.",
+    ],
+    source: src("NFCC: Student Volunteer Opportunities and Volunteering at NFCC", "https://nfcchelp.org/student-volunteer-opportunities/"),
+  },
+  {
+    id: "senior-services-nf", place: "pantry", kind: "service", track: ["give"],
+    name: "Senior Services North Fulton", org: "Senior Services North Fulton",
+    summary: "A nonprofit with Meals on Wheels, senior centers (including Alpharetta and Crabapple), a pet-food program and office support. Its page sets age limits only for drivers, so ask what teens can do.",
+    offers: ["Senior center volunteers (Alpharetta, Atlanta, Milton, Roswell, Sandy Springs)", "Office and staff support at the Alpharetta office", "Meals on Wheels for Pets"],
+    minAge: null, ageNote: "Drivers must be over 18. The page lists no age for other roles. Ask by phone.", needsParent: null,
+    free: true, kidFriendly: null, veg: null, noId: null,
+    hours: null, hoursConfirmed: false, hoursNote: "Call the office for hours.",
+    address: "3560 Old Milton Parkway, Alpharetta, GA 30005", phone: "(770) 993-1906 ext. 230", email: null, website: "https://ssnorthfulton.org/volunteer/",
+    bring: [], expect: ["Applying means a volunteer application, a volunteer manual, and release and background-check forms (from the website)."],
+    source: src("Senior Services North Fulton: Volunteer", "https://ssnorthfulton.org/volunteer/"),
+  },
+  {
+    id: "fcls-volunteer", place: "library", kind: "service", track: ["give"],
+    name: "Volunteer at the library", org: "Fulton County Library System",
+    summary: "Under 18? Fill in the PDF volunteer application and get a parent or guardian to sign it. Most locations have a waitlist, but applications are accepted at any time.",
+    offers: ["Projects are assigned after a volunteer orientation", "Some branches have a Teen Advisory Board that helps plan programs for teens (ask the Youth Services Librarian)", "Rank your top three branches"],
+    minAge: null, ageNote: "The page names no minimum age. Under 18 needs a parent or guardian signature.", needsParent: true,
+    free: true, kidFriendly: null, veg: null, noId: null,
+    hours: null, hoursConfirmed: false, hoursNote: "Not applicable.",
+    address: "10 Park Plaza, Alpharetta, GA 30009 (the Alpharetta Library)", phone: "(404) 613-0125", email: "vol.services@fultoncountyga.gov", website: "https://fulcolibrary.org/volunteer-at-fcls",
+    bring: ["The printed, parent-signed PDF application"],
+    expect: [
+      "Submit by email (vol.services@fultoncountyga.gov), mail (1 Margaret Mitchell Square, 30303), fax (404-612-0534) or drop it at an open branch.",
+      "If you need the hours for school, contact Volunteer Services early about extra paperwork, or the hours will not be verified. The page also says community-service requirements are currently on hold, so ask.",
+    ],
+    source: src("Fulton County Library System: Volunteer at FCLS", "https://fulcolibrary.org/volunteer-at-fcls"),
+  },
+  {
+    id: "furkids-youth", place: "garden", kind: "service", track: ["give"],
+    name: "Furkids youth volunteering", org: "Furkids Animal Rescue and Shelters",
+    summary: "Kids and teens can help cats and dogs with a parent or guardian. Furkids' dog shelter, Sadie's Place, is on Union Hill Road in Alpharetta; the cat shelter and headquarters are on Union Hill Road in Cumming. Ask which place your shift is at.",
+    offers: [
+      "Cat shelter caretaker: fresh food and water, litter boxes, sweeping, playing with cats (under 16 with a parent or guardian)",
+      "Puppy socialization: ages 13–18 with a parent or guardian",
+      "FurTales: read to cats at Clancey's Cat Café (suggested $10 donation per person)",
+      "Run your own supply drive or lemonade stand",
+    ],
+    minAge: 13, ageNote: "Puppy socialization is for ages 13–18, with a parent or guardian. Under 16 can help in the cat shelter with a parent or guardian. The Fulton library's 2026 youth volunteer flyer agrees: under 16 with a parent or guardian.", needsParent: true,
+    free: null, kidFriendly: true, veg: null, noId: null,
+    hours: null, hoursConfirmed: false, hoursNote: "Shifts are chosen after orientation, in the volunteer portal.",
+    address: "1520 Union Hill Road, Alpharetta, GA (Sadie's Place dog shelter; address from a January 2020 news report. The cat shelter and headquarters are at 5235 Union Hill Road, Cumming, GA 30040.)", mapQuery: "Furkids Sadie's Place, 1520 Union Hill Rd, Alpharetta, GA", phone: "(770) 613-0880", email: null, website: "https://furkids.org/volunteer/youth-opportunities",
+    signup: [{ label: "Furkids Volunteer Hub (with a parent)", url: "https://furkids.volunteerhub.com/vv2/" }],
+    bring: ["A parent or guardian (they must make the account with you)"],
+    expect: ["Do the required orientation or training before you can sign up for shifts.", "The youth page does not say where puppy socialization happens. Ask before you go."],
+    source: src("Furkids: Youth Opportunities; Fulton County Library youth volunteer flyer (2026); Patch (2020) for the Sadie's Place address", "https://furkids.org/volunteer/youth-opportunities"),
+  },
+  {
+    id: "fcsf", place: "pantry", kind: "service", track: ["give"],
+    name: "Foster Care Support Foundation", org: "Foster Care Support Foundation (FCSF)",
+    summary: "A Roswell distribution center and resale store that supports foster families. Volunteers under 16 need an adult chaperone, and a waiver is needed under 18.",
+    offers: ["Distribution center and resale store work"],
+    minAge: null, ageNote: "Under 16 needs an adult chaperone. Under 18 needs a waiver.", needsParent: true,
+    free: true, kidFriendly: null, veg: null, noId: null,
+    hours: null, hoursConfirmed: false, hoursNote: "Not listed. Ask when you sign up.",
+    address: "115 Mansell Place, Roswell, GA 30076", phone: "(678) 529-9226", email: null, website: "https://fostercares.org/volunteer",
+    bring: ["A signed waiver (under 18)"], expect: ["Our team's own list said 15+, which does not match the library flyer, so ask."],
+    source: src("Fulton County Library System: youth volunteer opportunities flyer (2026)", "https://www.fulcolibrary.org/wp-content/uploads/sites/94/2026/05/5.29.26-Alternative-Volunteer-Opportunities-Flyer-Youth.pdf"),
+  },
+  {
+    id: "gigis-playhouse", place: "pantry", kind: "service", track: ["give"],
+    name: "GiGi's Playhouse Atlanta", org: "GiGi's Playhouse (Down syndrome achievement center)",
+    summary: "A Roswell center for people with Down syndrome. Volunteers lead or support programs, tutor (about an hour a week for a 10-week session) or help at the big yearly events. The page does not state a minimum age.",
+    offers: ["Program volunteer: support the leader and work with participants", "Tutor: math or reading, about one hour a week for 10 weeks", "Event volunteer: the three major yearly events", "Administrative: cleaning, small repairs, thank-you notes"],
+    minAge: null, ageNote: "The volunteer page lists no age. Ask the Volunteer Coordinator whether a teen can do each role.", needsParent: null,
+    free: true, kidFriendly: null, veg: null, noId: null,
+    hours: null, hoursConfirmed: false, hoursNote: "Openings are posted through a sign-up site.",
+    address: "11235 Alpharetta Highway, Suite 120, Roswell, GA 30076", phone: null, email: null, website: "https://gigisplayhouse.org/atlanta/volunteer",
+    bring: [], expect: ["Program leaders must be certified through the organisation's learning system."],
+    source: src("GiGi's Playhouse Atlanta: Volunteering", "https://gigisplayhouse.org/atlanta/volunteer"),
+  },
+  {
+    id: "alpharetta-historical-society", place: "library", kind: "service", track: ["give"],
+    name: "Alpharetta & Old Milton County Historical Society", org: "Alpharetta & Old Milton County Historical Society",
+    summary: "The local history group, with a research library and archive. Our team's research says it welcomes teens (15+), but we could not confirm an age, so call first.",
+    offers: ["Archiving old community documents (reported)", "Helping with museum or tour work (reported)"],
+    minAge: null, ageNote: "Reported 15+ by our team's research; not confirmed. Ask.", needsParent: null,
+    free: true, kidFriendly: null, veg: null, noId: null,
+    hours: [
+      { days: [1], open: "11:00", close: "14:00" },
+      { days: [3, 5], open: "10:00", close: "14:00" },
+    ], hoursConfirmed: false, hoursNote: "Mon 11:00–2:00, Wed and Fri 10:00–2:00, or by appointment (from the Society's contact page).",
+    address: "1835 Old Milton Parkway, Alpharetta, GA 30009", phone: "678-449-6910", email: "info@aomchs.org", website: "https://aomchs.org/contact.php",
+    bring: [], expect: ["Our team's list gave a different address and email. The Society's own contact page says 1835 Old Milton Parkway and info@aomchs.org."],
+    source: src("Alpharetta & Old Milton County Historical Society: Contact", "https://aomchs.org/contact.php"),
+  },
+  {
+    id: "roswell-recycling", place: "garden", kind: "service", track: ["give"],
+    name: "Roswell Recycling Center", org: "Roswell Recycling Center",
+    summary: "A recycling center on Maxwell Road in Alpharetta. Volunteers must be 16 or older, and the flyer says one 4-hour shift a day.",
+    offers: ["Recycling sorting tasks (one 4-hour shift a day)"],
+    minAge: 16, ageNote: "Applicants must be 16 or older.", needsParent: null,
+    free: true, kidFriendly: null, veg: null, noId: null,
+    hours: null, hoursConfirmed: false, hoursNote: "Ask when you call.",
+    address: "11570 Maxwell Road, Alpharetta, GA 30004", phone: "(770) 442-8822", email: null, website: null,
+    bring: [], expect: ["No website was listed: apply by phone."],
+    source: src("Fulton County Library System: youth volunteer opportunities flyer (2026)", "https://www.fulcolibrary.org/wp-content/uploads/sites/94/2026/05/5.29.26-Alternative-Volunteer-Opportunities-Flyer-Youth.pdf"),
+  },
+  {
+    id: "chattahoochee-nature-center", place: "garden", kind: "service", track: ["give"],
+    name: "Chattahoochee Nature Center", org: "Chattahoochee Nature Center",
+    summary: "A nature center in Roswell. For volunteers under 18, a parent completes the application and waiver. The flyer states no minimum age.",
+    offers: ["Volunteer roles at the nature center (see the volunteer page)"],
+    minAge: null, ageNote: "No minimum age listed. A parent completes the application and waiver if you are under 18.", needsParent: true,
+    free: true, kidFriendly: null, veg: null, noId: null,
+    hours: null, hoursConfirmed: false, hoursNote: "Not listed.",
+    address: "9135 Willeo Road, Roswell, GA 30075", phone: "(770) 992-2055", email: null, website: "https://chattnaturecenter.org/support-us/volunteer",
+    bring: [], expect: [],
+    source: src("Fulton County Library System: youth volunteer opportunities flyer (2026)", "https://www.fulcolibrary.org/wp-content/uploads/sites/94/2026/05/5.29.26-Alternative-Volunteer-Opportunities-Flyer-Youth.pdf"),
+  },
+
+  // ───── HOURS & AWARDS ─────
+  {
+    id: "ahs-service-cord", place: "fridge", kind: "guide", track: ["give", "school"],
+    name: "AHS Community Service Graduation Cord", org: "Alpharetta High School",
+    summary: "Seniors in the Class of 2027 can earn a cord for 100 volunteer hours. The cord is being discontinued after this school year.",
+    offers: [
+      "100 hours, logged in the class Teams spreadsheet before March 1, 2027 (a hard deadline with no exceptions)",
+      "Register by December 31, 2026 using the school's form",
+      "Counts: service with registered nonprofits, AHS clubs or other organisations",
+      "Does not count: paid time (including time for class credit), and money or item donations",
+      "Your verification contact cannot be a parent",
+    ],
+    minAge: null, ageNote: "Class of 2027 seniors only (Grade 12).", needsParent: false,
+    deadline: { date: "2026-12-31", label: "Register for the AHS service cord" },
+    free: true, kidFriendly: null, veg: null, noId: null,
+    hours: null, hoursConfirmed: false, hoursNote: "Not applicable.",
+    address: "3595 Webb Bridge Road, Alpharetta, GA 30005", phone: "(470) 254-7640", email: "talelek@fultonschools.org", website: "https://alpharettahs.fultonschools.org/activities/community-service-honor-cord",
+    signup: [{ label: "Registration form (due Dec 31, 2026)", url: "https://forms.office.com/r/gdg9LH5JGJ" }],
+    bring: [], expect: ["Sponsor contact on the school page: Kelly Talele. Teen Town's log is your own copy; the school's Teams spreadsheet is the official record."],
+    source: src("Alpharetta High School: Community Service Graduation Cord", "https://alpharettahs.fultonschools.org/activities/community-service-honor-cord"),
+  },
+  {
+    id: "fbla-baa", place: "fridge", kind: "guide", track: ["give"],
+    name: "FBLA Business Achievement Awards 2026–27", org: "FBLA",
+    summary: "FBLA's four levels for the year: Contributor (1–2 hours), Leader (4–6), Advocate (8–10) and Capstone (80+). Check fbla.org and your adviser for what counts toward each level.",
+    offers: ["Recognition at the National Leadership Conference on June 1, 2027", "State recognition depends on your state leader"],
+    minAge: null, needsParent: false, free: true, kidFriendly: null, veg: null, noId: null,
+    hours: null, hoursConfirmed: false, hoursNote: "Not applicable.",
+    address: null, phone: null, email: null, website: "https://www.fbla.org/hs-baa-26-27/",
+    bring: [], expect: ["The FBLA page does not say that these hours are community-service hours. Ask your adviser before counting your log toward an award."],
+    source: src("FBLA: 2026–2027 High School Business Achievement Awards", "https://www.fbla.org/hs-baa-26-27/"),
+  },
+
+  // ───── WORK ─────
+  {
+    id: "ga-work-rules", place: "help", kind: "guide", track: ["work"],
+    name: "Georgia's rules for teen workers", org: "Georgia Department of Labor",
+    summary: "The minimum working age on the DOL sheet is 14. Everyone under 16 needs a work permit. At 14 and 15 there are strict hour limits. The sheet lists no hour limits for 16 and 17.",
+    offers: [
+      "Under 16: a work permit (employment certificate) is required",
+      "14–15: 3 hours on a school day; 8 hours on a non-school day; 18 hours in a school week; 40 hours in a non-school week",
+      "14–15: no work during school hours, before 7 a.m., or after 7 p.m. (9 p.m. from June 1 through Labor Day)",
+      "17 and under may not serve or sell alcohol (selling alcohol for drinking off the premises is the exception on the sheet)",
+      "Some work has different rules (for example a parent's own business, or entertainment). Ask the DOL.",
+    ],
+    minAge: 14, ageNote: "Minimum working age 14 on the DOL sheet.", needsParent: null,
+    free: true, kidFriendly: null, veg: null, noId: null,
+    hours: null, hoursConfirmed: false, hoursNote: "Not applicable.",
+    address: null, phone: null, email: null, website: "https://dol.georgia.gov/document/child-labor/child-labor-summary-sheet/download",
+    bring: [], expect: ["This is a summary of a state sheet, not legal advice. Use the \"Can I work today?\" checker, then check with the Georgia DOL."],
+    source: src("Georgia DOL: Child Labor summary sheet; Employment Certificate instructions", "https://dol.georgia.gov/node/1731"),
+  },
+  {
+    id: "ahs-work-permit", place: "help", kind: "guide", track: ["work"],
+    name: "Get your work permit at Alpharetta High", org: "Georgia DOL + Alpharetta High School",
+    summary: "You find a job first, then you and your employer fill in two parts of an online form, and then you take the confirmation number to the school office.",
+    offers: [
+      "1. Get a job offer first (the permit needs an employer).",
+      "2. You complete the minor part of the online Georgia DOL form (\"Get a Youth Work Permit\") and get your MSK (Minor Security Key).",
+      "3. Give the MSK to your employer. They complete their part online and give you a printed confirmation.",
+      "4. Take the MSK number (and a copy of your birth certificate if the school does not have one on file) to Ms. Franchak in suite 1330 at Alpharetta High.",
+      "5. The school cannot issue the permit until both parts are done. The page does not say how long it takes.",
+    ],
+    minAge: 14, ageNote: "Required for everyone under 16.", needsParent: null,
+    free: null, kidFriendly: null, veg: null, noId: null,
+    hours: null, hoursConfirmed: false, hoursNote: "Ask the school office for hours.",
+    address: "3595 Webb Bridge Road, Alpharetta, GA 30005", phone: "(470) 254-7640", email: "franchakme@fultonschools.org", website: "https://alpharettahs.fultonschools.org/students-families/adap-certificate-of-enrollment-work-permit-requests",
+    signup: [{ label: "Georgia DOL: Get a Youth Work Permit online", url: "https://dol.georgia.gov/get-youth-work-permit-online" }],
+    bring: ["Your MSK number", "A copy of your birth certificate if the school does not have one"],
+    expect: ["The school page also lists vezeauc@fultonschools.org as a second contact.", "The fee, if any, is not stated on the pages we read."],
+    source: src("Alpharetta High School: Work Permit Requests; Georgia DOL: Employment Certificate instructions", "https://alpharettahs.fultonschools.org/students-families/adap-certificate-of-enrollment-work-permit-requests"),
+  },
+  {
+    id: "alpharetta-city-jobs", place: "cityhall", kind: "service", track: ["work"],
+    name: "City of Alpharetta summer and seasonal jobs", org: "City of Alpharetta Recreation, Parks & Cultural Services",
+    summary: "The City has hired lifeguards, camp counselors and front-desk or cashier staff, with 16 as the minimum age for lifeguards and counselors. These details come from 2021 and 2022 news reports, so check the City's job site for what is open now.",
+    offers: [
+      "Lifeguard (First Aid, CPR and lifeguard certification, or the City's paid training)",
+      "Camp counselor (a valid First Aid certificate with CPR; the City has offered a CPR course during camp training)",
+      "Pay in 2022 ran from $10 to $22 an hour depending on the job; most started at $10–$12.50 in 2021",
+    ],
+    minAge: 16, ageNote: "16 for lifeguards and counselors in the 2022 report.", needsParent: null,
+    free: true, kidFriendly: null, veg: null, noId: null,
+    hours: null, hoursConfirmed: false, hoursNote: "Hours vary and can include afternoons, evenings, weekends and holidays.",
+    address: "2 Park Plaza, Alpharetta, GA", phone: "678-297-6000", email: null, website: "https://www.governmentjobs.com/careers/alpharetta",
+    bring: ["Your certifications, if the job needs them"],
+    expect: ["Past postings. Today's openings, ages and pay may be different: check governmentjobs.com/careers/alpharetta."],
+    source: src("AJC: Alpharetta hiring teens and young adults for summer jobs (April 2021); AJC: Alpharetta hiring for all summer jobs (Feb 2022)", "https://www.ajc.com/neighborhoods/north-fulton/alpharetta-hiring-for-all-summer-jobs/QDM4HHQ6SFBQHIWS4CEX7BVZ74"),
+  },
+
+  // ─── Extra records from the AI research pass ───
+  {
+    id: "furkids-thrift-johns-creek", place: "garden", kind: "service", track: ["give"],
+    name: "Furkids Thrift Store (Johns Creek)", org: "Furkids",
+    summary: "A Furkids thrift store in Johns Creek (ZIP 30022). The page says volunteers of all ages are welcome, including youth volunteers; under 16 must be accompanied by a parent or guardian each time.",
+    offers: ["Volunteer at the store (sign up through Furkids' Volunteer Hub with a parent)"],
+    minAge: null, ageNote: "All ages welcome. Under 16: a parent or guardian must come each time.", needsParent: true,
+    free: true, kidFriendly: true, veg: null, noId: null,
+    hours: [{ days: [1,2,3,4,5,6], open: "10:00", close: "18:00" }, { days: [0], open: "12:00", close: "17:00" }], hoursConfirmed: false,
+    hoursNote: "These are the store's hours, from Furkids' thrift store page. Volunteer shift hours are not listed.",
+    address: "9850 Nesbit Ferry Road, Suite 10, Johns Creek, GA 30022", phone: "770-613-0880 ext. 101", email: null, website: "https://furkids.org/thrift-store/",
+    signup: [{ label: "Furkids volunteer registration", url: "https://furkids.org/volunteer" }],
+    bring: ["A parent or guardian if you are under 16"], expect: ["Create a Volunteer Hub account with a parent or guardian (youth page)."],
+    source: src("Furkids: Thrift Store; Furkids: FAQs; Furkids: Youth Opportunities", "https://furkids.org/thrift-store/"),
+  },
+  {
+    id: "arts-alpharetta", place: "library", kind: "service", track: ["give"],
+    name: "Arts Alpharetta", org: "Arts Alpharetta",
+    summary: "An arts nonprofit whose volunteer page welcomes everyone \"from high school students to families to seniors.\" Sign up through its volunteer link. It lists no minimum age, event locations or hours.",
+    offers: ["Event and program volunteering (see the volunteer page)"],
+    minAge: null, ageNote: "No minimum age listed. Ask.", needsParent: null,
+    free: true, kidFriendly: null, veg: null, noId: null,
+    hours: null, hoursConfirmed: false, hoursNote: "Not listed.",
+    address: null, mapQuery: null, phone: null, email: null, website: "https://www.artsalpharetta.org/volunteer.html",
+    bring: [], expect: ["The only address on its contact page is a mailing address (1445 Bittercress Court, Alpharetta, GA 30005), so there is no map pin."],
+    source: src("Arts Alpharetta: Volunteer and Contact", "https://www.artsalpharetta.org/volunteer.html"),
+  },
+  {
+    id: "autrey-mill", place: "greenway", kind: "landmark", track: ["go"],
+    name: "Autrey Mill Nature Preserve", org: "Autrey Mill Nature Preserve",
+    summary: "A free-to-visit nature preserve in Johns Creek (ZIP 30022). Its page lists the grounds and trails as open daily from 8 AM to 9 PM, closed on major holidays, with access limited during events, programs and summer camp.",
+    offers: ["Free grounds and trails"],
+    minAge: null, needsParent: null, free: true, kidFriendly: true, veg: null, noId: null,
+    hours: null, hoursConfirmed: false, hoursNote: "Grounds and trails daily 8 AM–9 PM per the preserve's page; closed on major holidays; may be restricted during events and summer camp. Check before you go.",
+    address: "9770 Autrey Mill Road, Johns Creek, GA 30022", phone: "678-366-3511", email: null, website: "https://autreymill.org/get-involved/",
+    bring: [], expect: [],
+    source: src("Autrey Mill Nature Preserve: Get Involved", "https://autreymill.org/get-involved/"),
   },
 ];

@@ -79,3 +79,8 @@ rubric row it supports. Use these as speaker notes.
 - **Built:** the app is now Teen Town, Alpharetta's guide for teens, with three kinds of places: Give (volunteer), Work (first jobs) and Go (places to be). The twelve buildings keep their 3D shapes; their names and jobs changed (for example the old pantry is now "Neighbor Aid", the old help center is the "Work Permit Office").
 - **Why:** teens told us they need volunteer hours, a first job and places to go; one town that answers all three is easier than three websites. Keeping the 3D style means no new art and no new performance risk.
 - **Rubric:** Planning (clear audience), Website Features, consistency.
+
+## T2. Teen data
+- **Built:** 30 researched records, each tagged with a track (give, work, go, school), a minimum age when the organisation's own page states one, and whether a parent must sign. A separate list of five employers keeps the exact age quote from each employer's own page and whether it applies to that store or company-wide. Records for adults (SNAP, senior and child-care lines, a church pantry) were removed from the teen build.
+- **Why:** teens need to know "am I old enough?" before anything else, and a quote with its link lets anyone check our work. Where our first list disagreed with an official page, the official page won.
+- **Rubric:** sources, content quality, honesty.

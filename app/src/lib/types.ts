@@ -12,3 +12,6 @@ export const STAMP_TOTAL = 18;
 
 // "unknown" means the hours have not been verified yet. The UI says so; it never guesses.
 export type OpenState = "open" | "closed" | "unknown";
+
+// What a place or record is for: give (volunteer), work (jobs), go (places to be), school (lunch and meal help).
+export type Track = "give" | "work" | "go" | "school";
