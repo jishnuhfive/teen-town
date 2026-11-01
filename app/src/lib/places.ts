@@ -2,7 +2,7 @@
 // Everything the interface asks about places and resources: open states, filters, freshness, demo hours.
 import { RESOURCES, type Resource } from "../data/resources";
 import { isOpenAt, nextChange, type Hours } from "./hours";
-import { BUILDING_IDS, RESOURCE_IDS, isLandmark, type BuildingId, type OpenState, type ResourceId } from "./types";
+import { BUILDING_IDS, RESOURCE_IDS, isLandmark, type BuildingId, type OpenState, type ResourceId, type Track } from "./types";
 import { fmtDate, fromIso } from "./dates";
 import { createStore } from "./store";
 
@@ -47,32 +47,38 @@ export function allStates(at: Date) {
 }
 
 // — Filters —
-export type FilterId = "open" | "free" | "kid" | "veg" | "noId";
-export const FILTERS: { id: FilterId; label: string; field?: keyof Pick<Resource, "free" | "kidFriendly" | "veg" | "noId"> }[] = [
+// Teen Town filters by track (Volunteer, Work, Hang out), Free, and Open now (confirmed hours only).
+export type FilterId = "give" | "work" | "go" | "free" | "open";
+export const FILTERS: { id: FilterId; label: string; track?: Track }[] = [
+  { id: "give", label: "Volunteer", track: "give" },
+  { id: "work", label: "Work", track: "work" },
+  { id: "go", label: "Hang out", track: "go" },
+  { id: "free", label: "Free" },
   { id: "open", label: "Open now" },
-  { id: "free", label: "Free", field: "free" },
-  { id: "kid", label: "Kid-friendly", field: "kidFriendly" },
-  { id: "veg", label: "Vegetarian", field: "veg" },
-  { id: "noId", label: "No ID needed", field: "noId" },
 ];
-// Filters are about services, so they look only at the seven service buildings. Chips for a field that is null on every
-// service are hidden (there would be nothing to match); "Open now" appears once any service has confirmed hours.
+// Filters are about services, so they look only at the seven service buildings. "Open now" appears once any record
+// has confirmed hours; "Free" once any record says so.
 export const AVAILABLE_FILTERS = FILTERS.filter((f) =>
-  f.field ? SERVICES.some((r) => r[f.field!] !== null) : SERVICES.some((r) => usableHours(r) !== null),
+  f.id === "open" ? ALL.some((r) => usableHours(r) !== null) : f.id === "free" ? ALL.some((r) => r.free !== null) : true,
 );
+
+// Old enough? A record with no stated age, or a visitor who hasn't set an age, never blocks.
+export const ageOk = (r: Resource, age: number | null) => age === null || r.minAge == null || age >= r.minAge;
 
 export function resourceMatches(r: Resource, active: ReadonlySet<FilterId>, at: Date) {
   for (const f of FILTERS) {
     if (!active.has(f.id)) continue;
+    if (f.track) { if (!r.track.includes(f.track)) return false; continue; }
     if (f.id === "open") { if (resourceState(r, at) !== "open") return false; continue; }
-    if (r[f.field!] !== true) return false;
+    if (f.id === "free" && r.free !== true) return false;
   }
   return true;
 }
-// The service buildings that match (landmarks are never filtered and never counted).
-export function matchingPlaces(active: ReadonlySet<FilterId>, at: Date): Set<BuildingId> | null {
-  if (!active.size) return null;
-  return new Set<BuildingId>(RESOURCE_IDS.filter((id: ResourceId) => byPlace(id).some((r) => resourceMatches(r, active, at))));
+// The service buildings that match the filters and the visitor's age (landmarks are never filtered or counted).
+// A building dims when every record in it is filtered out or too old for the visitor.
+export function matchingPlaces(active: ReadonlySet<FilterId>, at: Date, age: number | null = null): Set<BuildingId> | null {
+  if (!active.size && age === null) return null;
+  return new Set<BuildingId>(RESOURCE_IDS.filter((id: ResourceId) => byPlace(id).some((r) => ageOk(r, age) && resourceMatches(r, active, at))));
 }
 
 // — Fresh or Flagged —

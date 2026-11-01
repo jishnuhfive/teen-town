@@ -24,7 +24,8 @@ export function PlacePanel({ id, at, onClose }: Props) {
   const closing = useRef(false);
   const state = placeState(id, at);
   const next = placeNext(id, at);
-  const resources = byPlace(id);
+  // Give and work records first; school and meal-help records (such as "Need food?") come after them.
+  const resources = [...byPlace(id)].sort((a, b) => Number(a.track.includes("school")) - Number(b.track.includes("school")));
   const landmark = isLandmark(id);
   const unconfirmed = resources.some((r) => !r.source.verified);
 

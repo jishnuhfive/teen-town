@@ -112,3 +112,10 @@
 .empty { display: flex; gap: var(--s4); align-items: center; flex-wrap: wrap; }
 .empty > div { display: grid; gap: var(--s2); justify-items: start; flex: 1 1 240px; }
 .milk { display: grid; gap: var(--s2); justify-items: start; }
+
+.segmented { display: inline-flex; border: 2px solid var(--forest); border-radius: var(--r-pill); overflow: hidden; margin-bottom: var(--s5); background: var(--paper); }
+.segmented button { min-height: 44px; padding: 0 18px; border: none; background: none; color: var(--forest); font-weight: 800; }
+.segmented button[aria-pressed="true"] { background: var(--forest); color: var(--cream); }
+.needHelp { margin-top: var(--s6); display: grid; gap: var(--s3); }
+.helpList { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s2); max-width: 68ch; }
+.url { overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: 0.8125rem; }

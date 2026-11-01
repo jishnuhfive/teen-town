@@ -13,11 +13,16 @@ import { PlacePanel } from "../components/PlacePanel";
 import { PeachLogo } from "../components/Icons";
 import { PLACE_NAMES } from "../data/places";
 import { BUILDING_IDS, RESOURCE_IDS, STAMP_TOTAL, type BuildingId } from "../lib/types";
-import { allStates, matchingPlaces, type FilterId } from "../lib/places";
-import { settings, progress } from "../lib/store";
+import { ALL, allStates, matchingPlaces, type FilterId } from "../lib/places";
+import { settings } from "../lib/store";
 import { useReduced } from "../lib/motion";
 import { ui, pipSay } from "../lib/ui";
-import { earn } from "../lib/stamps";
+import { useStampCount, visitPlace } from "../lib/stamps";
+import { AboutYou } from "../components/AboutYou";
+import { me } from "../lib/me";
+import { hoursLog } from "../lib/teenStore";
+import { daysUntil, growth, totalHours } from "../lib/hoursLog";
+import { fmtDate, fromIso } from "../lib/dates";
 import { track } from "../lib/track";
 import { blip } from "../lib/audio";
 import { useGo } from "../lib/nav";
@@ -57,7 +62,9 @@ function dateFor(w: When, now: Date) {
 
 export default function Town() {
   const { mode2D } = settings.use();
-  const { stamps } = progress.use();
+  const stampCount = useStampCount();
+  const { age, grade } = me.use();
+  const volunteerHours = totalHours(hoursLog.use().log, "volunteer");
   const { filtersOpen, presenter } = ui.use();
   const reduced = useReduced();
   const go = useGo();
@@ -85,7 +92,7 @@ export default function Town() {
   const stateKey = when.isNow ? `now-${now.getHours()}:${now.getMinutes()}` : `${when.day}-${playing || presenting ? Math.floor(when.hour) : when.hour}`;
   const states = useMemo(() => allStates(dateFor(playing || presenting ? { ...when, hour: Math.floor(when.hour) } : when, now)), [stateKey]); // eslint-disable-line
 
-  const usedTime = () => { track("time-travel"); earn("time"); };
+  const usedTime = () => { track("time-travel"); };
   const setDay = (day: number) => { setWhen((w) => ({ isNow: false, day, hour: w.hour })); usedTime(); };
   const setHour = (hour: number) => { setWhen((w) => ({ isNow: false, day: w.day, hour })); usedTime(); };
   const backToNow = () => { setPlaying(false); setPresenting(false); const n = new Date(); setNow(n); setWhen({ isNow: true, day: n.getDay(), hour: n.getHours() + n.getMinutes() / 60 }); };
@@ -146,7 +153,7 @@ export default function Town() {
 
   // — filters —
   const [filters, setFilters] = useState<Set<FilterId>>(() => new Set());
-  const match = useMemo(() => matchingPlaces(filters, at), [filters, stateKey]); // eslint-disable-line
+  const match = useMemo(() => matchingPlaces(filters, at, age), [filters, stateKey, age]); // eslint-disable-line
   const matchCount = match ? match.size : RESOURCE_IDS.length;
   const onFilters = (next: Set<FilterId>) => { setFilters(next); track("filter-toggle"); };
   useEffect(() => { if (match && match.size === 0) pipSay("Nothing matches that mix. Try fewer filters."); }, [match]);
@@ -158,7 +165,7 @@ export default function Town() {
     if (id) {
       opener.current = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
       track("building-select");
-      earn(`visit:${id}`);
+      visitPlace(id);
       blip(660);
     }
     setSelected(id);
@@ -218,20 +225,43 @@ export default function Town() {
     return () => { window.clearTimeout(t); window.removeEventListener("pointermove", hide); };
   }, [ready, heroGone]);
 
-  const peaches = Math.min(stamps.length, STAMP_TOTAL);
+  const peaches = Math.min(stampCount, STAMP_TOTAL);
+  // Give / Work / Go: each card turns on the matching filter.
+  const pickTrack = (f: FilterId) => { setFilters(new Set([f])); ui.set({ filtersOpen: true }); track("filter-toggle"); setHeroGone(true); };
+  const trackCards = (
+    <ul className={css.tracks} role="list" aria-label="What do you want to do?">
+      {([["give", "Give", "Places that take teen volunteers"], ["work", "Work", "Work permits, hour rules and first jobs"], ["go", "Go", "Free or cheap places to be"]] as const).map(([f, t, d]) => (
+        <li key={f}>
+          <button type="button" className={css.trackCard} data-track={f} onClick={() => pickTrack(f)}>
+            <strong>{t}</strong>
+            <span>{d}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+  // Seniors (Grade 12) see the service-cord countdown on the home page.
+  const cord = ALL.find((r) => r.id === "ahs-service-cord");
+  const cordDays = cord?.deadline ? daysUntil(cord.deadline.date, now) : null;
+  const cordCard = grade === 12 && cord?.deadline && cordDays !== null && (
+    <button type="button" className={css.cord} onClick={() => select("fridge")}>
+      <strong>{cordDays > 0 ? `${cordDays} ${cordDays === 1 ? "day" : "days"} to register` : cordDays === 0 ? "Register today" : "Registration date passed"}</strong>
+      <span>AHS Service Cord · {cord.deadline.label.replace("Register for the ", "")} by {fmtDate(fromIso(cord.deadline.date))}</span>
+    </button>
+  );
   const panel = selected && <PlacePanel key={selected} id={selected} at={at} onClose={closePanel} />;
 
   const timeTravel = (
     <TimeTravel day={when.day} hour={shownHour} isNow={when.isNow} playing={playing || presenting} onDay={setDay} onHour={setHour} onNow={backToNow} onPlay={presenting ? togglePresenter : togglePlay} />
   );
   const stampChip = (
-    <a className={css.stampChip} href="#/passport" onClick={(e) => { e.preventDefault(); go("/passport"); }} data-stamp-anchor aria-label={`My passport: ${stamps.length} of ${STAMP_TOTAL} stamps`}>
-      <PeachLogo width={26} height={26} /> <span>{stamps.length} / {STAMP_TOTAL}</span>
+    <a className={css.stampChip} href="#/passport" onClick={(e) => { e.preventDefault(); go("/passport"); }} data-stamp-anchor aria-label={`My passport: ${stampCount} of ${STAMP_TOTAL} stamps`}>
+      <PeachLogo width={26} height={26} /> <span>{stampCount} / {STAMP_TOTAL}</span>
     </a>
   );
   const filterBar = filtersOpen && (
     <div id="town-filters">
-      <Filters active={filters} onChange={onFilters} count={`${matchCount} of 7 places match`} floating={show3D} />
+      <Filters active={filters} onChange={onFilters} count={`${matchCount} of 7 places match`} floating={show3D} extra={<AboutYou compact />} />
     </div>
   );
 
@@ -246,6 +276,8 @@ export default function Town() {
           </div>
           {stampChip}
         </div>
+        {trackCards}
+        {cordCard}
         {failed && !mode2D && (
           <div className={`card ${css.notice}`} role="status">
             <p>The 3D town could not start on this device, so here is the flat town. Everything works the same.</p>
@@ -272,6 +304,7 @@ export default function Town() {
         lite={lite}
         reduced={reduced}
         panelOpen={!!selected}
+        growth={growth(volunteerHours)}
         onSelect={(id) => (id ? select(id) : closePanel())}
         onTree={() => go("/passport")}
         onPip={() => { track("pip-click"); blip(660); pipSay("__next"); }}
@@ -284,11 +317,15 @@ export default function Town() {
         <div data-sub>
           <p className={css.heroTag}>Your town. Give. Work. Go.</p>
           <p className={css.heroSub}>Alpharetta's guide for teens: where to volunteer, how to get your first job, and where to hang out. Log your hours and watch your town grow.</p>
+          {trackCards}
         </div>
       </div>
       <div className={css.topRow}>
         <div ref={filterRow} className={css.filterSlot}>{filterBar}</div>
-        {stampChip}
+        <div className={css.rightCol}>
+          {stampChip}
+          {cordCard}
+        </div>
       </div>
       {slow && (
         <div className={`card ${css.slow}`} role="status">

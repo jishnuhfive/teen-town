@@ -20,7 +20,8 @@ function tagFor(d: string) {
   return r.source === "posted" ? "Posted menu" : "Usual menu · repeats each month";
 }
 
-export default function Plan() {
+// `embedded`: shown inside the Lunch page ("Plan my week"), so it has no page frame or title of its own.
+export default function Plan({ embedded = false }: { embedded?: boolean }) {
   const [monday, setMonday] = useState(() => mondayOf(new Date()));
   const { plan } = progress.use();
   const [copied, setCopied] = useState<"" | "done" | "fallback">("");
@@ -53,18 +54,21 @@ export default function Plan() {
   };
   const print = () => {
     track("print");
-    earn("print");
-    earn("plan");
+    earn("print-sheet");
     printElement(sheet.current);
   };
   const total = days.reduce((n, d) => n + (plan[d]?.length ?? 0), 0);
 
   return (
-    <div className="page" ref={root}>
-      <div className="page-head">
-        <h1 aria-label="Plan my week"><Split text="Plan my week" /></h1>
-        <p className="lede">Pick lunches on the Lunch page and they land on these plates. Your plan stays on this device.</p>
-      </div>
+    <div className={embedded ? undefined : "page"} ref={root}>
+      {embedded ? (
+        <p className="lede">Pick lunches in "Today's menu" and they land on these plates. Your plan stays on this device.</p>
+      ) : (
+        <div className="page-head">
+          <h1 aria-label="Plan my week"><Split text="Plan my week" /></h1>
+          <p className="lede">Pick lunches on the Lunch page and they land on these plates. Your plan stays on this device.</p>
+        </div>
+      )}
 
       <div className={css.weekHead} data-rise>
         <button type="button" className="icon-btn" onClick={() => setMonday(addDays(monday, -7))} aria-label="Previous week"><IconChevron dir="left" /></button>
@@ -75,7 +79,7 @@ export default function Plan() {
       <div ref={sheet} className={css.sheet}>
         <div className="print-only">
           <h2>My lunch plan · {fmtWeek(monday)}</h2>
-          <p>{SCHOOL.name} · Source: {SCHOOL.source}. The district posts one month at a time and the menu repeats each month; menus can change. Made with Table Town (a student project).</p>
+          <p>{SCHOOL.name} · Source: {SCHOOL.source}. The district posts one month at a time and the menu repeats each month; menus can change. Made with Teen Town (a student project).</p>
         </div>
         <ul className={css.grid} role="list">
           {days.map((d) => {
@@ -119,7 +123,7 @@ export default function Plan() {
       <div className={css.actions} data-rise>
         <button type="button" className="btn" onClick={print}><IconPrint /> Print my week</button>
         <button type="button" className="btn btn--ghost" onClick={copy}><IconCopy /> Copy as text</button>
-        {total === 0 && <button type="button" className="btn btn--sun" onClick={() => go("/lunch")}>Go to the Lunch page</button>}
+        {total === 0 && !embedded && <button type="button" className="btn btn--sun" onClick={() => go("/lunch")}>Go to the Lunch page</button>}
         <p role="status" className="small">{copied === "done" ? "Copied. You can paste it anywhere." : ""}</p>
       </div>
       {copied === "fallback" && (

@@ -94,3 +94,8 @@ rubric row it supports. Use these as speaker notes.
 - **Built:** every place with an address has a map card. Nothing loads from Google until the visitor presses "Show map"; then the Maps Embed API shows a live map they can pan and zoom. "Open in Google Maps" and "Directions" always work, and the address and web link are plain text too.
 - **Why:** teens need to know how to get there. Loading the map only on request keeps the site fast, keeps it private (no request to Google until asked) and means a missing key or no Wi-Fi at the competition just shows the text card.
 - **Rubric:** Website Features, UX, privacy and offline use.
+
+## T5. Pages: age, filters, Work, Hours, Lunch, Passport
+- **Built:** an optional "About you" (age and grade) that marks every role "You can · 16+" or "Not yet · 16+" (never hidden) and dims buildings a teen can't use yet; new filters (Volunteer, Work, Hang out, Free, Open now); a Work page with "Can I work today?", a five-step permit checklist and employer cards with their quoted ages; an Hours page to log, edit and delete hours (with undo), see milestones, print a sheet a supervisor can sign, export a CSV and copy an hours-letter request; the lunch planner now lives inside Lunch with a "Need help yourself?" box; 18 new stamps for giving, working, going and school. The Stamp Tree grows with volunteer hours (0.82 to 1.18 scale, never more).
+- **Why:** each feature answers a real teen question ("Am I old enough?", "Can I work after school?", "How do I prove my hours?"). Everything personal stays on the device, and the page says so.
+- **Rubric:** Website Features, interactivity, UX, privacy.

@@ -30,7 +30,8 @@ export type TownController = {
   resetView: () => void;
   stats: () => { calls: number; triangles: number }; // draw calls and triangles of the last frame (shown with ?stats=1)
   setReduced: (v: boolean) => void;
-  setPanelOpen: (open: boolean) => void; // shifts the view left on wide screens so the panel never covers the town
+  setPanelOpen: (open: boolean) => void;
+  setGrowth: (t: number) => void; // 0–1: the Stamp Tree grows from 0.82 to 1.18 with the teen's volunteer hours // shifts the view left on wide screens so the panel never covers the town
   dispose: () => void;
 };
 
@@ -261,15 +262,25 @@ export function createTownController(host: HTMLElement, ev: TownEvents, opts: { 
     });
   };
 
+  // — the Stamp Tree grows with volunteer hours: scale 0.82 (none) to 1.18 (100 hours), never more —
+  const TREE_MIN = 0.82;
+  const TREE_MAX = 1.18;
+  let introDone = false;
+  const setGrowth = (t: number) => {
+    const s = THREE.MathUtils.clamp(TREE_MIN + (TREE_MAX - TREE_MIN) * THREE.MathUtils.clamp(t, 0, 1), TREE_MIN, TREE_MAX);
+    if (!introDone || reduced) { gsap.killTweensOf(town.tree.root.scale); town.tree.root.scale.setScalar(s); return; }
+    gsap.to(town.tree.root.scale, { x: s, y: s, z: s, duration: 1.2, ease: "power2.out", overwrite: true });
+  };
+
   // — the intro: the island pops in, the buildings bounce up one by one, the camera glides down —
   const intro = () => {
-    if (reduced) return;
+    if (reduced) { introDone = true; return; }
     const final = camera.position.clone();
     camera.position.copy(final).multiplyScalar(1.45).add(new THREE.Vector3(0, 12, 0));
     gsap.to(camera.position, { x: final.x, y: final.y, z: final.z, duration: 2.4, ease: "power3.out", onUpdate: () => controls.update() });
     gsap.from(town.island.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.9, ease: "back.out(1.4)" });
     BUILDING_IDS.forEach((id, i) => gsap.from(town.buildings[id].root.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 1.2, delay: 0.35 + i * 0.09, ease: "elastic.out(1,0.55)" }));
-    gsap.from(town.tree.root.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 1.2, delay: 0.2, ease: "elastic.out(1,0.6)" });
+    gsap.from(town.tree.root.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 1.2, delay: 0.2, ease: "elastic.out(1,0.6)", onComplete: () => { introDone = true; } });
     gsap.from(town.pip.root.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.9, delay: 1.1, ease: "back.out(2)" });
   };
 
@@ -337,6 +348,7 @@ export function createTownController(host: HTMLElement, ev: TownEvents, opts: { 
     resetView,
     setReduced: (r) => { reduced = r; controls.enableDamping = !r; },
     setPanelOpen,
+    setGrowth,
     dispose: () => {
       gsap.killTweensOf(offset);
       renderer.setAnimationLoop(null);

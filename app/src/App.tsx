@@ -1,15 +1,15 @@
 // src/App.tsx
 // The router, the shell, settings → <html> attributes, route-change focus and titles, and session tracking.
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { HashRouter, Route, Routes, useLocation } from "react-router-dom";
+import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Shell } from "./components/Shell";
 import { settings, progress } from "./lib/store";
 import { startSession, pageView, task } from "./lib/track";
 import { useReduced } from "./lib/motion";
 import { iso } from "./lib/dates";
 import Lunch from "./pages/Lunch";
-import Help from "./pages/Help";
-import Plan from "./pages/Plan";
+import Work from "./pages/Work";
+import Hours from "./pages/Hours";
 import Passport from "./pages/Passport";
 import About from "./pages/About";
 
@@ -93,8 +93,11 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Town />} />
             <Route path="/lunch" element={<Lunch />} />
-            <Route path="/help" element={<Help />} />
-            <Route path="/plan" element={<Plan />} />
+            <Route path="/work" element={<Work />} />
+            <Route path="/hours" element={<Hours />} />
+            {/* Old Table Town addresses */}
+            <Route path="/help" element={<Navigate to="/work" replace />} />
+            <Route path="/plan" element={<Navigate to="/lunch?view=plan" replace />} />
             <Route path="/passport" element={<Passport />} />
             <Route path="/about" element={<About />} />
             <Route path="*" element={<NotFound />} />

@@ -20,8 +20,8 @@ import css from "./Shell.module.css";
 const TABS = [
   { to: "/", label: "Town", icon: "town" },
   { to: "/lunch", label: "Lunch", icon: "lunch" },
-  { to: "/help", label: "Help", icon: "help" },
-  { to: "/plan", label: "Plan", icon: "plan" },
+  { to: "/work", label: "Work", icon: "work" },
+  { to: "/hours", label: "Hours", icon: "hours" },
   { to: "/passport", label: "Passport", icon: "passport" },
 ] as const;
 

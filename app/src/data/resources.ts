@@ -10,6 +10,11 @@ import type { BuildingId, Track } from "../lib/types";
 const READ = "2026-11-01";
 const src = (label: string, url: string) => ({ label, url, read: READ, verified: null as string | null });
 
+// A notice shown at the top of a card (things a teen must know before anything else).
+export const NOTICES: Record<string, string> = {
+  "fcls-volunteer": "Most library locations have a waitlist for volunteers, and the library says community-service requirements are currently on hold. Ask before you count on these hours.",
+};
+
 export type Resource = {
   id: string; place: BuildingId; kind?: "service" | "landmark" | "guide"; // a guide is information (no hours, no map pin)
   track: Track[]; // give = volunteer, work = jobs, go = places to be, school = lunch and meal help

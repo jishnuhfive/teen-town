@@ -1,0 +1,7 @@
+/* src/components/AboutYou.module.css */
+.root { border: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.legend { float: left; font-weight: 800; margin-right: var(--s2); padding: 0; }
+.root[data-compact] .legend { font-size: var(--fs-small); }
+.field { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: var(--fs-small); }
+.field select { min-height: 44px; border-radius: var(--r-pill); border: 2px solid var(--ink-soft); background: var(--paper); padding: 0 10px; font-weight: 700; }
+.root > p { flex-basis: 100%; }

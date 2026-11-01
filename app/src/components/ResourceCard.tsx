@@ -4,9 +4,9 @@
 import { useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
-import type { Resource } from "../data/resources";
+import { NOTICES, type Resource } from "../data/resources";
 import { fmt12, type Hours, type Season } from "../lib/hours";
-import { checks, freshness, readText, resourceNext, resourceState, STATUS_TEXT } from "../lib/places";
+import { checks, freshness, resourceNext, resourceState, STATUS_TEXT } from "../lib/places";
 import { progress } from "../lib/store";
 import { earn } from "../lib/stamps";
 import { track } from "../lib/track";
@@ -17,6 +17,8 @@ import { DAYS, fmtDate, fromIso } from "../lib/dates";
 import { PLACES } from "../data/places";
 import { IconFlag, IconHeart, IconLink, IconPhone, IconPrint } from "./Icons";
 import { MapPreview } from "./MapPreview";
+import { me } from "../lib/me";
+import { daysUntil } from "../lib/hoursLog";
 import css from "./ResourceCard.module.css";
 
 function dayRange(days: number[]) {
@@ -27,6 +29,7 @@ function dayRange(days: number[]) {
 }
 
 const NTH = ["", "1st", "2nd", "3rd", "4th", "5th"];
+const TRACK_LABEL = { give: "Volunteer", work: "Work", go: "Hang out", school: "School" } as const;
 
 function HoursTable({ hours, season }: { hours: NonNullable<Hours>; season?: Season }) {
   return (
@@ -71,24 +74,35 @@ export function ResourceCard({ r, at, headingLevel = 2, showOnTown }: Props) {
   const done = checks.use().done;
   const fresh = freshness(r);
   const landmark = r.kind === "landmark";
+  const guide = r.kind === "guide";
+  const { age } = me.use();
+  const teenRole = r.track.includes("give") || r.track.includes("work");
+  const ageBadge =
+    typeof r.minAge === "number"
+      ? age === null
+        ? { cls: "badge--info", text: `Ages ${r.minAge}+` }
+        : age >= r.minAge
+          ? { cls: "badge--open", text: `You can · ${r.minAge}+` }
+          : { cls: "badge--closed", text: `Not yet · ${r.minAge}+` }
+      : teenRole ? { cls: "badge--unknown", text: "Age not listed — ask" } : null;
+  const days = r.deadline ? daysUntil(r.deadline.date, new Date()) : null;
   const state = resourceState(r, at);
   const next = resourceNext(r, at);
   const mapQuery = r.address ?? r.mapQuery ?? null;
-  const read = readText(r);
   const H = (headingLevel === 2 ? "h2" : "h3") as "h2";
 
   const toggleSave = () => {
     progress.set((s) => ({ saved: saved ? s.saved.filter((x) => x !== r.id) : [...s.saved, r.id] }));
     if (!saved) {
       track("save");
-      earn("save");
+      if (progress.get().saved.length >= 3) earn("saved-3");
       blip(660);
       if (heart.current && !isReduced()) gsap.fromTo(heart.current, { scale: 1 }, { keyframes: [{ scale: 1.3, duration: 0.12 }, { scale: 1, duration: 0.12 }] });
     }
   };
   const print = () => {
     track("print");
-    earn("print");
+    earn("print-sheet");
     printElement(root.current);
   };
 
@@ -111,13 +125,41 @@ export function ResourceCard({ r, at, headingLevel = 2, showOnTown }: Props) {
         {landmark && <span className="badge badge--sun"><IconFlag /> Landmark</span>}
       </header>
 
+      {NOTICES[r.id] && <p className={css.notice} role="note">{NOTICES[r.id]}</p>}
+
+      <ul className={css.tags} role="list" aria-label="For">
+        {r.track.map((t) => <li key={t} className={css.track} data-track={t}>{TRACK_LABEL[t]}</li>)}
+        {ageBadge && <li className={`badge ${ageBadge.cls}`}>{ageBadge.text}</li>}
+        {r.needsParent && <li className="badge badge--sun">Parent signs if you're under 18</li>}
+      </ul>
+      {r.ageNote && <p className="small muted">{r.ageNote}</p>}
+
       <p>{r.summary}</p>
 
+      {r.deadline && days !== null && (
+        <p className={css.deadline}>
+          <strong>{r.deadline.label}:</strong> by {fmtDate(fromIso(r.deadline.date))}
+          {days > 0 ? ` (${days} ${days === 1 ? "day" : "days"} left)` : days === 0 ? " (today)" : " (the date has passed)"}
+        </p>
+      )}
+
       {r.offers.length > 0 && (
-        <section className={css.block} aria-label="What you'll find">
-          <h3 className={css.sub}>What you'll find</h3>
-          <ul className={css.list}>{r.offers.map((o) => <li key={o}>{o}</li>)}</ul>
+        <section className={css.block} aria-label={guide ? "Steps and rules" : "What you'll find"}>
+          <h3 className={css.sub}>{guide ? "Steps and rules" : "What you'll find"}</h3>
+          {guide ? (
+            <ol className={css.list}>{r.offers.map((o) => <li key={o}>{o.replace(/^\d+\.\s*/, "")}</li>)}</ol>
+          ) : (
+            <ul className={css.list}>{r.offers.map((o) => <li key={o}>{o}</li>)}</ul>
+          )}
         </section>
+      )}
+
+      {r.signup && r.signup.length > 0 && (
+        <div className={css.signup} data-no-print>
+          {r.signup.map((s) => (
+            <a key={s.url} className="btn btn--sun btn--small" href={s.url} target="_blank" rel="noopener noreferrer">Sign up: {s.label}</a>
+          ))}
+        </div>
       )}
 
       {tags.length > 0 && (
@@ -135,7 +177,7 @@ export function ResourceCard({ r, at, headingLevel = 2, showOnTown }: Props) {
         </section>
       )}
 
-      {!landmark && (
+      {!landmark && !guide && (
         <section className={css.block} aria-label="Hours">
           <h3 className={css.sub}>Hours</h3>
           {r.hours && r.hoursConfirmed ? (
@@ -194,9 +236,8 @@ export function ResourceCard({ r, at, headingLevel = 2, showOnTown }: Props) {
       )}
 
       <p className={css.source}>
-        Source: {r.source.label}
+        Read from {r.source.label}{r.source.read ? ` on ${fmtDate(fromIso(r.source.read))}` : ""}
         {r.source.url && <> · <a href={r.source.url} rel="noopener noreferrer" target="_blank" className={css.url}>{r.source.url}</a></>}
-        {read && <> · {read}</>}
         {" · "}
         <span className={`badge ${fresh.kind === "fresh" ? "badge--open" : fresh.kind === "stale" ? "badge--closed" : "badge--unknown"}`}>{fresh.text}</span>
       </p>

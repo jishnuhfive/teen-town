@@ -46,9 +46,11 @@ export const IconLink = (p: P) => base(p, <><path d="M10 14a4 4 0 0 0 5.7 0l3-3a
 export const IconChevron = ({ dir = "right", ...p }: P & { dir?: "left" | "right" }) => base(p, <path d={dir === "right" ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"} />);
 export const IconClock = (p: P) => base(p, <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></>);
 export const IconFlag = (p: P) => base(p, <><path d="M6 21V4" /><path d="M6 4h11l-2.5 4L17 12H6" /></>);
+export const IconWork = (p: P) => base(p, <><rect x="3.5" y="7.5" width="17" height="12" rx="2.5" /><path d="M9 7.5V5.5h6v2M3.5 12.5h17" /></>);
+export const IconHours = (p: P) => base(p, <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /><path d="M5 4.5 3.5 6M19 4.5 20.5 6" /></>);
 export const IconLeaf = (p: P) => base(p, <><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z" /><path d="M5 19l7-7" /></>);
 
-const TAB_ICONS = { town: IconTown, lunch: IconLunch, help: IconHelp, plan: IconPlan, passport: IconPassport };
+const TAB_ICONS = { town: IconTown, lunch: IconLunch, work: IconWork, hours: IconHours, passport: IconPassport, help: IconHelp, plan: IconPlan };
 export function TabIcon({ name }: { name: keyof typeof TAB_ICONS }) {
   const C = TAB_ICONS[name];
   return <C />;
@@ -200,6 +202,19 @@ export function StampGlyph({ glyph }: { glyph: string }) {
     avalon: <><path d="M8 14q16 10 32 0" {...s} />{[12, 18, 24, 30, 36].map((x) => <circle key={x} cx={x} cy={x === 24 ? 19 : x === 18 || x === 30 ? 18 : 16} r="2" {...s} />)}<path d="M14 38V28h20v10" {...s} /></>,
     greenway: <><path d="M8 32c5-2 9 2 16 0s11-2 16 0" {...s} /><path d="M13 30q11-10 22 0" {...s} /><path d="M18 26v4M24 24v6M30 26v4" {...s} /></>,
     willspark: <><path d="M16 14v10a8 8 0 0 0 16 0V14" {...s} /><path d="M13 14h6M29 14h6" {...s} /><circle cx="19" cy="22" r="0.8" fill="#1F5E4B" /><circle cx="29" cy="22" r="0.8" fill="#1F5E4B" /></>,
+    log: <><rect x="13" y="10" width="22" height="28" rx="2" {...s} /><path d="M18 18h12M18 24h12M18 30h6" {...s} /><path d="M30 30l2 2 4-5" {...s} /></>,
+    h10: <><circle cx="24" cy="24" r="13" {...s} /><text x="24" y="28.5" textAnchor="middle" fontSize="12" fontWeight="800" fill="#1F5E4B" fontFamily="system-ui, sans-serif">10</text></>,
+    h25: <><circle cx="24" cy="24" r="13" {...s} /><text x="24" y="28.5" textAnchor="middle" fontSize="12" fontWeight="800" fill="#1F5E4B" fontFamily="system-ui, sans-serif">25</text></>,
+    h50: <><circle cx="24" cy="24" r="13" {...s} /><text x="24" y="28.5" textAnchor="middle" fontSize="12" fontWeight="800" fill="#1F5E4B" fontFamily="system-ui, sans-serif">50</text></>,
+    h100: <><circle cx="24" cy="24" r="13" {...s} /><text x="24" y="28.5" textAnchor="middle" fontSize="10" fontWeight="800" fill="#1F5E4B" fontFamily="system-ui, sans-serif">100</text></>,
+    orgs: <><circle cx="16" cy="20" r="5" {...s} /><circle cx="32" cy="20" r="5" {...s} /><circle cx="24" cy="31" r="5" {...s} /><path d="M20 23l2 4M28 23l-2 4M21 20h6" {...s} /></>,
+    age: <><circle cx="24" cy="18" r="6" {...s} /><path d="M13 37c1-7 5-10 11-10s10 3 11 10" {...s} /></>,
+    permit: <><rect x="12" y="12" width="24" height="24" rx="3" {...s} /><path d="M17 19h14M17 25h10" {...s} /><circle cx="30" cy="31" r="3" {...s} /></>,
+    permitok: <><rect x="12" y="12" width="24" height="24" rx="3" {...s} /><path d="M17 24l5 5 9-10" {...s} /></>,
+    limits: <><circle cx="24" cy="25" r="12" {...s} /><path d="M24 25v-7M24 25l5 3M20 10h8" {...s} /></>,
+    job: <><rect x="11" y="17" width="26" height="18" rx="3" {...s} /><path d="M19 17v-3h10v3M11 25h26" {...s} /></>,
+    map: <><path d="M10 14l9-3 10 3 9-3v23l-9 3-10-3-9 3z" {...s} /><path d="M19 11v23M29 14v23" {...s} /></>,
+    csv: <><path d="M15 10h13l6 6v22H15z" {...s} /><path d="M28 10v6h6M19 24h10M19 29h10M24 21v12" {...s} /></>,
     explorer: <><circle cx="24" cy="24" r="13" {...s} /><path d="M24 24l5-9-9 5Z" {...s} /><path d="M24 24l-5 9 9-5Z" {...s} /><path d="M24 9v3M24 36v3M9 24h3M36 24h3" {...s} /></>,
   };
   return (

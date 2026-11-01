@@ -21,6 +21,7 @@ type Props = {
   onFail: () => void; // WebGL is missing, or the device is too slow: switch to the 2D town
   onSlow?: () => void; // the device is struggling: offer the 2D town (falls back to onFail)
   panelOpen?: boolean; // the info panel is open: shift the town left on wide screens
+  growth?: number; // 0–1: how much the Stamp Tree has grown with volunteer hours
 };
 
 const STATUS: Record<OpenState, string> = { open: "open now", closed: "closed now", unknown: "hours not confirmed yet" };
@@ -86,6 +87,7 @@ export function TownCanvas(p: Props) {
   useEffect(() => ctl.current?.setPeaches(p.peaches), [p.peaches]);
   useEffect(() => ctl.current?.setReduced(p.reduced), [p.reduced]);
   useEffect(() => ctl.current?.setPanelOpen(!!p.panelOpen), [p.panelOpen]);
+  useEffect(() => ctl.current?.setGrowth(p.growth ?? 0), [p.growth]);
 
   // ?stats=1: a small corner readout of draw calls and triangles, for checking the performance budget.
   const statsEl = useRef<HTMLOutputElement>(null);

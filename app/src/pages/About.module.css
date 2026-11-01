@@ -15,3 +15,4 @@
 .blank { color: var(--ink-soft); font-style: italic; }
 .sources li { overflow-wrap: anywhere; }
 .url { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+.safety { background: var(--sun); color: var(--ink); border-radius: 14px; padding: var(--s3); font-weight: 700; max-width: 68ch; }

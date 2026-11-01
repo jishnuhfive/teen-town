@@ -32,3 +32,10 @@
   .field { grid-template-columns: 1fr; gap: 0; }
 }
 .url { overflow-wrap: anywhere; word-break: break-word; }
+.notice { background: var(--butter); color: var(--butter-ink); border: 1px dashed var(--butter-ink); border-radius: 12px; padding: var(--s2) var(--s3); font-weight: 600; }
+.track { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: var(--r-pill); font-size: var(--fs-small); font-weight: 800; border: 1.5px solid var(--forest); color: var(--forest); background: var(--paper); }
+.track[data-track="give"] { background: var(--mint); }
+.track[data-track="work"] { background: var(--sky); color: var(--ink); border-color: var(--ink); }
+.track[data-track="go"] { background: #fff0c7; color: var(--ink); border-color: var(--ink); }
+.deadline { background: var(--sun); color: var(--ink); border-radius: 12px; padding: var(--s2) var(--s3); }
+.signup { display: flex; flex-wrap: wrap; gap: var(--s2); }

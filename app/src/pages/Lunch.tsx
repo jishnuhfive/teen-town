@@ -12,7 +12,9 @@ import { progress } from "../lib/store";
 import { earn } from "../lib/stamps";
 import { task, track } from "../lib/track";
 import { usePageReveal } from "../lib/reveal";
-import { useGo } from "../lib/nav";
+import { useSearchParams } from "react-router-dom";
+import Plan from "./Plan";
+import { ALL } from "../lib/places";
 import css from "./Lunch.module.css";
 
 // Decoration only: a coloured stripe per group.
@@ -30,7 +32,8 @@ const CYCLE_NOTE = "The district posts one month at a time, and our team noticed
 
 export default function Lunch() {
   const [today] = useState(() => iso(new Date()));
-  const go = useGo();
+  const [params, setParams] = useSearchParams();
+  const view = params.get("view") === "plan" ? "plan" : "menu";
   const todayDate = fromIso(today);
   const weekend = todayDate.getDay() === 0 || todayDate.getDay() === 6;
   // On a weekend (or a day without a menu) start on the next school day that has one.
@@ -48,7 +51,7 @@ export default function Lunch() {
   const result: MenuResult = useMemo(() => lookupMenu(fromIso(selected)), [selected]);
   const day = result.menu;
 
-  useEffect(() => { track("lunch-view"); earn("menu"); }, []);
+  useEffect(() => { track("lunch-view"); earn("lunch-viewed"); }, []);
   // Time on task: the first time today's entrees are on screen, "find today's lunch" is done.
   useEffect(() => {
     if (selected === today && day?.groups.Entree?.length) task.stop("find-lunch");
@@ -80,19 +83,27 @@ export default function Lunch() {
   const toggle = (name: string) => {
     const has = (plan[selected] ?? []).includes(name);
     progress.set((s) => ({ plan: { ...s.plan, [selected]: has ? (s.plan[selected] ?? []).filter((x) => x !== name) : [...(s.plan[selected] ?? []), name] } }));
-    if (!has) { track("plan-add"); earn("plan"); }
+    if (!has) { track("plan-add"); earn("lunch-plan"); }
   };
 
   const nextDate = day ? null : nextMenuDay(lookupMenu, addDays(selDate, 1));
   const next = nextDate ? iso(nextDate) : null;
   const heroTitle = selected === today ? `Today at ${SCHOOL.name}` : `${fmtLongDay(selDate)} at ${SCHOOL.name}`;
 
+  const help = ["georgia-211", "fcs-free-reduced"].map((id) => ALL.find((r) => r.id === id)).filter((r) => !!r);
   return (
     <div className="page" ref={root}>
       <div className="page-head">
         <h1 aria-label="School lunch"><Split text="School lunch" /></h1>
         <p className="lede">The {SCHOOL.district} menu for {SCHOOL.name}, day by day. Add what you like to your plan.</p>
       </div>
+
+      <div className={css.segmented} role="group" aria-label="Lunch view">
+        <button type="button" aria-pressed={view === "menu"} onClick={() => setParams({}, { replace: true })}>Today's menu</button>
+        <button type="button" aria-pressed={view === "plan"} onClick={() => setParams({ view: "plan" }, { replace: true })}>Plan my week</button>
+      </div>
+
+      {view === "plan" ? <Plan embedded /> : (<>
 
       <section className={css.week} aria-labelledby="week-title" data-rise>
         <div className={css.weekHead}>
@@ -209,8 +220,24 @@ export default function Lunch() {
           <p><strong>Milk is served every day:</strong> {MILK.join(", ")}.</p>
           <p className="small muted">Condiments and sauces are served too. Menus can change.</p>
           <p className="small">Source: {SCHOOL.source}. Menu typed from the district's menu pages; check the district menu if something looks different.</p>
-          <button type="button" className="btn btn--ghost btn--small" onClick={() => go("/plan")}>See my plan</button>
+          <button type="button" className="btn btn--ghost btn--small" onClick={() => setParams({ view: "plan" }, { replace: true })}>See my plan</button>
         </div>
+      </section>
+      </>)}
+
+      <section className={`card ${css.needHelp}`} aria-labelledby="need-help">
+        <h2 id="need-help">Need help yourself?</h2>
+        <ul className={css.helpList}>
+          {help.map((r) => (
+            <li key={r.id}>
+              <strong>{r.name.replace("Need help yourself? ", "")}</strong>: {r.summary}{" "}
+              {r.phone && <>Phone: <a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`}>{r.phone}</a>. </>}
+              {r.website && <span className={css.url}>{r.website}</span>}
+            </li>
+          ))}
+          <li><strong>North Fulton Community Charities food pantry</strong>: call <a href="tel:7706400399">(770) 640-0399</a> to ask.</li>
+        </ul>
+        <p className="small muted">From the records in Teen Town, read 1 Nov 2026 · Not confirmed by our team yet.</p>
       </section>
     </div>
   );

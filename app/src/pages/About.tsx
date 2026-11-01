@@ -1,5 +1,6 @@
 // src/pages/About.tsx
-// Why we built Table Town, how, accessibility, live metrics, every source and credit, privacy and the disclaimer.
+// Why we built Teen Town, how we checked, safety, accessibility, on-device metrics, every source and credit, privacy
+// and the disclaimer.
 // Spaces marked "TODO-TEAM" are for the team's own research and measurements: never fill them with guesses.
 import { useRef } from "react";
 import { Split } from "../components/Split";
@@ -8,6 +9,7 @@ import { usePageReveal } from "../lib/reveal";
 import { useGo } from "../lib/nav";
 import { settings } from "../lib/store";
 import { RESOURCES } from "../data/resources";
+import { EMPLOYERS } from "../data/employers";
 import { PLACES } from "../data/places";
 import { freshness, readText } from "../lib/places";
 import css from "./About.module.css";
@@ -87,39 +89,47 @@ export default function About() {
   return (
     <div className="page" ref={root}>
       <div className="page-head">
-        <h1 aria-label="About Table Town"><Split text="About Table Town" /></h1>
-        <p className="lede">A little town of free and low-cost places to eat and get help, made by students for our community.</p>
+        <h1 aria-label="About Teen Town"><Split text="About Teen Town" /></h1>
+        <p className="lede">Alpharetta's guide for teens to give, work and go, made by students for our community.</p>
         <nav aria-label="On this page" className={css.toc}>
-          {[["why", "Why"], ["alpharetta", "Why Alpharetta"], ["how", "How we made it"], ["access", "Accessibility"], ["metrics", "Measuring success"], ["sources", "Sources"], ["privacy", "Privacy"], ["disclaimer", "Disclaimer"]].map(([id, t]) => (
+          {[["why", "Why"], ["checked", "How we checked"], ["sources-list", "Where it came from"], ["how", "How we made it"], ["access", "Accessibility"], ["metrics", "Measuring success"], ["sources", "Sources"], ["privacy", "Privacy"], ["disclaimer", "Disclaimer"]].map(([id, t]) => (
             <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView(); document.getElementById(id)?.focus(); }}>{t}</a>
           ))}
         </nav>
       </div>
 
       <section id="why" tabIndex={-1} className={css.section} data-rise>
-        <h2>Why</h2>
-        <p>Food help exists near us, but it is spread across many websites, flyers and phone numbers. When you are hungry or worried, hunting for the right hours and the right form is hard, and asking can feel embarrassing.</p>
-        <p>Table Town puts it in one friendly place: today's school lunch, free and reduced-price meals, pantries, the library, markets and more. It says plainly what we have checked and what we haven't. <span className={css.todo}>TODO-TEAM: add your survey findings here (how many people you asked, and what they said).</span></p>
+        <h2>Why we built it</h2>
+        <p>Teens in Alpharetta need volunteer hours, want a first job, and look for places to go, but the rules and sign-up pages are spread across many websites. Teen Town puts them in one town: Give, Work and Go.</p>
+        <p><span className={css.todo}>TODO-TEAM: in your own words, why you built this and what your survey found (how many teens you asked, and what they said).</span></p>
       </section>
 
-      <section id="alpharetta" tabIndex={-1} className={css.section} data-rise>
-        <h2>Why Alpharetta</h2>
-        <p><span className={css.todo}>TODO-TEAM: in your own words, why you made this for Alpharetta (paragraph one).</span></p>
-        <p><span className={css.todo}>TODO-TEAM: in your own words, what you learned about food help in Alpharetta (paragraph two).</span></p>
-        <p>Landmarks are not services; they show what makes Alpharetta ours.</p>
-        <h3>Where this information came from</h3>
+      <section id="checked" tabIndex={-1} className={css.section} data-rise>
+        <h2>How we checked</h2>
+        <p>Every card says where its information was read and the date we read it (1 November 2026). Where a first list disagreed with an organisation's own page, the official page won. We list employers only when their own page states a hiring age, and we show that quote with its link.</p>
+        <p>Then we confirm by phone. Until we do, a card says "Not confirmed by our team yet", and hours are never used to say "Open now" unless they came from the organisation's own page.</p>
+        <p className={css.safety}>Ask a parent or guardian before you volunteer or take a job. Teen Town is a guide, not legal advice.</p>
+      </section>
+
+      <section id="sources-list" tabIndex={-1} className={css.section} data-rise>
+        <h2>Where this information came from</h2>
         <ul className={css.sources}>
           {RESOURCES.map((r) => {
             const f = freshness(r);
             return (
               <li key={r.id}>
                 <strong>{r.name}</strong> ({PLACES[r.place].name}) — {r.source.label}. <span className={css.url}>{r.source.url ?? "No web address"}</span>
-                {readText(r) && <> · {readText(r)}</>} · {f.kind === "fresh" ? f.text : f.kind === "stale" ? f.text : "not confirmed by our team yet"}
+                {readText(r) && <> · {readText(r)}</>} · {f.kind === "unverified" ? "not confirmed by our team yet" : f.text}
               </li>
             );
           })}
+          {EMPLOYERS.map((e) => (
+            <li key={e.id}>
+              <strong>{e.name}</strong> (Work) — hiring age quoted from the employer's own page. <span className={css.url}>{e.ageUrl}</span> · read 1 Nov 2026 · {e.confirmed ? `confirmed ${e.confirmed}` : "not confirmed by our team yet"}
+            </li>
+          ))}
         </ul>
-        <p>Information was read on 1 November 2026 and is confirmed only where a card says "Confirmed" with a date.</p>
+        <p>Information was read on 1 November 2026 and is confirmed only where a card says "Confirmed" with a date. Landmark facts are summarised from Wikipedia (CC BY-SA) and the City's tourism site.</p>
       </section>
 
       <section id="how" tabIndex={-1} className={css.section} data-rise>
@@ -145,7 +155,7 @@ export default function About() {
           <li>Settings let you calm all motion, enlarge text to 130 %, turn on high contrast, and use an easy-read font. Sound is off unless you turn it on.</li>
           <li>Pages reflow on screens 320 pixels wide and at 200 % zoom.</li>
         </ul>
-        <p><strong>Known limits:</strong> the 3D town is a picture to screen readers, so we describe it and offer the list of places instead. Places marked "Sample entry" are not real yet.</p>
+        <p><strong>Known limits:</strong> the 3D town is a picture to screen readers, so we describe it and offer the list of places instead. On phones the twelve place labels are smaller and can overlap; zoom in, or use the 2D town.</p>
         <button type="button" className="btn btn--sun btn--small" onClick={() => { settings.set({ mode2D: true }); go("/"); }}>Open the 2D town</button>
       </section>
 
@@ -169,12 +179,12 @@ export default function About() {
 
       <section id="privacy" tabIndex={-1} className={css.section} data-rise>
         <h2>Privacy</h2>
-        <p>We collect nothing. Stamps and settings stay in your browser. We never ask for your name, email or whether you get free meals.</p>
+        <p>We collect nothing. No accounts, no names, no emails, no locations. Your hours log, age, job hunt, stamps and settings stay in this browser, and the numbers on this page are counted on this device only. The only outside request is the Google map, and only when you press "Show map".</p>
       </section>
 
       <section id="disclaimer" tabIndex={-1} className={css.section} data-rise>
         <h2>Disclaimer</h2>
-        <p>Table Town is a student project. It is not run by, or affiliated with, Fulton County Schools, the City of Alpharetta or any organization listed. Always check with a place before you go.</p>
+        <p>Teen Town is a student project. It is not run by, or affiliated with, Fulton County Schools, Alpharetta High School, FBLA, the City of Alpharetta or any organisation listed. Ask a parent or guardian before you volunteer or take a job. Teen Town is a guide, not legal advice.</p>
       </section>
     </div>
   );

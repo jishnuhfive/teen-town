@@ -21,3 +21,5 @@
 .privacy { display: grid; gap: var(--s3); justify-items: start; }
 .confirm { display: grid; gap: var(--s3); border: 2px solid var(--ink); border-radius: var(--r-card); padding: var(--s4); background: var(--paper); }
 .confirmBtns { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.group { display: grid; gap: var(--s3); margin-bottom: var(--s4); }
+.groupTitle { font-size: 1.2rem; }

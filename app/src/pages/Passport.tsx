@@ -1,5 +1,5 @@
 // src/pages/Passport.tsx
-// My passport: the Stamp Tree (a peach per stamp), the streak, the twelve stamps and how to earn them.
+// My passport: the Stamp Tree (a peach per stamp), the streak, the eighteen stamps and how to earn them.
 // Progress lives only on this device; the streak restarts quietly and never scolds.
 import { useEffect, useRef, useState } from "react";
 import { Split } from "../components/Split";
@@ -7,7 +7,7 @@ import { Stamp } from "../components/Stamp";
 import { PeachLogo } from "../components/Icons";
 import { progress } from "../lib/store";
 import { STAMP_TOTAL } from "../lib/types";
-import { STAMPS, stampDates, streak, clearStampDates, MILESTONES } from "../lib/stamps";
+import { STAMPS, stampDates, streak, clearStampDates, validStamps, MILESTONES } from "../lib/stamps";
 import { ui } from "../lib/ui";
 import { fmtDate } from "../lib/dates";
 import { usePageReveal } from "../lib/reveal";
@@ -41,7 +41,8 @@ function StampTreeArt({ n }: { n: number }) {
 const SEEN_KEY = "tt-stamps-seen";
 
 export default function Passport() {
-  const { stamps, days } = progress.use();
+  const { stamps: rawStamps, days } = progress.use();
+  const stamps = validStamps(rawStamps);
   const { celebrate } = ui.use();
   const dates = stampDates();
   const [confirming, setConfirming] = useState(false);
@@ -56,7 +57,7 @@ export default function Passport() {
   });
   useEffect(() => {
     try { sessionStorage.setItem(SEEN_KEY, JSON.stringify(stamps)); } catch { /* ignore */ }
-  }, [stamps]);
+  }, [rawStamps]); // eslint-disable-line
   useEffect(() => {
     if (!celebrate) return;
     setWaving(true);
@@ -88,17 +89,22 @@ export default function Passport() {
 
       <section aria-labelledby="stamps-title" className={css.stampsSection}>
         <h2 id="stamps-title">Stamps</h2>
-        <ul className={css.grid} role="list">
-          {STAMPS.map((def) => {
-            const earned = stamps.includes(def.id);
-            const d = dates[def.id];
-            return (
-              <li key={def.id} data-rise>
-                <Stamp def={def} earned={earned} date={d ? fmtDate(new Date(d)) : null} animate={earned && fresh.has(def.id)} />
-              </li>
-            );
-          })}
-        </ul>
+        {(["Give", "Work", "Go", "School"] as const).map((group) => (
+          <div key={group} className={css.group}>
+            <h3 className={css.groupTitle}>{group}</h3>
+            <ul className={css.grid} role="list">
+              {STAMPS.filter((s) => s.group === group).map((def) => {
+                const earned = stamps.includes(def.id);
+                const d = dates[def.id];
+                return (
+                  <li key={def.id} data-rise>
+                    <Stamp def={def} earned={earned} date={d ? fmtDate(new Date(d)) : null} animate={earned && fresh.has(def.id)} />
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </section>
 
       <section className={css.privacy} data-rise>

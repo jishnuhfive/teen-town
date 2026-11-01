@@ -62,3 +62,4 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.extra { flex-basis: 100%; }
