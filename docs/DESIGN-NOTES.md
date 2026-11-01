@@ -99,3 +99,8 @@ rubric row it supports. Use these as speaker notes.
 - **Built:** an optional "About you" (age and grade) that marks every role "You can · 16+" or "Not yet · 16+" (never hidden) and dims buildings a teen can't use yet; new filters (Volunteer, Work, Hang out, Free, Open now); a Work page with "Can I work today?", a five-step permit checklist and employer cards with their quoted ages; an Hours page to log, edit and delete hours (with undo), see milestones, print a sheet a supervisor can sign, export a CSV and copy an hours-letter request; the lunch planner now lives inside Lunch with a "Need help yourself?" box; 18 new stamps for giving, working, going and school. The Stamp Tree grows with volunteer hours (0.82 to 1.18 scale, never more).
 - **Why:** each feature answers a real teen question ("Am I old enough?", "Can I work after school?", "How do I prove my hours?"). Everything personal stays on the device, and the page says so.
 - **Rubric:** Website Features, interactivity, UX, privacy.
+
+## T6. Docs and checks
+- **Built:** `TODO-TEAM.md` has a confirm-by-phone kit for every record and employer (built from the data, so the numbers match), the call priority list and the Google Maps key steps; `docs/USER-TEST.md` is a five-task test script for five teens; `docs/DEMO.md` is a seven-minute demo that opens with Maya, a 15-year-old. `npm run check-data` now also fails on broken records (missing track, bad age, non-https sign-up links, missing read date) and lists every employer until it is confirmed.
+- **Why:** the site is only as trustworthy as its data, so the team has one checklist and one command to see what is left.
+- **Presenting tip:** every card says where it was read and when, and whether our team has confirmed it. Say so in the demo.
