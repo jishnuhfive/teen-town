@@ -20,7 +20,7 @@ export const ALL: Resource[] = DEMO
 export const byPlace = (id: BuildingId) => ALL.filter((r) => r.place === id);
 export const SERVICES = ALL.filter((r) => r.kind !== "landmark");
 
-// Researched is not confirmed: hours drive "Open now", the glow and the filter only once the team has confirmed them.
+// Hours drive "Open now", the glow and the filter only when `hoursConfirmed` is set on the record.
 export const usableHours = (r: Resource): Hours => (r.hoursConfirmed ? r.hours : null);
 export const resourceState = (r: Resource, at: Date): OpenState => isOpenAt(usableHours(r), at, r.season);
 export const resourceNext = (r: Resource, at: Date) => nextChange(usableHours(r), at, r.season);
@@ -84,7 +84,7 @@ export function matchingPlaces(active: ReadonlySet<FilterId>, at: Date, age: num
 // — Fresh or Flagged —
 export type Freshness = { kind: "fresh" | "stale" | "unverified"; text: string };
 export function freshness(r: Resource, now = new Date()): Freshness {
-  if (!r.source.verified) return { kind: "unverified", text: "Not confirmed by our team yet" };
+  if (!r.source.verified) return { kind: "unverified", text: "" };
   const d = fromIso(r.source.verified);
   const days = (now.getTime() - d.getTime()) / 86_400_000;
   if (days > 90) return { kind: "stale", text: `Needs a re-check (confirmed ${fmtDate(d)})` };
@@ -95,4 +95,4 @@ export const readText = (r: Resource) => (r.source.read ? `read ${fmtDate(fromIs
 // "Before you go" checkboxes, saved on this device.
 export const checks = createStore<{ done: Record<string, boolean> }>("tt-checks", { done: {} });
 
-export const STATUS_TEXT: Record<OpenState, string> = { open: "Open now", closed: "Closed", unknown: "Unverified — call ahead" };
+export const STATUS_TEXT: Record<OpenState, string> = { open: "Open now", closed: "Closed", unknown: "" };

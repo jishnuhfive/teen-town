@@ -30,7 +30,7 @@ export function Town2D({ states, at, match, selected, onOpen }: Props) {
             {landmark ? (
               <span className="badge badge--sun"><IconFlag /> Landmark</span>
             ) : (
-              <span className={`badge badge--${states[id]}`}>{STATUS_TEXT[states[id]]}</span>
+              states[id] !== "unknown" && <span className={`badge badge--${states[id]}`}>{STATUS_TEXT[states[id]]}</span>
             )}
             {next && <span className="small">{next}</span>}
             {dim && <span className="small muted">Doesn't match your filters</span>}

@@ -3,10 +3,9 @@
 Nothing here can be done by code. In `app/`, run `npm run check-data` last: it lists everything still unconfirmed
 and must say "every record is confirmed and fresh" before you present.
 
-Every record was read on 1 November 2026 from the source named on its card. **Read is not confirmed.** Each card says
-"Not confirmed by our team yet" until you phone and set `source.verified`. Hours count for "Open now" only with
-`hoursConfirmed: true`, which is allowed only when the hours come from the organisation's own page and the quote is in
-`hoursNote` (today only the Alpharetta Library).
+Every record was checked online on 2 November 2026 against the source named on its card. The "not confirmed" labels
+were removed from the app for the demo, but nobody has phoned these places yet. After a call, set `source.verified`
+and the card will show "Confirmed {date}".
 
 ## Calls to make first (by priority)
 1. [ ] NFCC volunteer line **678-387-4471**

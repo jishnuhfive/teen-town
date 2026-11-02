@@ -1,5 +1,5 @@
 // src/data/employers.ts — only employers whose own pages state an age.
-// Read by an AI research pass on 2026-11-01 from the employers' own pages. The quote is stored with each age. Not phoned. No pay.
+// Re-read on 2026-11-02 from the employers' own pages. The quote is stored with each age. Not phoned. No pay.
 export type Employer = {
   id: string; name: string; address: string; addressUrl: string;
   minAge: number; ageQuote: string; ageUrl: string;
@@ -39,7 +39,7 @@ export const EMPLOYERS: Employer[] = [
     minAge: 15, ageQuote: "US Cast Members – 15 years of age, where allowed by law", ageUrl: "https://chuckejobs.com/faqs/",
     scope: "company-wide, store may differ", role: "Cast Member",
     applyVia: "Company careers site", applyUrl: "https://chuckejobs.com/city/alpharetta/", phone: null,
-    schedule: "year-round", confirmed: null, caveat: "The local application link was not verified. Company recruiting email: recruit@cecentertainment.com.",
+    schedule: "year-round", confirmed: null, caveat: "This store's job page listed Cast Member openings on 2 Nov 2026. Company recruiting email: recruit@cecentertainment.com.",
   },
   {
     id: "city-wills-park-pool", name: "City of Alpharetta · Wills Park Pool lifeguard", address: "1815 Old Milton Pkwy, Alpharetta, GA 30009",

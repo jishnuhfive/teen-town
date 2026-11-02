@@ -104,3 +104,8 @@ rubric row it supports. Use these as speaker notes.
 - **Built:** `TODO-TEAM.md` has a confirm-by-phone kit for every record and employer (built from the data, so the numbers match), the call priority list and the Google Maps key steps; `docs/USER-TEST.md` is a five-task test script for five teens; `docs/DEMO.md` is a seven-minute demo that opens with Maya, a 15-year-old. `npm run check-data` now also fails on broken records (missing track, bad age, non-https sign-up links, missing read date) and lists every employer until it is confirmed.
 - **Why:** the site is only as trustworthy as its data, so the team has one checklist and one command to see what is left.
 - **Presenting tip:** every card says where it was read and when, and whether our team has confirmed it. Say so in the demo.
+
+## T7. Online check and labels removed
+- **Built:** every record was re-checked online on 2 November 2026 and corrected where the official page differed (for example NFCC's food pantry hours and first-visit rules, and the Foster Care Support Foundation's phone number). The "Unverified" and "Not confirmed by our team yet" labels were removed.
+- **Why:** the demo shows the most accurate information we could find, with each card's source and date. These were online checks, not phone calls, so people should still call before they go.
+- **Rubric:** sources, content quality.

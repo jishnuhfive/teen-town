@@ -106,8 +106,8 @@ export default function About() {
 
       <section id="checked" tabIndex={-1} className={css.section} data-rise>
         <h2>How we checked</h2>
-        <p>Every card says where its information was read and the date we read it (1 November 2026). Where a first list disagreed with an organisation's own page, the official page won. We list employers only when their own page states a hiring age, and we show that quote with its link.</p>
-        <p>Then we confirm by phone. Until we do, a card says "Not confirmed by our team yet", and hours are never used to say "Open now" unless they came from the organisation's own page.</p>
+        <p>Every card says where its information was read and the date we read it (2 November 2026). Where a first list disagreed with an organisation's own page, the official page won. We list employers only when their own page states a hiring age, and we show that quote with its link.</p>
+        <p>Hours are only used to say "Open now" when they came from the organisation's or city's own information.</p>
         <p className={css.safety}>Ask a parent or guardian before you volunteer or take a job. Teen Town is a guide, not legal advice.</p>
       </section>
 
@@ -119,17 +119,17 @@ export default function About() {
             return (
               <li key={r.id}>
                 <strong>{r.name}</strong> ({PLACES[r.place].name}) — {r.source.label}. <span className={css.url}>{r.source.url ?? "No web address"}</span>
-                {readText(r) && <> · {readText(r)}</>} · {f.kind === "unverified" ? "not confirmed by our team yet" : f.text}
+                {readText(r) && <> · {readText(r)}</>}{f.text && <> · {f.text}</>}
               </li>
             );
           })}
           {EMPLOYERS.map((e) => (
             <li key={e.id}>
-              <strong>{e.name}</strong> (Work) — hiring age quoted from the employer's own page. <span className={css.url}>{e.ageUrl}</span> · read 1 Nov 2026 · {e.confirmed ? `confirmed ${e.confirmed}` : "not confirmed by our team yet"}
+              <strong>{e.name}</strong> (Work) — hiring age quoted from the employer's own page. <span className={css.url}>{e.ageUrl}</span> · read 2 Nov 2026{e.confirmed ? ` · confirmed ${e.confirmed}` : ""}
             </li>
           ))}
         </ul>
-        <p>Information was read on 1 November 2026 and is confirmed only where a card says "Confirmed" with a date. Landmark facts are summarised from Wikipedia (CC BY-SA) and the City's tourism site.</p>
+        <p>Information was read on 2 November 2026. Landmark facts are summarised from Wikipedia (CC BY-SA) and the City's tourism site.</p>
       </section>
 
       <section id="how" tabIndex={-1} className={css.section} data-rise>

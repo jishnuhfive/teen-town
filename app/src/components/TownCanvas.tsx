@@ -24,8 +24,8 @@ type Props = {
   growth?: number; // 0–1: how much the Stamp Tree has grown with volunteer hours
 };
 
-const STATUS: Record<OpenState, string> = { open: "open now", closed: "closed now", unknown: "hours not confirmed yet" };
-const SHORT: Record<OpenState, string> = { open: "Open", closed: "Closed", unknown: "Unverified" };
+const STATUS: Record<OpenState, string> = { open: "open now", closed: "closed now", unknown: "" };
+const SHORT: Record<OpenState, string> = { open: "Open", closed: "Closed", unknown: "" };
 
 export function TownCanvas(p: Props) {
   const host = useRef<HTMLDivElement>(null);
@@ -126,12 +126,12 @@ export function TownCanvas(p: Props) {
               className={css.label}
               data-state={landmark ? "landmark" : state}
               aria-pressed={p.selected === id}
-              aria-label={landmark ? `${p.names[id]}, landmark` : `${p.names[id]}, ${STATUS[state]}`}
+              aria-label={landmark ? `${p.names[id]}, landmark` : STATUS[state] ? `${p.names[id]}, ${STATUS[state]}` : p.names[id]}
               onClick={() => p.onSelect(p.selected === id ? null : id)}
             >
-              {landmark ? <IconFlag className={css.flag} aria-hidden="true" /> : <span className={css.dot} aria-hidden="true" />}
+              {landmark ? <IconFlag className={css.flag} aria-hidden="true" /> : state !== "unknown" && <span className={css.dot} aria-hidden="true" />}
               {p.names[id]}
-              <span className={css.status}>{landmark ? "Landmark" : SHORT[state]}</span>
+              {(landmark || SHORT[state]) && <span className={css.status}>{landmark ? "Landmark" : SHORT[state]}</span>}
             </button>
           );
         })}

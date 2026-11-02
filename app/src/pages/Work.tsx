@@ -60,7 +60,7 @@ function CanIWork() {
           </>
         )}
       </div>
-      <p className="small muted">Source: Georgia Department of Labor, read 1 Nov 2026. This is not legal advice.</p>
+      <p className="small muted">Source: Georgia Department of Labor, read 2 Nov 2026. This is not legal advice.</p>
     </section>
   );
 }
@@ -97,7 +97,7 @@ function PermitChecklist() {
         <a key={s.url} className="btn btn--sun" href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>
       ))}
       <p className="small muted">
-        At Alpharetta High: {rec.address} · {rec.phone} · {rec.email}. Read from {rec.source.label} on 1 Nov 2026 · Not confirmed by our team yet.
+        At Alpharetta High: {rec.address} · {rec.phone} · {rec.email}. Read from {rec.source.label} on 2 Nov 2026.
       </p>
     </section>
   );
@@ -185,7 +185,7 @@ function Jobs() {
               <p className="small">How to apply: {e.applyVia} · {e.schedule === "seasonal" ? "Seasonal" : "Year-round"}{e.phone ? ` · ${e.phone}` : ""}</p>
               <p className={`small muted ${css.url}`}>{e.applyUrl}</p>
               {e.caveat && <p className="small muted">{e.caveat}</p>}
-              <p className="small muted">{e.confirmed ? `Confirmed by our team ${e.confirmed}` : "Read 1 Nov 2026 · Not confirmed by our team yet"}</p>
+              <p className="small muted">{e.confirmed ? `Confirmed by our team ${e.confirmed}` : "Read 2 Nov 2026"}</p>
               <MapPreview place={{ name: e.name, address: e.address }} phone={e.phone} />
               <div className={css.empActions}>
                 <a className="btn btn--ghost btn--small" href={e.applyUrl} target="_blank" rel="noopener noreferrer">Apply</a>

@@ -237,7 +237,7 @@ export default function Lunch() {
           ))}
           <li><strong>North Fulton Community Charities food pantry</strong>: call <a href="tel:7706400399">(770) 640-0399</a> to ask.</li>
         </ul>
-        <p className="small muted">From the records in Teen Town, read 1 Nov 2026 · Not confirmed by our team yet.</p>
+        <p className="small muted">From the records in Teen Town, read 2 Nov 2026.</p>
       </section>
     </div>
   );

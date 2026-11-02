@@ -36,5 +36,5 @@ export function workLimits(age: number, date: Date, schoolDay: boolean, schoolWe
       note: "You need a work permit before you start. Georgia's limits for 14 and 15 year olds.",
     };
   }
-  return { kind: "no-listed-limits", permitRequired: false, note: "At 16 you do not need a work permit, and the Georgia DOL sheet lists no hour limits for 16 and 17 year olds. Your employer may still set its own schedule, and some dangerous jobs are off limits under federal rules." };
+  return { kind: "no-listed-limits", permitRequired: false, note: "At 16 you do not need a work permit, and the Georgia DOL says minors 16 and 17 have no state or federal work hour restrictions. Your employer may still set its own schedule, and some dangerous jobs are off limits under federal rules." };
 }

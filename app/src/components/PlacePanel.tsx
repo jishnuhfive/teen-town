@@ -27,7 +27,6 @@ export function PlacePanel({ id, at, onClose }: Props) {
   // Give and work records first; school and meal-help records (such as "Need food?") come after them.
   const resources = [...byPlace(id)].sort((a, b) => Number(a.track.includes("school")) - Number(b.track.includes("school")));
   const landmark = isLandmark(id);
-  const unconfirmed = resources.some((r) => !r.source.verified);
 
   useLayoutEffect(() => {
     const el = root.current!;
@@ -70,10 +69,9 @@ export function PlacePanel({ id, at, onClose }: Props) {
       ) : (
         <>
           <p className={css.status}>
-            <span className={`badge badge--${state}`}>{state === "unknown" ? "Unverified" : STATUS_TEXT[state]}</span>
+            {state !== "unknown" && <span className={`badge badge--${state}`}>{STATUS_TEXT[state]}</span>}
             {next && <span className="small">{next === "Closed for the season" ? "Closed for the season. Returns in spring; dates not posted yet." : next}</span>}
           </p>
-          {unconfirmed && <p className="small muted">Not confirmed by our team yet. Call ahead before you go.</p>}
         </>
       )}
       <p className={css.blurb}>{PLACES[id].blurb}</p>

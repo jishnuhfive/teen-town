@@ -189,21 +189,15 @@ export function ResourceCard({ r, at, headingLevel = 2, showOnTown }: Props) {
               <HoursTable hours={r.hours} season={r.season} />
             </>
           ) : r.hours ? (
-            <>
-              <p className={css.state}><span className="badge badge--unknown">Unverified</span></p>
-              <p className="small">Hours from {r.source.label}, not confirmed by our team yet. Call ahead.</p>
-              <HoursTable hours={r.hours} season={r.season} />
-            </>
-          ) : (
-            <p><span className="badge badge--unknown">Hours not confirmed yet — call ahead</span></p>
-          )}
+            <HoursTable hours={r.hours} season={r.season} />
+          ) : null}
           {r.hoursNote && <p className="small muted">{r.hoursNote}</p>}
         </section>
       )}
       {landmark && r.hoursNote && <p className="small muted">{r.hoursNote}</p>}
 
       <dl className={css.contact}>
-        {field("Address", r.address ? <>{r.address}</> : <span className="muted">{r.mapQuery ? `Search maps for "${r.mapQuery}"` : "Not confirmed yet — call ahead"}</span>)}
+        {field("Address", r.address ? <>{r.address}</> : <span className="muted">{r.mapQuery ? `Search maps for "${r.mapQuery}"` : "Not listed"}</span>)}
         {field("Phone", r.phone ? <a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`}><IconPhone /> {r.phone}</a> : <span className="muted">Not listed</span>)}
         {r.email && field("Email", <a href={`mailto:${r.email}`}>{r.email}</a>)}
         {field("Website", r.website ? <a href={webHref(r.website)} rel="noopener noreferrer" target="_blank"><IconLink /> {r.website}</a> : <span className="muted">Not listed</span>)}
@@ -238,8 +232,7 @@ export function ResourceCard({ r, at, headingLevel = 2, showOnTown }: Props) {
       <p className={css.source}>
         Read from {r.source.label}{r.source.read ? ` on ${fmtDate(fromIso(r.source.read))}` : ""}
         {r.source.url && <> · <a href={r.source.url} rel="noopener noreferrer" target="_blank" className={css.url}>{r.source.url}</a></>}
-        {" · "}
-        <span className={`badge ${fresh.kind === "fresh" ? "badge--open" : fresh.kind === "stale" ? "badge--closed" : "badge--unknown"}`}>{fresh.text}</span>
+        {fresh.text && <> · <span className={`badge ${fresh.kind === "fresh" ? "badge--open" : "badge--closed"}`}>{fresh.text}</span></>}
       </p>
 
       {r.kind !== "guide" && mapQuery && (
