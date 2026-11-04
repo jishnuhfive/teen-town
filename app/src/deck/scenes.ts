@@ -142,6 +142,7 @@ const storm: Scene = {
         count.querySelector("span")!.textContent = "open tabs";
         gsap.to(c.layer.querySelector(".task"), { autoAlpha: 0, duration: .4 });
         gsap.to(c.layer.querySelectorAll(".tabs .t"), { y: -60, autoAlpha: 0, duration: .5, stagger: .02, ease: "power2.in" });
+        gsap.to(c.layer.querySelector(".tabs"), { yPercent: -100, autoAlpha: 0, duration: .5, delay: .6, ease: "power2.in" });
         gsap.to(count, { backgroundColor: "rgba(15, 18, 20, 0)", duration: .5 });
         const roll = { n: PAGE_COUNT };
         gsap.to(roll, { n: 1, duration: 2.8, ease: "power2.in", onUpdate: () => { num.textContent = String(Math.round(roll.n)); } });
