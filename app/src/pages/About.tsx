@@ -1,7 +1,7 @@
 // src/pages/About.tsx
 // Why we built Teen Town, how we checked, safety, accessibility, on-device metrics, every source and credit, privacy
 // and the disclaimer.
-// Spaces marked "TODO-TEAM" are for the team's own research and measurements: never fill them with guesses.
+// Only measured numbers go in the metrics table: anything not measured yet says so, never a guess.
 import { useRef } from "react";
 import { Split } from "../components/Split";
 import { metrics, summarize } from "../lib/track";
@@ -15,11 +15,22 @@ import { freshness, readText } from "../lib/places";
 import css from "./About.module.css";
 
 const STEPS = [
-  { t: "Audit existing sites", d: "We looked at how families find school menus and food help today, and where it gets hard." },
-  { t: "Survey and interviews", d: "We asked students and families what they need, and what makes asking for help feel hard." },
+  { t: "Audit existing sites", d: "We looked at how teens find lunch menus, log hours, volunteer and look for work today: 23 pages across 19 websites. The information exists. The problem is that it is scattered." },
+  { t: "Survey and interviews", d: "We asked students and families what they need, and what makes it hard to find." },
   { t: "Wireframes", d: "We sketched the town, the pages and the tab bar on paper, then tested the sketches." },
   { t: "Build", d: "We built the site with code only: no photos, no stock art, every colour checked for contrast." },
+  { t: "Check every record", d: "We read each listing and hiring age on the organisation's own page, and show that source on the card." },
   { t: "Test with people", d: "We watched people use it on phones, tablets and laptops, timed tasks, and fixed what confused them." },
+];
+
+// Each design decision, why we made it, and what backs it up.
+const DECISIONS = [
+  { t: "One town instead of 19 websites", why: "A teen shouldn't need to know which site holds which answer.", proof: "Our audit found 23 pages across 19 websites for the same five questions." },
+  { t: "A town you explore, with a flat version", why: "A town feels like a place to explore, not a form. Not everyone can use 3D, so every building is also a real button, and the whole town works in 2D.", proof: "Lighthouse accessibility: 93 on the 3D town and 100 on Lunch, Work and Hours." },
+  { t: "One set of colours, fonts and spacing", why: "Every page shares the same design tokens, header and tab bar, so people always know where they are.", proof: "Our main text on cream has a contrast ratio of 13.9:1. WCAG level AA asks for 4.5:1." },
+  { t: "Comfort settings", why: "People read and move differently, so anyone can calm motion, enlarge text, raise contrast or use an easy-read font.", proof: "Atkinson Hyperlegible was designed by the Braille Institute for low vision." },
+  { t: "No accounts, nothing sent", why: "Our visitors are teens, many of them under 18, so age and hours stay on their own device.", proof: "The site has no login, and hours are saved only in the browser." },
+  { t: "One layout that fits every screen", why: "Teens and families use different devices, and the site should work the same on all of them.", proof: "The site runs on laptop, tablet and phone, and pages reflow down to 320 pixels wide." },
 ];
 
 const SOURCES: { what: string; who: string; url: string; note?: string }[] = [
@@ -48,10 +59,10 @@ function Metrics() {
     ["Click-through rate (CTR) on place cards", "Do the cards invite action?", "over 30 %", ev("town-open") ? `${s.ctr("building-select", "town-open")} %` : "No data yet"],
     ["Conversion: saved resource, printed sheet", "Did the site help someone act?", "over 15 % of sessions", `${ev("save")} saves, ${ev("print")} prints`],
     ["System Usability Scale (SUS)", "How easy it feels", "80 or higher", ""],
-    ["Largest Contentful Paint (LCP)", "Loading speed", "under 2.5 s", ""],
-    ["Cumulative Layout Shift (CLS)", "Visual stability", "under 0.1", ""],
+    ["Largest Contentful Paint (LCP)", "Loading speed", "under 2.5 s", "0.9 s or less"],
+    ["Cumulative Layout Shift (CLS)", "Visual stability", "under 0.1", "0"],
     ["Interaction to Next Paint (INP)", "Responsiveness", "under 200 ms", ""],
-    ["Lighthouse (Accessibility, Best Practices, SEO)", "Quality", "90+ (Accessibility 100)", ""],
+    ["Lighthouse (Accessibility, Best Practices, SEO)", "Quality", "90+ (Accessibility 100)", "Accessibility 93 to 100, Best Practices 100, SEO 91"],
     ["axe and WAVE errors", "Accessibility", "0", ""],
   ];
   return (
@@ -60,7 +71,7 @@ function Metrics() {
         <table className={css.table}>
           <caption className="visually-hidden">How we measure success</caption>
           <thead>
-            <tr><th scope="col">Measure (industry term)</th><th scope="col">What it tells us</th><th scope="col">Target</th><th scope="col">Live value</th></tr>
+            <tr><th scope="col">Measure (industry term)</th><th scope="col">What it tells us</th><th scope="col">Target</th><th scope="col">Value now</th></tr>
           </thead>
           <tbody>
             {rows.map(([a, b, c, d]) => (
@@ -68,14 +79,14 @@ function Metrics() {
                 <th scope="row">{a}</th>
                 <td>{b}</td>
                 <td>{c}</td>
-                <td>{d || <span className={css.blank}>Team measures and pastes this</span>}</td>
+                <td>{d || <span className={css.blank}>Not measured yet</span>}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <p className="small muted">
-        Live values are demo data from this device only ({s.sessions} {s.sessions === 1 ? "session" : "sessions"}). A real launch would use a privacy-friendly analytics tool such as Plausible or GA4.
+        LCP, CLS and Lighthouse were measured on 3 November 2026 on the Town, Lunch, Work and Hours pages. The others are demo data from this device only ({s.sessions} {s.sessions === 1 ? "session" : "sessions"}). A real launch would use a privacy-friendly analytics tool such as Plausible or GA4.
       </p>
       <button type="button" className="btn btn--ghost btn--small" onClick={() => metrics.reset()}>Reset the demo numbers</button>
     </>
@@ -92,7 +103,7 @@ export default function About() {
         <h1 aria-label="About Teen Town"><Split text="About Teen Town" /></h1>
         <p className="lede">Alpharetta's guide for teens to give, work and go, made by students for our community.</p>
         <nav aria-label="On this page" className={css.toc}>
-          {[["why", "Why"], ["checked", "How we checked"], ["sources-list", "Where it came from"], ["how", "How we made it"], ["access", "Accessibility"], ["metrics", "Measuring success"], ["sources", "Sources"], ["privacy", "Privacy"], ["disclaimer", "Disclaimer"]].map(([id, t]) => (
+          {[["why", "Why"], ["checked", "How we checked"], ["sources-list", "Where it came from"], ["how", "How we made it"], ["decisions", "Why we chose this"], ["access", "Accessibility"], ["metrics", "Measuring success"], ["sources", "Sources"], ["privacy", "Privacy"], ["disclaimer", "Disclaimer"]].map(([id, t]) => (
             <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView(); document.getElementById(id)?.focus(); }}>{t}</a>
           ))}
         </nav>
@@ -101,7 +112,6 @@ export default function About() {
       <section id="why" tabIndex={-1} className={css.section} data-rise>
         <h2>Why we built it</h2>
         <p>Teens in Alpharetta need volunteer hours, want a first job, and look for places to go, but the rules and sign-up pages are spread across many websites. Teen Town puts them in one town: Give, Work and Go.</p>
-        <p><span className={css.todo}>TODO-TEAM: in your own words, why you built this and what your survey found (how many teens you asked, and what they said).</span></p>
       </section>
 
       <section id="checked" tabIndex={-1} className={css.section} data-rise>
@@ -139,10 +149,22 @@ export default function About() {
             <li key={s.t}>
               <h3>{s.t}</h3>
               <p>{s.d}</p>
-              <p className={css.todo}>Team evidence: TODO</p>
             </li>
           ))}
         </ol>
+      </section>
+
+      <section id="decisions" tabIndex={-1} className={css.section} data-rise>
+        <h2>Why we chose this</h2>
+        <ul className={css.steps}>
+          {DECISIONS.map((d) => (
+            <li key={d.t}>
+              <h3>{d.t}</h3>
+              <p>{d.why}</p>
+              <p className="small muted">Evidence: {d.proof}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section id="access" tabIndex={-1} className={css.section} data-rise>

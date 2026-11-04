@@ -217,7 +217,7 @@ Ask the manager: "How old do you have to be to work here, and how do I apply?" T
 5. While online, take a screenshot of a map for the slides; on competition day without Wi-Fi the text card still works.
 
 ## Fill in, test and measure
-- [ ] About `#why`: your own words and your survey numbers (replace the TODO-TEAM marker).
+- [ ] About `#why`: add your own words and your survey numbers, if you have them.
 - [ ] Run the user test in `docs/USER-TEST.md` with 5 teens; put the numbers in About `#metrics` and `docs/DEMO.md`.
 - [ ] Lighthouse (Accessibility ≥ 95), axe and WAVE (0 errors) on every page; check `?stats=1` (under 700 draw calls).
 - [ ] Test on a phone, a tablet and a laptop; keyboard only; a screen reader on Town and Work.

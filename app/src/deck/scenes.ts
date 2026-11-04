@@ -1,0 +1,440 @@
+// src/deck/scenes.ts
+// The talk, in order. Each scene has a speaker, a time budget for the 7-minute limit, speaker notes, and beats: steps
+// that play by themselves, and that the clicker can hurry along. The demos only touch the real site, through Pilot.
+import gsap from "gsap";
+import { createVortex, type Vortex } from "./vortex";
+import { extraDevice, isLoaded, liveWindow, loadSite, setPose, type Pilot } from "./live";
+import { EMPLOYER_COUNT, INK_ON_CREAM, MEASURED, PAGE_COUNT, PLACE_COUNT, RECORD_COUNT, SITES, SITE_COUNT, TASKS, TEAM, type Task } from "./content";
+
+export type Ctx = { layer: HTMLElement; pilot: Pilot };
+export type Beat = { run: (c: Ctx) => void | Promise<void>; hold?: number; gate?: boolean };
+export type Scene = {
+  id: string;
+  title: string;
+  speaker: "A" | "B" | "A + B";
+  seconds: number;
+  notes: string;
+  bg: "paper" | "sky" | "storm";
+  wipe?: boolean;
+  demo?: boolean; // plays by itself after one press; the next press moves to the next slide
+  enter: (c: Ctx) => void | Promise<void>;
+  beats?: Beat[];
+  leave?: (c: Ctx) => void | Promise<void>;
+};
+
+export const PEACH = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9c-6.5 0-11 4.6-11 10.3C5 25 9.8 29 16 29s11-4 11-9.7C27 13.6 22.5 9 16 9Z" fill="#FF9A6B" stroke="#2B2118" stroke-width="1.8"/><path d="M16 10.5c-1.6 3.2-1.6 9.5 0 16" fill="none" stroke="#E5603A" stroke-width="1.4" stroke-linecap="round"/><path d="M16 9.5c.2-2 .9-3.6 2-4.7" fill="none" stroke="#8A5A33" stroke-width="1.8" stroke-linecap="round"/><path d="M17.6 6.2c2.6-2.4 6.3-2.4 8-1.1-1.4 2.5-5.1 3.6-8 1.1Z" fill="#5FB46F" stroke="#2B2118" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12.4" cy="18.6" r="1.1" fill="#2B2118"/><circle cx="19.6" cy="18.6" r="1.1" fill="#2B2118"/><path d="M14.5 21.6c.9.8 2.1.8 3 0" fill="none" stroke="#2B2118" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+
+const h = (parent: HTMLElement, cls: string, html = "", tag = "div") => {
+  const e = document.createElement(tag);
+  e.className = cls;
+  e.innerHTML = html;
+  parent.appendChild(e);
+  return e;
+};
+const letters = (text: string) => text.split(" ").map((w) => `<span class="w">${[...w].map((c) => `<span class="ltr"><span>${c}</span></span>`).join("")}</span>`).join(`<span class="sp"> </span>`);
+const riseLetters = (el: Element, delay = 0) => gsap.from(el.querySelectorAll(".ltr > span"), { yPercent: 110, rotate: 8, duration: .8, stagger: .035, delay, ease: "back.out(1.5)" });
+const pop = (el: Element | Element[], delay = 0) => gsap.from(el, { scale: .6, autoAlpha: 0, y: 24, duration: .6, delay, stagger: .08, ease: "back.out(1.8)" });
+
+// The left rail beside a live demo: one big word, and the steps ticking off as the cursor reaches them.
+let railEl: HTMLElement | null = null;
+function rail(c: Ctx, word: string, steps: string[], fact?: string) {
+  railEl = h(c.layer, "rail", `
+    <h2 class="word${word.length > 8 ? " long" : ""}">${letters(word)}</h2>
+    <ol class="steps">${steps.map((s) => `<li><span class="dot"></span>${s}</li>`).join("")}</ol>
+    ${fact ? `<p class="fact">${fact}</p>` : ""}`);
+  riseLetters(railEl.querySelector(".word")!);
+  pop([...railEl.querySelectorAll(".steps, .fact")], .35);
+}
+const tick = (n: number) => { railEl?.querySelectorAll(".steps li").forEach((li, i) => { li.classList.toggle("on", i === n); li.classList.toggle("done", i < n); }); };
+
+async function ensureSite(route: string) {
+  if (!isLoaded()) await loadSite(route);
+}
+const tab = (p: Pilot, to: string) => p.click(`[data-tabbar] a[href="#${to}"]`);
+const closeSettings = (p: Pilot) => p.click('button[aria-label="Close settings"]');
+const settingSwitch = (p: Pilot, name: string) => p.click(p.byText("label", name));
+
+// ─── Opening ───
+const title: Scene = {
+  id: "title", title: "Teen Town", speaker: "A", seconds: 10, bg: "paper",
+  notes: "Good morning. We're [names] and this is Teen Town: Alpharetta's guide for teens to give, work and go. Our topic is the Community Resource Website.",
+  enter(c) {
+    h(c.layer, "sunburst");
+    const s = h(c.layer, "title-wrap", `
+      <div class="peach">${PEACH}</div>
+      <h1>${letters("Teen Town")}</h1>
+      <p class="tag">Give. Work. Go.</p>
+      <p class="kicker">Community Resource Website · FBLA Website Design 2026–27</p>`);
+    gsap.from(s.querySelector(".peach"), { y: -260, duration: 1.1, ease: "bounce.out" });
+    gsap.to(s.querySelector(".peach"), { rotate: 5, y: -8, duration: 1.6, delay: 1.2, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    riseLetters(s.querySelector("h1")!, .35);
+    gsap.from(s.querySelectorAll(".tag, .kicker"), { autoAlpha: 0, y: 16, duration: .7, delay: 1.1, stagger: .25 });
+  },
+};
+
+const QUESTIONS = ["What's for lunch?", "Where do I log my hours?", "Who takes volunteers my age?", "Who would hire me?", "How do I even start?"];
+const question: Scene = {
+  id: "question", title: "You're 15", speaker: "A", seconds: 20, bg: "sky", wipe: true,
+  notes: "Picture being 15 in Alpharetta. You have five simple questions. Every one has an answer somewhere online. Let's go find them.",
+  enter(c) {
+    const s = h(c.layer, "ask");
+    h(s, "ask-big", letters("You're 15."), "h2");
+    riseLetters(s.querySelector(".ask-big")!);
+    h(s, "ask-list");
+  },
+  beats: QUESTIONS.map((q, i) => ({
+    hold: 1700,
+    run: (c: Ctx) => {
+      const b = h(c.layer.querySelector(".ask-list") as HTMLElement, `chip c${i}`, q);
+      gsap.from(b, { scale: .5, autoAlpha: 0, y: 30, rotate: i % 2 ? 5 : -5, duration: .6, ease: "back.out(2)" });
+    },
+  })),
+};
+
+// ─── The mess, and the fusion ───
+let vortex: Vortex | null = null;
+const domain = (u: string) => u.split("/")[0]!.replace(/^www\./, "");
+const SITE_BEATS = TASKS.map((task) => task.id);
+const countOf = (t: Task) => SITES.filter((s) => s.task === t).length;
+
+function chaosBeat(t: Task, i: number): Beat {
+  return {
+    hold: i === SITE_BEATS.length - 1 ? undefined : 6500,
+    gate: i === SITE_BEATS.length - 1,
+    run: (c) => {
+      const label = c.layer.querySelector(".task") as HTMLElement;
+      label.innerHTML = `<strong>${TASKS[i]!.label}</strong><span>${countOf(t)} pages</span>`;
+      gsap.fromTo(label, { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .5, ease: "power3.out" });
+      const tabs = c.layer.querySelector(".tabs") as HTMLElement;
+      const counter = c.layer.querySelector(".count b") as HTMLElement;
+      const idx = SITES.map((s, k) => ({ s, k })).filter((x) => x.s.task === t);
+      idx.forEach(({ s, k }, n) => gsap.delayedCall(n * .34, () => {
+        vortex?.arrive(k);
+        const e = h(tabs, "t", domain(s.url));
+        gsap.from(e, { width: 0, autoAlpha: 0, duration: .3 });
+        counter.textContent = String(vortex?.shownCount() ?? 0);
+        gsap.fromTo(counter, { scale: 1.4 }, { scale: 1, duration: .35, ease: "back.out(3)" });
+      }));
+    },
+  };
+}
+
+const storm: Scene = {
+  id: "storm", title: "The mess → one town", speaker: "A", seconds: 55, bg: "storm", wipe: true,
+  notes: `These are the real pages. Lunch alone is ${countOf("lunch")} pages. Your hours? Each organization keeps its own records, in its own place. Volunteering is ${countOf("give")} different sites with different rules. Jobs, ${countOf("work")} more. The work permit is split between the state and the school. ${PAGE_COUNT} pages, ${SITE_COUNT} websites, for one 15-year-old. [Press next] So we pulled it all together. One town.`,
+  async enter(c) {
+    h(c.layer, "tabs");
+    h(c.layer, "task");
+    h(c.layer, "count", `<b>0</b><span>open tabs</span>`);
+    const host = h(c.layer, "gl");
+    h(c.layer, "flash");
+    vortex?.dispose();
+    vortex = await createVortex(host);
+  },
+  beats: [
+    ...SITE_BEATS.map(chaosBeat),
+    {
+      run: async (c) => {
+        const v = vortex;
+        if (!v) return;
+        const count = c.layer.querySelector(".count") as HTMLElement;
+        const num = count.querySelector("b") as HTMLElement;
+        count.querySelector("span")!.textContent = "open tabs";
+        gsap.to(c.layer.querySelector(".task"), { autoAlpha: 0, duration: .4 });
+        gsap.to(c.layer.querySelectorAll(".tabs .t"), { y: -60, autoAlpha: 0, duration: .5, stagger: .02, ease: "power2.in" });
+        gsap.to(count, { backgroundColor: "rgba(15, 18, 20, 0)", duration: .5 });
+        const roll = { n: PAGE_COUNT };
+        gsap.to(roll, { n: 1, duration: 2.8, ease: "power2.in", onUpdate: () => { num.textContent = String(Math.round(roll.n)); } });
+        gsap.to(count, { left: "50%", top: "50%", xPercent: -50, yPercent: -50, scale: 1.5, duration: 2.2, ease: "power3.inOut" });
+        let loading: Promise<void> = Promise.resolve();
+        gsap.delayedCall(1.2, () => { setPose("full", 0); loading = loadSite("/"); });
+        const flash = c.layer.querySelector(".flash") as HTMLElement;
+        await v.fuse(() => {
+          document.body.dataset.bg = "sky";
+          c.layer.querySelector(".gl")?.classList.add("clear");
+          gsap.to(count, { scale: 4, autoAlpha: 0, duration: .4, ease: "power2.in" });
+          gsap.fromTo(flash, { autoAlpha: 0, scale: .2 }, { autoAlpha: 1, scale: 1.4, duration: .22, ease: "power2.out" });
+          gsap.to(flash, { autoAlpha: 0, duration: .9, delay: .24 });
+        });
+        await loading;
+        await new Promise((r) => window.setTimeout(r, 350));
+        await v.dissolve(.8);
+        vortex = null;
+      },
+    },
+  ],
+  leave() { vortex?.dispose(); vortex = null; },
+};
+
+// ─── The demos: the real site, driven by its real controls ───
+const give: Scene = {
+  id: "give", title: "Give", speaker: "B", seconds: 55, bg: "sky", demo: true,
+  notes: `This is the real site, live. A town you explore, with ${PLACE_COUNT} Alpharetta places. Open Filters, say you're 15, and pick Volunteer: places fade if they don't fit, and nothing is hidden. Tap a place and the town zooms in. Furkids takes ages 13 to 18 with a parent, and the card says how to sign up. And look at the bottom of the card: every one of our ${RECORD_COUNT} records names its source and the date we read it. Where sources disagreed, the organization's own page won.`,
+  async enter(c) {
+    await ensureSite("/");
+    const w = liveWindow();
+    if (w && w.location.hash !== "#/") w.location.hash = "#/";
+    setPose("rail", 1.1);
+    rail(c, "Give.", ["Say your age", "Pick Volunteer", "Open a place", "See the source"], `${RECORD_COUNT} records, all cited`);
+  },
+  beats: [
+    { hold: 700, run: async ({ pilot: p }) => {
+      tick(0);
+      await p.wait(1000);
+      await p.click(p.byText("header button", "Filters"));
+      await p.choose("#town-filters select", "15");
+    } },
+    { hold: 2000, run: async ({ pilot: p }) => { tick(1); await p.click(p.byText("#town-filters button", "Volunteer")); } },
+    { hold: 1200, run: async ({ pilot: p }) => {
+      tick(2);
+      await p.click('nav[aria-label="Places in Teen Town"] button[aria-label^="Outdoors"]');
+      await p.wait(1100);
+      await p.scrollTo(p.byText("[data-panel] h3", "Furkids"));
+    } },
+    { hold: 4000, run: async ({ pilot: p }) => { await p.hover(p.byText("[data-panel] a", "Sign up")); } },
+    { hold: 4000, run: async ({ pilot: p }) => {
+      tick(3);
+      const links = p.byText("[data-panel] a", "Sign up");
+      await p.hover(() => {
+        // the "Read from…" line on the same card as the sign-up button
+        for (let e = links()?.parentElement; e; e = e.parentElement) {
+          const line = [...e.querySelectorAll("p")].find((x) => x.textContent?.startsWith("Read from"));
+          if (line) return line;
+        }
+        return null;
+      });
+    } },
+    { run: async ({ pilot: p }) => { await p.click('[data-panel] button[aria-label^="Close"]'); tick(4); } },
+  ],
+};
+
+const work: Scene = {
+  id: "work", title: "Work", speaker: "A", seconds: 45, bg: "sky", demo: true,
+  notes: `Can I work today? At 15, the site applies Georgia's Department of Labor rules to today's date and answers in one sentence. Then the permit: real steps you can check off. Then jobs. We only list employers whose own page states a hiring age, and we quote it: ${EMPLOYER_COUNT} so far. Add one to your job hunt and it's tracked on your device.`,
+  enter(c) {
+    setPose("rail", .6);
+    rail(c, "Work.", ["Can I work today?", "Get the permit", "Find a job"], `${EMPLOYER_COUNT} employers, each quoted`);
+  },
+  beats: [
+    { hold: 5000, run: async ({ pilot: p }) => { tick(0); await tab(p, "/work"); await p.wait(700); await p.scrollTo("#can-work"); } },
+    { hold: 2500, run: async ({ pilot: p }) => {
+      tick(1);
+      await p.scrollTo("#permit");
+      await p.click('section[aria-labelledby="permit"] li:nth-child(1) input');
+      await p.click('section[aria-labelledby="permit"] li:nth-child(2) input');
+    } },
+    { hold: 3500, run: async ({ pilot: p }) => {
+      tick(2);
+      await p.scrollTo("#jobs");
+      const q = p.byText("li", /You can ·/);
+      await p.click(() => q()?.querySelector<HTMLButtonElement>("button:not([disabled]):last-of-type"));
+      await p.wait(500);
+      await p.scrollTo("#my-hunt", .35);
+    } },
+    { run: () => { tick(3); } },
+  ],
+};
+
+const log: Scene = {
+  id: "log", title: "Log", speaker: "B", seconds: 35, bg: "sky", demo: true,
+  notes: "Hours. Today each organization keeps its own records. Here there's one log: type it once, and your tree grows. Totals, milestones, and a printable sheet for a supervisor to sign. It all stays on this device: no accounts, nothing sent anywhere.",
+  enter(c) {
+    setPose("rail", .6);
+    rail(c, "Log.", ["Type it once", "Watch it grow", "Print to sign"], "No account. Stays on this device.");
+  },
+  beats: [
+    { hold: 500, run: async ({ pilot: p }) => {
+      tick(0);
+      await tab(p, "/hours");
+      await p.wait(700);
+      await p.type("#log-org", "North Fulton Community Charities (NFCC)");
+      await p.type("#log-hours", "3");
+    } },
+    { hold: 4000, run: async ({ pilot: p }) => {
+      tick(1);
+      await p.click(p.byText('button[type="submit"]', "Add hours"));
+      await p.scrollTo("#totals", .15);
+    } },
+    { hold: 3500, run: async ({ pilot: p }) => { tick(2); await p.scrollTo("#entries"); await p.hover(p.byText("button", "Print")); } },
+    { run: () => { tick(3); } },
+  ],
+};
+
+const lunch: Scene = {
+  id: "lunch", title: "Lunch", speaker: "A", seconds: 35, bg: "sky", demo: true,
+  notes: "And lunch. The district posts one month at a time, and it repeats, so any school day has a menu, and we label which is which. One tap per day. Like something? Add it to your plan. Then Plan my week shows your whole week, and you can print it or copy it.",
+  enter(c) {
+    setPose("rail", .6);
+    rail(c, "Lunch.", ["Today's menu", "Tap a day", "Add to my plan", "See my week"], "Fulton County Schools menu");
+  },
+  beats: [
+    { hold: 2500, run: async ({ pilot: p }) => { tick(0); await tab(p, "/lunch"); } },
+    { hold: 1500, run: async ({ pilot: p }) => {
+      tick(1);
+      await p.click(() => {
+        const days = [...(liveWindow()?.document.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])];
+        const i = days.findIndex((d) => d.getAttribute("aria-selected") === "true");
+        return days[i < days.length - 1 ? i + 1 : i - 1];
+      });
+    } },
+    { hold: 1000, run: async ({ pilot: p }) => {
+      tick(2);
+      await p.click('button[aria-pressed="false"][aria-label^="Add "]');
+      await p.click('button[aria-pressed="false"][aria-label^="Add "]');
+    } },
+    { hold: 4000, run: async ({ pilot: p }) => {
+      tick(3);
+      await p.scrollTo(p.byText("h1", "School lunch"), .1);
+      await p.click(p.byText("button", "Plan my week"));
+      await p.wait(500);
+      // At a weekend the menu shows next week, while the plan opens on this one.
+      if (!liveWindow()?.document.querySelector('button[aria-label^="Remove "]')) await p.click('button[aria-label="Next week"]');
+    } },
+    { run: () => { tick(4); } },
+  ],
+};
+
+// ─── How we made it ───
+const planning: Scene = {
+  id: "plan", title: "How we built it", speaker: "B", seconds: 45, bg: "sky", wipe: true,
+  notes: `We started with an audit: ${PAGE_COUNT} pages across ${SITE_COUNT} sites. Then we surveyed students and families [say how many, and one thing you learned]. The information existed, but it was scattered, so we made one place. We wireframed on paper first. We chose a town because it feels like a place you explore, not a form, and built a 2D version so nobody needs the 3D. Every text colour was checked for contrast: our main text is ${INK_ON_CREAM} to 1, and the standard asks for 4.5. We built it in React and three.js, checked all ${RECORD_COUNT} records at their source, then watched people use it and fixed what confused them [say one thing you fixed].`,
+  enter(c) {
+    setPose("hidden");
+    const stops: [string, string, string][] = [
+      ["Research", `${PAGE_COUNT} pages, ${SITE_COUNT} sites`, "Audit, survey, interviews"],
+      ["Design", `${INK_ON_CREAM}:1 contrast`, "Paper wireframes first"],
+      ["Build", "React + three.js", "One set of design tokens"],
+      ["Check", `${RECORD_COUNT} records`, "Each read at its own source"],
+      TEAM.userTest
+        ? ["Test", `${TEAM.userTest.finished} of ${TEAM.userTest.testers} teens`, `${TEAM.userTest.task} in under ${TEAM.userTest.seconds} s`]
+        : ["Test", "Real people", "Phones, tablets and laptops"],
+    ];
+    const s = h(c.layer, "road-wrap");
+    const W = 1000;
+    const path = `M 0 120 C 120 20, 200 200, 320 110 S 520 10, 640 110 S 860 210, 1000 90`;
+    s.innerHTML = `
+      <h2 class="road-title">${letters("How we built it")}</h2>
+      <div class="road">
+        <svg viewBox="0 0 ${W} 220" preserveAspectRatio="none" aria-hidden="true">
+          <path class="asphalt" d="${path}"/><path class="lane" d="${path}"/>
+        </svg>
+        <div class="pip">${PEACH}</div>
+      </div>
+      <ol class="stops">${stops.map(([a, b, d]) => `<li><strong>${a}</strong><b>${b}</b><span>${d}</span></li>`).join("")}</ol>`;
+    riseLetters(s.querySelector(".road-title")!);
+    const asphalt = s.querySelector<SVGPathElement>(".asphalt")!;
+    const len = asphalt.getTotalLength();
+    gsap.fromTo([asphalt, s.querySelector(".lane")], { attr: { "stroke-dasharray": len, "stroke-dashoffset": len } }, { attr: { "stroke-dashoffset": 0 }, duration: 3, ease: "power1.inOut", onComplete() { s.querySelector(".lane")?.setAttribute("stroke-dasharray", "18 18"); } });
+    const pip = s.querySelector<HTMLElement>(".pip")!;
+    const road = s.querySelector<HTMLElement>(".road")!;
+    const p = { t: 0 };
+    gsap.to(p, { t: 1, duration: 3, ease: "power1.inOut", onUpdate() {
+      const pt = asphalt.getPointAtLength(p.t * len);
+      gsap.set(pip, { x: pt.x / W * road.clientWidth, y: pt.y / 220 * road.clientHeight, rotate: p.t * 720 });
+    } });
+    pop([...s.querySelectorAll(".stops li")], .5);
+  },
+};
+
+let uxDone = false;
+const forEveryone: Scene = {
+  id: "ux", title: "For everyone", speaker: "A", seconds: 30, bg: "sky", wipe: true, demo: true,
+  notes: "Good design has to work for people who aren't like us. Watch: high contrast. An easy-read font made for low vision. Text up to 130 percent. All live, on the real site. Calm motion turns every animation off. And if someone can't use 3D, or doesn't want to, the whole town works in 2D. Everything also works with a keyboard alone.",
+  enter(c) {
+    uxDone = false;
+    setPose("rail", 1);
+    rail(c, "For everyone.", ["High contrast", "Easy-read font", "Bigger text", "2D town"], "Aiming for WCAG 2.2 AA");
+  },
+  beats: [
+    { hold: 3000, run: async ({ pilot: p }) => {
+      tick(0);
+      await p.click(p.byText("header button", "Settings"));
+      await settingSwitch(p, "High contrast");
+      tick(1);
+      await settingSwitch(p, "Easy-read font");
+      tick(2);
+      await p.click('button[aria-label="Largest text"]');
+      await closeSettings(p);
+    } },
+    { hold: 3000, run: async ({ pilot: p }) => {
+      tick(3);
+      await p.click(p.byText("header button", "Settings"));
+      await settingSwitch(p, "High contrast");
+      await settingSwitch(p, "Easy-read font");
+      await p.click('button[aria-label="Normal text"]');
+      await settingSwitch(p, "2D town");
+      await closeSettings(p);
+      await tab(p, "/");
+    } },
+    { run: async ({ pilot: p }) => {
+      await p.click(p.byText("header button", "Settings"));
+      await settingSwitch(p, "2D town");
+      await closeSettings(p);
+      tick(4);
+      uxDone = true;
+    } },
+  ],
+  leave(c) { if (!uxDone) c.pilot.resetSettings(); },
+};
+
+let extras: HTMLElement[] = [];
+const devices: Scene = {
+  id: "devices", title: "Every screen", speaker: "B", seconds: 20, bg: "sky",
+  notes: "Three real copies of the site, running right now at laptop, tablet and phone width. Same header, same tab bar, same colours, on every page, because they all share one set of design tokens. The town gets lighter on phones automatically.",
+  enter(c) {
+    setPose("laptop", 1);
+    const s = h(c.layer, "devices");
+    h(s, "dev-title", letters("One site. Every screen."), "h2");
+    riseLetters(s.querySelector(".dev-title")!);
+    const H = window.innerHeight;
+    const scaleT = (H * .6) / 1100;
+    const scaleP = (H * .6) / 844;
+    const row = h(s, "dev-row");
+    extras = [extraDevice(row, "/work", 820, 1100, scaleT, "tablet"), extraDevice(row, "/lunch", 390, 844, scaleP, "phone")];
+    extras.forEach((e, i) => gsap.from(e, { y: H, rotate: i ? 8 : -6, duration: 1, delay: .5 + i * .2, ease: "power3.out" }));
+    h(s, "dev-caps", `<span>Laptop</span><span>Tablet</span><span>Phone</span>`);
+  },
+  leave() { extras.forEach((e) => e.remove()); extras = []; },
+};
+
+const metricsScene: Scene = {
+  id: "metrics", title: "How we'll know it works", speaker: "B", seconds: 25, bg: "sky", wipe: true,
+  notes: `How will we know it's working? Four questions. Can people find things fast? We time it, which is called time on task: under 15 seconds to find lunch. Do they explore? Bounce rate, the share who leave after one page: under 40 percent. Does it feel easy? The System Usability Scale, a standard 10-question survey: 80 or higher. Does it load fast? Largest Contentful Paint: the goal is under 2.5 seconds, and we measured ${MEASURED.lcp}.`,
+  enter(c) {
+    setPose("hidden");
+    const tiles: [string, string, string, string][] = [
+      ["Can people find it fast?", "under 15 s", "Time on task", TEAM.userTest ? `Tested: ${TEAM.userTest.seconds} s` : ""],
+      ["Do they explore?", "under 40%", "Bounce rate", ""],
+      ["Does it feel easy?", "80 or higher", "System Usability Scale", TEAM.sus !== null ? `Measured: ${TEAM.sus}` : ""],
+      ["Does it load fast?", "under 2.5 s", "Largest Contentful Paint", `Measured: ${MEASURED.lcp}`],
+    ];
+    const s = h(c.layer, "metrics");
+    s.innerHTML = `
+      <h2>${letters("How we'll know it works")}</h2>
+      <ul>${tiles.map(([a, b, d, e]) => `<li><strong>${a}</strong><b>${b}</b><span>${d}</span>${e ? `<em>${e}</em>` : ""}</li>`).join("")}</ul>`;
+    riseLetters(s.querySelector("h2")!);
+    pop([...s.querySelectorAll("li")], .4);
+  },
+};
+
+const close: Scene = {
+  id: "close", title: "One town", speaker: "A + B", seconds: 15, bg: "sky", wipe: true,
+  notes: `${PAGE_COUNT} pages became one town. No accounts, nothing to install, and every record shows where it came from. Thank you. We'd love your questions. (Press next once more and the site fills the screen, so you can use it to answer questions.)`,
+  enter(c) {
+    setPose("rail", 0);
+    const w = liveWindow();
+    if (w) {
+      w.location.hash = "#/";
+      window.setTimeout(() => w.document.dispatchEvent(new (w as Window & typeof globalThis).KeyboardEvent("keydown", { key: "p" })), 1800);
+    }
+    rail(c, "One town.", [], "Thank you. Questions?");
+    const domains = [...new Set(SITES.map((s) => domain(s.url)))].join(" · ");
+    h(c.layer.querySelector(".rail") as HTMLElement, "credits", `Screenshots shown for illustration, captured 3 Nov 2026 from: ${domains}. Teen Town is a student project, not run by or affiliated with any organization shown. Sources: the site's About page.`, "p");
+  },
+  beats: [
+    { gate: true, run: () => {} },
+    { run: (c) => { gsap.to(c.layer.querySelector(".rail"), { autoAlpha: 0, duration: .4 }); setPose("full", 1); } },
+  ],
+};
+
+export const SCENES: Scene[] = [title, question, storm, give, work, log, lunch, planning, forEveryone, devices, metricsScene, close];

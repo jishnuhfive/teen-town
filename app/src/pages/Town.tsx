@@ -26,13 +26,12 @@ import { fmtDate, fromIso } from "../lib/dates";
 import { track } from "../lib/track";
 import { blip } from "../lib/audio";
 import { useGo } from "../lib/nav";
-import { chars, rise } from "../lib/reveal";
+import { rise } from "../lib/reveal";
 import css from "./Town.module.css";
 
 const HOUR_EVERY_S = 0.6; // time travel: one hour every 0.6 s while playing
 const PRESENTER_S = 24; // presenter mode: 6:00 → 22:00 in 24 s
-const HERO_HOLD_MS = 3200;
-const INTRO = { filters: 2.0, time: 2.2, tabbar: 2.4 };
+const INTRO = { time: 0.2, tabbar: 0.4 };
 
 const isBuilding = (s: string | null): s is BuildingId => !!s && (BUILDING_IDS as readonly string[]).includes(s);
 
@@ -165,6 +164,7 @@ export default function Town() {
     if (id) {
       opener.current = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
       track("building-select");
+      ui.set({ filtersOpen: false }); // zooming into a place puts the filters away
       visitPlace(id);
       blip(660);
     }
@@ -193,23 +193,15 @@ export default function Town() {
     return () => window.clearTimeout(t);
   }, []);
 
-  // — the hero title and the intro reveals —
-  const hero = useRef<HTMLDivElement>(null);
-  const filterRow = useRef<HTMLDivElement>(null);
+  // — the intro reveals —
   const timeRow = useRef<HTMLDivElement>(null);
-  const [heroGone, setHeroGone] = useState(false);
   useLayoutEffect(() => {
     if (!show3D) return;
     if (!ready) { // hide the overlays until the town is drawn
-      gsap.set([hero.current, filterRow.current, timeRow.current], { autoAlpha: 0 });
+      gsap.set(timeRow.current, { autoAlpha: 0 });
       return;
     }
     const ctx = gsap.context(() => {
-      gsap.set(hero.current, { autoAlpha: 1 });
-      const pieces = hero.current?.querySelectorAll("[data-piece]");
-      if (pieces?.length) chars(pieces, reduced ? 0 : 0.6);
-      gsap.fromTo(hero.current?.querySelector("[data-sub]") ?? [], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, delay: reduced ? 0 : 1.1 });
-      if (filterRow.current) rise(filterRow.current, reduced ? 0 : INTRO.filters);
       if (timeRow.current) rise(timeRow.current, reduced ? 0 : INTRO.time);
       const bar = document.querySelector("[data-tabbar]");
       if (bar && !reduced) gsap.from(bar, { yPercent: 120, autoAlpha: 0, duration: 0.6, delay: INTRO.tabbar, ease: "back.out(1.4)", clearProps: "transform,opacity,visibility" });
@@ -217,17 +209,9 @@ export default function Town() {
     return () => ctx.revert();
   }, [ready, show3D]); // eslint-disable-line
 
-  useEffect(() => {
-    if (!ready || heroGone) return;
-    const hide = () => setHeroGone(true);
-    const t = window.setTimeout(hide, HERO_HOLD_MS + 1200);
-    window.addEventListener("pointermove", hide, { once: true });
-    return () => { window.clearTimeout(t); window.removeEventListener("pointermove", hide); };
-  }, [ready, heroGone]);
-
   const peaches = Math.min(stampCount, STAMP_TOTAL);
   // Give / Work / Go: each card turns on the matching filter.
-  const pickTrack = (f: FilterId) => { setFilters(new Set([f])); ui.set({ filtersOpen: true }); track("filter-toggle"); setHeroGone(true); };
+  const pickTrack = (f: FilterId) => { setFilters(new Set([f])); ui.set({ filtersOpen: true }); track("filter-toggle"); };
   const trackCards = (
     <ul className={css.tracks} role="list" aria-label="What do you want to do?">
       {([["give", "Give", "Places that take teen volunteers"], ["work", "Work", "Work permits, hour rules and first jobs"], ["go", "Go", "Free or cheap places to be"]] as const).map(([f, t, d]) => (
@@ -312,16 +296,9 @@ export default function Town() {
         onFail={() => setFailed(true)}
         onSlow={() => setSlow(true)}
       />
-      <div ref={hero} className={css.hero} data-gone={heroGone || !!selected || undefined}>
-        <h1 aria-label="Teen Town" tabIndex={-1} className={css.heroTitle}><Split text="Teen Town" /></h1>
-        <div data-sub>
-          <p className={css.heroTag}>Your town. Give. Work. Go.</p>
-          <p className={css.heroSub}>Alpharetta's guide for teens: where to volunteer, how to get your first job, and where to hang out. Log your hours and watch your town grow.</p>
-          {trackCards}
-        </div>
-      </div>
+      <h1 className="visually-hidden" tabIndex={-1}>Teen Town</h1>
       <div className={css.topRow}>
-        <div ref={filterRow} className={css.filterSlot}>{filterBar}</div>
+        <div className={css.filterSlot}>{filterBar}</div>
         <div className={css.rightCol}>
           {stampChip}
           {cordCard}

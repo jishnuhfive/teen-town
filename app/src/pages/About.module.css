@@ -6,7 +6,6 @@
 .section ul { padding-left: 1.2em; display: grid; gap: var(--s2); max-width: 68ch; }
 .steps { padding-left: 1.4em; display: grid; gap: var(--s4); max-width: 68ch; }
 .steps h3 { font-size: 1.1rem; }
-.todo { display: inline-block; background: var(--butter); color: var(--butter-ink); border: 1px dashed var(--butter-ink); border-radius: 8px; padding: 2px 8px; font-weight: 600; font-size: var(--fs-small); }
 .tableWrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-card); background: var(--paper); }
 .table { width: 100%; border-collapse: collapse; font-size: 0.95rem; min-width: 640px; }
 .table th, .table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
