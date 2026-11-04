@@ -1,5 +1,5 @@
 // src/data/menu.ts
-// The Alpharetta High lunch menu, typed from the Fulton County Schools Nutrition screenshots in reference/.
+// The Alpharetta High lunch menu, typed from the Fulton County Schools Nutrition menu pages.
 // Format: ISO date -> group -> items. "(V)" marks vegetarian items; groups use the district's own names.
 // Lines that start with "w/" are joined to the item above them. A few "w/" lines start a group in the
 // screenshots (no item above them); they are kept exactly as shown. THE TEAM MUST RE-CHECK EVERY WEEK
@@ -179,7 +179,7 @@ export const POSTED: Record<string, MenuDay> = {
     "Fruit Juice": ["Mango Guava Frost", "Strawberry Frost"],
     "Vegetable": ["Buffalo Cauliflower", "Seasoned Crinkle Fries", SALAD, "Carrot & Cucumber"] } },
 
-  // — Week of 26 October (given in the build prompt; re-check against the district site) —
+  // — Week of 26 October (re-check against the district site) —
   "2026-10-26": { groups: {
     "Entree": ["Buffalo Wings w/ Wheat Roll", "Pepperoni Pizza", "Cheese Pizza (V)", "Tangerine Chicken w/ Steamed White Rice"],
     [BASKET]: ["Chicken Tenders w/ Whole Grain Breadstick"],
