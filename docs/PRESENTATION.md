@@ -31,25 +31,10 @@ Only two places need an extra press:
 **Touch the site and it's yours.** Click or scroll inside the live site and the cursor stops. Press forward when you're
 ready to move on.
 
-## Timing
+## Script and timing
 
-Budgeted at 6:30, leaving 30 seconds spare. Speakers A and B are marked in the notes window, and all scripts live in
-`app/src/deck/scenes.ts`.
-
-| Speaker | Slide | Seconds | Rubric row |
-|---|---|---|---|
-| A | Title | 10 | |
-| A | You're 15 | 20 | |
-| A | The mess, then one town | 55 | Planning (the audit), Features |
-| B | Give | 55 | Features, Interactivity, Sources |
-| A | Work | 45 | Features, Interactivity |
-| B | Log | 35 | Features, Interactivity |
-| A | Lunch | 35 | Features, Interactivity |
-| B | How we built it | 45 | Planning, Development, Implementation |
-| A | For everyone | 30 | UX Design, Accessibility |
-| B | Every screen | 20 | Multiple platforms, Consistency |
-| B | How we'll know it works | 25 | Metrics, industry terms |
-| A + B | One town | 15 | |
+The full two-person script, about 6:30 with 30 seconds spare, is in [SCRIPT.md](SCRIPT.md). It also shows in the notes
+window. If you change the words, change them in both places (`app/src/deck/scenes.ts` holds the notes).
 
 ## Rules this was built around
 - Max three devices: the deck runs on one laptop. Bring a charged battery, because there is no electricity in the

@@ -4,7 +4,7 @@
 import gsap from "gsap";
 import { createVortex, type Vortex } from "./vortex";
 import { extraDevice, isLoaded, liveWindow, loadSite, setPose, type Pilot } from "./live";
-import { EMPLOYER_COUNT, INK_ON_CREAM, MEASURED, PAGE_COUNT, PLACE_COUNT, RECORD_COUNT, SITES, SITE_COUNT, TASKS, TEAM, type Task } from "./content";
+import { EMPLOYER_COUNT, INK_ON_CREAM, MEASURED, PAGE_COUNT, RECORD_COUNT, SITES, SITE_COUNT, TASKS, TEAM, type Task } from "./content";
 
 export type Ctx = { layer: HTMLElement; pilot: Pilot };
 export type Beat = { run: (c: Ctx) => void | Promise<void>; hold?: number; gate?: boolean };
@@ -56,8 +56,8 @@ const settingSwitch = (p: Pilot, name: string) => p.click(p.byText("label", name
 
 // ─── Opening ───
 const title: Scene = {
-  id: "title", title: "Teen Town", speaker: "A", seconds: 10, bg: "paper",
-  notes: "Good morning. We're [names] and this is Teen Town: Alpharetta's guide for teens to give, work and go. Our topic is the Community Resource Website.",
+  id: "title", title: "Teen Town", speaker: "A + B", seconds: 12, bg: "paper",
+  notes: `A: Good morning. I'm [Name A].\n\nB: And I'm [Name B].\n\nA: And this is Teen Town: everything a teen in Alpharetta needs, in one place. (PRESS)`,
   enter(c) {
     h(c.layer, "sunburst");
     const s = h(c.layer, "title-wrap", `
@@ -74,8 +74,8 @@ const title: Scene = {
 
 const QUESTIONS = ["What's for lunch?", "Where do I log my hours?", "Who takes volunteers my age?", "Who would hire me?", "How do I even start?"];
 const question: Scene = {
-  id: "question", title: "You're 15", speaker: "A", seconds: 20, bg: "sky", wipe: true,
-  notes: "Picture being 15 in Alpharetta. You have five simple questions. Every one has an answer somewhere online. Let's go find them.",
+  id: "question", title: "You're 15", speaker: "A", seconds: 22, bg: "sky", wipe: true,
+  notes: `A: Imagine you're fifteen. You want some independence, so you start asking simple questions.\n\nA: What's for lunch? Where do I log my hours? Who takes volunteers my age? Who would hire me? How do I even start?\n\nA: Five simple questions. Every one has an answer online. So let's go find them. (PRESS)`,
   enter(c) {
     const s = h(c.layer, "ask");
     h(s, "ask-big", letters("You're 15."), "h2");
@@ -121,7 +121,7 @@ function chaosBeat(t: Task, i: number): Beat {
 
 const storm: Scene = {
   id: "storm", title: "The mess → one town", speaker: "A", seconds: 55, bg: "storm", wipe: true,
-  notes: `These are the real pages. Lunch alone is ${countOf("lunch")} pages. Your hours? Each organization keeps its own records, in its own place. Volunteering is ${countOf("give")} different sites with different rules. Jobs, ${countOf("work")} more. The work permit is split between the state and the school. ${PAGE_COUNT} pages, ${SITE_COUNT} websites, for one 15-year-old. [Press next] So we pulled it all together. One town.`,
+  notes: `A: Lunch. Three pages: one for the menu, one for prices, one for meal help.\n\nA: Your hours. Four more, because every organization keeps its own records its own way.\n\nA: Volunteering. Eight different websites, and on each one you hunt for the same thing: am I old enough?\n\nA: Work. Five more sites, one for each employer.\n\nA: And the first step, the work permit? That's split between the state and your school.\n\nA: (Pause. Look at the judges.) Twenty-three pages. Nineteen websites. For one fifteen-year-old.\n\nA: None of these sites are bad. Each one does its own job. But nobody ever put them together. So we did. (PRESS, then say nothing while the pages fuse. When the town appears, let it land for a second.)`,
   async enter(c) {
     h(c.layer, "tabs");
     h(c.layer, "task");
@@ -169,8 +169,8 @@ const storm: Scene = {
 
 // ─── The demos: the real site, driven by its real controls ───
 const give: Scene = {
-  id: "give", title: "Give", speaker: "B", seconds: 55, bg: "sky", demo: true,
-  notes: `This is the real site, live. A town you explore, with ${PLACE_COUNT} Alpharetta places. Open Filters, say you're 15, and pick Volunteer: places fade if they don't fit, and nothing is hidden. Tap a place and the town zooms in. Furkids takes ages 13 to 18 with a parent, and the card says how to sign up. And look at the bottom of the card: every one of our ${RECORD_COUNT} records names its source and the date we read it. Where sources disagreed, the organization's own page won.`,
+  id: "give", title: "Give", speaker: "B", seconds: 50, bg: "sky", demo: true,
+  notes: `B: (PRESS) This isn't a video. This is our live website, and this is Alpharetta: twelve real places you can explore.\n\nB: Tell it you're fifteen. Tap Volunteer. Places that don't fit fade out, but nothing disappears, so you can still see what's ahead of you.\n\nB: Now step inside. At Furkids, ages thirteen to eighteen can socialize puppies with a parent. It tells you what to bring, what to expect, and how to sign up.\n\nB: Now look at the bottom of the card. All thirty-five of our records name their source and the date we read it. When sources disagreed, the organization's own page won. If a teen shows up somewhere because of us, we have to be right.`,
   async enter(c) {
     await ensureSite("/");
     const w = liveWindow();
@@ -210,8 +210,8 @@ const give: Scene = {
 };
 
 const work: Scene = {
-  id: "work", title: "Work", speaker: "A", seconds: 45, bg: "sky", demo: true,
-  notes: `Can I work today? At 15, the site applies Georgia's Department of Labor rules to today's date and answers in one sentence. Then the permit: real steps you can check off. Then jobs. We only list employers whose own page states a hiring age, and we quote it: ${EMPLOYER_COUNT} so far. Add one to your job hunt and it's tracked on your device.`,
+  id: "work", title: "Work", speaker: "A", seconds: 42, bg: "sky", demo: true,
+  notes: `A: (PRESS) Now the question every fifteen-year-old asks: can I work today? The site applies Georgia's Department of Labor rules to today's date and gives you one straight answer: how many hours, and between what times.\n\nA: Next, the permit. Instead of a state page and a school page, you get one checklist to tick off as you go.\n\nA: Then, real jobs. We only list an employer if its own page states a hiring age, and we quote it. Publix says at least fourteen, so you're in. Add it to your job hunt, and it's tracked right here.`,
   enter(c) {
     setPose("rail", .6);
     rail(c, "Work.", ["Can I work today?", "Get the permit", "Find a job"], `${EMPLOYER_COUNT} employers, each quoted`);
@@ -237,8 +237,8 @@ const work: Scene = {
 };
 
 const log: Scene = {
-  id: "log", title: "Log", speaker: "B", seconds: 35, bg: "sky", demo: true,
-  notes: "Hours. Today each organization keeps its own records. Here there's one log: type it once, and your tree grows. Totals, milestones, and a printable sheet for a supervisor to sign. It all stays on this device: no accounts, nothing sent anywhere.",
+  id: "log", title: "Log", speaker: "B", seconds: 30, bg: "sky", demo: true,
+  notes: `B: (PRESS) Volunteer hours. Normally, that's a different record at every organization. Here, you type it once: three hours at North Fulton Community Charities.\n\nB: And watch the tree. It grows with your hours, and so does the one in the town.\n\nB: Need proof? Print a sheet your supervisor can sign. There's no account, and your hours stay on your own device.`,
   enter(c) {
     setPose("rail", .6);
     rail(c, "Log.", ["Type it once", "Watch it grow", "Print to sign"], "No account. Stays on this device.");
@@ -262,8 +262,8 @@ const log: Scene = {
 };
 
 const lunch: Scene = {
-  id: "lunch", title: "Lunch", speaker: "A", seconds: 35, bg: "sky", demo: true,
-  notes: "And lunch. The district posts one month at a time, and it repeats, so any school day has a menu, and we label which is which. One tap per day. Like something? Add it to your plan. Then Plan my week shows your whole week, and you can print it or copy it.",
+  id: "lunch", title: "Lunch", speaker: "A", seconds: 30, bg: "sky", demo: true,
+  notes: `A: (PRESS) And back to where we started: what's for lunch? Here's the menu for Alpharetta High. The district posts one month at a time and it repeats, so any school day has a menu, and we label which is which.\n\nA: See something you like? Add it to your plan. Then Plan my week lays out your whole week, ready to print.\n\nA: Five questions. One town. So how did we build it?`,
   enter(c) {
     setPose("rail", .6);
     rail(c, "Lunch.", ["Today's menu", "Tap a day", "Add to my plan", "See my week"], "Fulton County Schools menu");
@@ -297,8 +297,8 @@ const lunch: Scene = {
 
 // ─── How we made it ───
 const planning: Scene = {
-  id: "plan", title: "How we built it", speaker: "B", seconds: 45, bg: "sky", wipe: true,
-  notes: `We started with an audit: ${PAGE_COUNT} pages across ${SITE_COUNT} sites. Then we surveyed students and families [say how many, and one thing you learned]. The information existed, but it was scattered, so we made one place. We wireframed on paper first. We chose a town because it feels like a place you explore, not a form, and built a 2D version so nobody needs the 3D. Every text colour was checked for contrast: our main text is ${INK_ON_CREAM} to 1, and the standard asks for 4.5. We built it in React and three.js, checked all ${RECORD_COUNT} records at their source, then watched people use it and fixed what confused them [say one thing you fixed].`,
+  id: "plan", title: "How we built it", speaker: "B", seconds: 50, bg: "sky", wipe: true,
+  notes: `B: (PRESS) We started with an audit: those twenty-three pages. Then we surveyed students and families. [We asked ___ people, and the biggest thing we heard was ___.]\n\nB: It showed us the information wasn't missing. It was scattered. So we made one place.\n\nB: We sketched on paper before writing any code. We chose a town because it feels like a place to explore, not a form to fill in.\n\nB: We built it in React and three.js, with one set of design tokens so every page matches. Then we checked every record at its source, and watched real people use it on phones, tablets and laptops. [One thing we fixed after watching them was ___.]`,
   enter(c) {
     setPose("hidden");
     const stops: [string, string, string][] = [
@@ -339,8 +339,8 @@ const planning: Scene = {
 
 let uxDone = false;
 const forEveryone: Scene = {
-  id: "ux", title: "For everyone", speaker: "A", seconds: 30, bg: "sky", wipe: true, demo: true,
-  notes: "Good design has to work for people who aren't like us. Watch: high contrast. An easy-read font made for low vision. Text up to 130 percent. All live, on the real site. Calm motion turns every animation off. And if someone can't use 3D, or doesn't want to, the whole town works in 2D. Everything also works with a keyboard alone.",
+  id: "ux", title: "For everyone", speaker: "A", seconds: 32, bg: "sky", wipe: true, demo: true,
+  notes: `A: (PRESS) A community website has to work for the whole community. So watch.\n\nA: High contrast. An easy-read font designed for low vision. Text up to one hundred thirty percent. All live, and all saved on your device.\n\nA: Our main text has a contrast ratio of 13.9 to 1. The standard asks for 4.5. And anyone who can't use 3D, or doesn't want to, gets this: the whole town in 2D, with the same places and the same information.`,
   enter(c) {
     uxDone = false;
     setPose("rail", 1);
@@ -380,8 +380,8 @@ const forEveryone: Scene = {
 
 let extras: HTMLElement[] = [];
 const devices: Scene = {
-  id: "devices", title: "Every screen", speaker: "B", seconds: 20, bg: "sky",
-  notes: "Three real copies of the site, running right now at laptop, tablet and phone width. Same header, same tab bar, same colours, on every page, because they all share one set of design tokens. The town gets lighter on phones automatically.",
+  id: "devices", title: "Every screen", speaker: "B", seconds: 18, bg: "sky",
+  notes: `B: (PRESS) These are three live copies of our site: laptop, tablet and phone. Same header, same tab bar, same colors on every page. Learn it once, and it works everywhere.`,
   enter(c) {
     setPose("laptop", 1);
     const s = h(c.layer, "devices");
@@ -399,8 +399,8 @@ const devices: Scene = {
 };
 
 const metricsScene: Scene = {
-  id: "metrics", title: "How we'll know it works", speaker: "B", seconds: 25, bg: "sky", wipe: true,
-  notes: `How will we know it's working? Four questions. Can people find things fast? We time it, which is called time on task: under 15 seconds to find lunch. Do they explore? Bounce rate, the share who leave after one page: under 40 percent. Does it feel easy? The System Usability Scale, a standard 10-question survey: 80 or higher. Does it load fast? Largest Contentful Paint: the goal is under 2.5 seconds, and we measured ${MEASURED.lcp}.`,
+  id: "metrics", title: "How we'll know it works", speaker: "B", seconds: 29, bg: "sky", wipe: true,
+  notes: `B: (PRESS) So how will we know it's working? Four questions.\n\nB: Can people find things fast? We track time on task: under fifteen seconds to find lunch.\n\nB: Do they explore? Bounce rate under forty percent.\n\nB: Does it feel easy? A System Usability Scale score of eighty or higher.\n\nB: Does it load fast? Largest Contentful Paint under two and a half seconds. We've already measured that one: 0.9 seconds or less.`,
   enter(c) {
     setPose("hidden");
     const tiles: [string, string, string, string][] = [
@@ -419,8 +419,8 @@ const metricsScene: Scene = {
 };
 
 const close: Scene = {
-  id: "close", title: "One town", speaker: "A + B", seconds: 15, bg: "sky", wipe: true,
-  notes: `${PAGE_COUNT} pages became one town. No accounts, nothing to install, and every record shows where it came from. Thank you. We'd love your questions. (Press next once more and the site fills the screen, so you can use it to answer questions.)`,
+  id: "close", title: "One town", speaker: "A + B", seconds: 14, bg: "sky", wipe: true,
+  notes: `A: (PRESS) Twenty-three pages. Nineteen websites.\n\nB: Now, one town.\n\nA: Built for every teen in Alpharetta who just had a simple question.\n\nB: Thank you. We'd love your questions. (PRESS once more when the first question comes, so the site fills the screen.)`,
   enter(c) {
     setPose("rail", 0);
     const w = liveWindow();
