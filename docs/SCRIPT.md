@@ -1,16 +1,16 @@
 # Teen Town: the script
 
-About 6:45 at a calm pace, leaving roughly 15 seconds spare. A and B are the two speakers. **PRESS** means press the clicker once. The same script appears in the deck's notes window (press **N**).
+About 6:54 at a calm pace, leaving only a few seconds spare, so keep the pace up. A and B are the two speakers. **PRESS** means press the clicker once. The same script appears in the deck's notes window (press **N**).
 
 Speaker A is Jishnu and speaker B is Lakshiet. Swap any section you like.
 
-## 1. Title (12 s)
+## 1. Title (16 s)
 
-**A:** Good morning. I'm Jishnu Hiremath.
+**A:** Good morning, judges, and thank you for having us today. I'm Jishnu Hiremath.
 
 **B:** And I'm Lakshiet Dasari.
 
-**A:** And this is Teen Town: everything a teen in Alpharetta needs, in one place. *(PRESS)*
+**A:** We're excited to show you Teen Town: everything a teen in Alpharetta needs, in one place. *(PRESS)*
 
 ## 2. You're 15 (27 s)
 
@@ -48,13 +48,13 @@ Speaker A is Jishnu and speaker B is Lakshiet. Swap any section you like.
 
 **B:** Now look at the bottom of the card. All thirty-five of our records name their source and the date we read it. When sources disagreed, the organization's own page won. If a teen shows up somewhere because of us, we have to be right.
 
-## 5. Work (42 s)
+## 5. Work (48 s)
 
 **A:** *(PRESS)* Now the question every fifteen-year-old asks: can I work today? The site applies Georgia's Department of Labor rules to today's date and gives you one straight answer: how many hours, and between what times.
 
 **A:** Next, the permit. Instead of a state page and a school page, you get one checklist to tick off as you go.
 
-**A:** Then, real jobs. We only list an employer if its own page states a hiring age, and we quote it. Publix says at least fourteen, so you're in. Add it to your job hunt, and it's tracked right here.
+**A:** Then, real jobs. We only list an employer if its own page states a hiring age, and we quote it. Publix says at least fourteen, so you're in. Add it to your job hunt. Chuck E. Cheese says fifteen, so add that too. Now they're in one list, and you can mark each one as you apply.
 
 ## 6. Log (30 s)
 

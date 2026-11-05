@@ -56,8 +56,8 @@ const settingSwitch = (p: Pilot, name: string) => p.click(p.byText("label", name
 
 // ─── Opening ───
 const title: Scene = {
-  id: "title", title: "Teen Town", speaker: "A + B", seconds: 12, bg: "paper",
-  notes: `A: Good morning. I'm Jishnu Hiremath.\n\nB: And I'm Lakshiet Dasari.\n\nA: And this is Teen Town: everything a teen in Alpharetta needs, in one place. (PRESS)`,
+  id: "title", title: "Teen Town", speaker: "A + B", seconds: 16, bg: "paper",
+  notes: `A: Good morning, judges, and thank you for having us today. I'm Jishnu Hiremath.\n\nB: And I'm Lakshiet Dasari.\n\nA: We're excited to show you Teen Town: everything a teen in Alpharetta needs, in one place. (PRESS)`,
   enter(c) {
     h(c.layer, "sunburst");
     const s = h(c.layer, "title-wrap", `
@@ -210,11 +210,11 @@ const give: Scene = {
 };
 
 const work: Scene = {
-  id: "work", title: "Work", speaker: "A", seconds: 42, bg: "sky", demo: true,
-  notes: `A: (PRESS) Now the question every fifteen-year-old asks: can I work today? The site applies Georgia's Department of Labor rules to today's date and gives you one straight answer: how many hours, and between what times.\n\nA: Next, the permit. Instead of a state page and a school page, you get one checklist to tick off as you go.\n\nA: Then, real jobs. We only list an employer if its own page states a hiring age, and we quote it. Publix says at least fourteen, so you're in. Add it to your job hunt, and it's tracked right here.`,
+  id: "work", title: "Work", speaker: "A", seconds: 48, bg: "sky", demo: true,
+  notes: `A: (PRESS) Now the question every fifteen-year-old asks: can I work today? The site applies Georgia's Department of Labor rules to today's date and gives you one straight answer: how many hours, and between what times.\n\nA: Next, the permit. Instead of a state page and a school page, you get one checklist to tick off as you go.\n\nA: Then, real jobs. We only list an employer if its own page states a hiring age, and we quote it. Publix says at least fourteen, so you're in. Add it to your job hunt. Chuck E. Cheese says fifteen, so add that too. Now they're in one list, and you can mark each one as you apply.`,
   enter(c) {
     setPose("rail", .6);
-    rail(c, "Work.", ["Can I work today?", "Get the permit", "Find a job"], `${EMPLOYER_COUNT} employers, each quoted`);
+    rail(c, "Work.", ["Can I work today?", "Get the permit", "Find and track jobs"], `${EMPLOYER_COUNT} employers, each quoted`);
   },
   beats: [
     { hold: 5000, run: async ({ pilot: p }) => { tick(0); await tab(p, "/work"); await p.wait(700); await p.scrollTo("#can-work"); } },
@@ -227,10 +227,13 @@ const work: Scene = {
     { hold: 3500, run: async ({ pilot: p }) => {
       tick(2);
       await p.scrollTo("#jobs");
-      const q = p.byText("li", /You can ·/);
-      await p.click(() => q()?.querySelector<HTMLButtonElement>("button:not([disabled]):last-of-type"));
-      await p.wait(500);
-      await p.scrollTo("#my-hunt", .35);
+      const addJob = (name: string) => () => p.byText("li", name)()?.querySelector<HTMLButtonElement>('[class*="empActions"] button');
+      await p.click(addJob("Publix at Alpharetta"));
+      await p.click(addJob("Chuck E. Cheese"));
+      await p.wait(400);
+      await p.scrollTo("#my-hunt", .2);
+      await p.wait(600);
+      await p.choose('section[aria-labelledby="my-hunt"] li:nth-child(1) select', "Applied");
     } },
     { run: () => { tick(3); } },
   ],
