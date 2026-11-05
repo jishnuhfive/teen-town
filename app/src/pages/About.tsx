@@ -41,6 +41,7 @@ const SOURCES: { what: string; who: string; url: string; note?: string }[] = [
   { what: "Easy-read font: Atkinson Hyperlegible", who: "Braille Institute, SIL Open Font License 1.1", url: "https://www.brailleinstitute.org/freefont/" },
   { what: "3D graphics: three.js", who: "three.js authors, MIT License", url: "https://threejs.org" },
   { what: "Animation: GSAP", who: "GreenSock, standard no-charge license", url: "https://gsap.com/licensing/" },
+  { what: "Presentation screenshots", who: "Public pages from the 19 websites a teen uses today, each shown with its address and captured 3 November 2026", url: "Used for illustration only. Those organisations do not run or endorse Teen Town." },
   { what: "Interface: React and React Router", who: "Meta and Remix, MIT License", url: "https://react.dev" },
   { what: "Fonts bundled with Fontsource", who: "Fontsource, MIT License", url: "https://fontsource.org" },
   { what: "Interaction ideas", who: "Inspired by the student project \"LunchLoop\" (larpathon-capitol)", url: "No code, art, names or colours were copied." },

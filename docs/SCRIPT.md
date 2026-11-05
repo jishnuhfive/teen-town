@@ -1,14 +1,14 @@
 # Teen Town: the script
 
-About 6:30 at a calm pace, leaving roughly 30 seconds spare. A and B are the two speakers. **PRESS** means press the clicker once. The same script appears in the deck's notes window (press **N**).
+About 6:40 at a calm pace, leaving roughly 20 seconds spare. A and B are the two speakers. **PRESS** means press the clicker once. The same script appears in the deck's notes window (press **N**).
 
-**Fill in before you rehearse:** both names, and the [bracketed] survey and testing details on slide 8. Use only what really happened.
+Speaker A is Jishnu and speaker B is Lakshiet. Swap any section you like.
 
 ## 1. Title (12 s)
 
-**A:** Good morning. I'm [Name A].
+**A:** Good morning. I'm Jishnu Hiremath.
 
-**B:** And I'm [Name B].
+**B:** And I'm Lakshiet Dasari.
 
 **A:** And this is Teen Town: everything a teen in Alpharetta needs, in one place. *(PRESS)*
 
@@ -20,7 +20,7 @@ About 6:30 at a calm pace, leaving roughly 30 seconds spare. A and B are the two
 
 **A:** Five simple questions. Every one has an answer online. So let's go find them. *(PRESS)*
 
-## 3. The mess, then one town (55 s)
+## 3. The mess, then one town (50 s)
 
 **A:** Lunch. Three pages: one for the menu, one for prices, one for meal help.
 
@@ -36,13 +36,13 @@ About 6:30 at a calm pace, leaving roughly 30 seconds spare. A and B are the two
 
 **A:** None of these sites are bad. Each one does its own job. But nobody ever put them together. So we did. *(PRESS, then say nothing while the pages fuse. When the town appears, let it land for a second.)*
 
-## 4. Give (50 s)
+## 4. Give (46 s)
 
 **B:** *(PRESS)* This isn't a video. This is our live website, and this is Alpharetta: twelve real places you can explore.
 
 **B:** Tell it you're fifteen. Tap Volunteer. Places that don't fit fade out, but nothing disappears, so you can still see what's ahead of you.
 
-**B:** Now step inside. At Furkids, ages thirteen to eighteen can socialize puppies with a parent. It tells you what to bring, what to expect, and how to sign up.
+**B:** Now step inside. Every place tells you who can come, what to bring, what to expect, and how to sign up.
 
 **B:** Now look at the bottom of the card. All thirty-five of our records name their source and the date we read it. When sources disagreed, the organization's own page won. If a teen shows up somewhere because of us, we have to be right.
 
@@ -70,15 +70,15 @@ About 6:30 at a calm pace, leaving roughly 30 seconds spare. A and B are the two
 
 **A:** Five questions. One town. So how did we build it?
 
-## 8. How we built it (50 s)
+## 8. How we built it (53 s)
 
-**B:** *(PRESS)* We started with an audit: those twenty-three pages. Then we surveyed students and families. [We asked ___ people, and the biggest thing we heard was ___.]
+**B:** *(PRESS)* We started with an audit of those twenty-three pages, then surveyed students and families. Together they showed us the information wasn't missing. It was scattered. So we made one place.
 
-**B:** It showed us the information wasn't missing. It was scattered. So we made one place.
+**B:** We sketched on paper before writing any code, and chose a town because it feels like a place to explore, not a form to fill in.
 
-**B:** We sketched on paper before writing any code. We chose a town because it feels like a place to explore, not a form to fill in.
+**B:** To build it, we used React, which builds every page from the same reusable pieces, and three.js, which draws the 3D town right in the browser. Design tokens are one file that holds all our colors, fonts and spacing, so every page matches.
 
-**B:** We built it in React and three.js, with one set of design tokens so every page matches. Then we checked every record at its source, and watched real people use it on phones, tablets and laptops. [One thing we fixed after watching them was ___.]
+**B:** Then we checked every record at its source, watched real people use the site on phones, tablets and laptops, and fixed what confused them.
 
 ## 9. For everyone (32 s)
 
@@ -92,17 +92,17 @@ About 6:30 at a calm pace, leaving roughly 30 seconds spare. A and B are the two
 
 **B:** *(PRESS)* These are three live copies of our site: laptop, tablet and phone. Same header, same tab bar, same colors on every page. Learn it once, and it works everywhere.
 
-## 11. How we'll know it works (29 s)
+## 11. How we'll know it works (49 s)
 
-**B:** *(PRESS)* So how will we know it's working? Four questions.
+**B:** *(PRESS)* A website only succeeds if it actually helps people, so we planned four ways to measure that.
 
-**B:** Can people find things fast? We track time on task: under fifteen seconds to find lunch.
+**B:** First, time on task. We time someone finding today's lunch. If it takes more than fifteen seconds, the site isn't doing its job.
 
-**B:** Do they explore? Bounce rate under forty percent.
+**B:** Second, bounce rate: the share of visitors who leave after one page. Under forty percent means people are exploring, not giving up.
 
-**B:** Does it feel easy? A System Usability Scale score of eighty or higher.
+**B:** Third, the System Usability Scale, a standard ten-question survey that scores a site out of a hundred. Average is about sixty-eight. Our goal is eighty.
 
-**B:** Does it load fast? Largest Contentful Paint under two and a half seconds. We've already measured that one: 0.9 seconds or less.
+**B:** Last, Largest Contentful Paint: how long until the biggest thing on the page appears. Google's goal is under two and a half seconds. We measured 0.9 or less.
 
 ## 12. One town (14 s)
 

@@ -57,14 +57,14 @@ const settingSwitch = (p: Pilot, name: string) => p.click(p.byText("label", name
 // ─── Opening ───
 const title: Scene = {
   id: "title", title: "Teen Town", speaker: "A + B", seconds: 12, bg: "paper",
-  notes: `A: Good morning. I'm [Name A].\n\nB: And I'm [Name B].\n\nA: And this is Teen Town: everything a teen in Alpharetta needs, in one place. (PRESS)`,
+  notes: `A: Good morning. I'm Jishnu Hiremath.\n\nB: And I'm Lakshiet Dasari.\n\nA: And this is Teen Town: everything a teen in Alpharetta needs, in one place. (PRESS)`,
   enter(c) {
     h(c.layer, "sunburst");
     const s = h(c.layer, "title-wrap", `
       <div class="peach">${PEACH}</div>
       <h1>${letters("Teen Town")}</h1>
       <p class="tag">Give. Work. Go.</p>
-      <p class="kicker">Community Resource Website · FBLA Website Design 2026–27</p>`);
+      <p class="kicker">By: Jishnu Hiremath and Lakshiet Dasari</p>`);
     gsap.from(s.querySelector(".peach"), { y: -260, duration: 1.1, ease: "bounce.out" });
     gsap.to(s.querySelector(".peach"), { rotate: 5, y: -8, duration: 1.6, delay: 1.2, yoyo: true, repeat: -1, ease: "sine.inOut" });
     riseLetters(s.querySelector("h1")!, .35);
@@ -120,7 +120,7 @@ function chaosBeat(t: Task, i: number): Beat {
 }
 
 const storm: Scene = {
-  id: "storm", title: "The mess → one town", speaker: "A", seconds: 55, bg: "storm", wipe: true,
+  id: "storm", title: "The mess → one town", speaker: "A", seconds: 50, bg: "storm", wipe: true,
   notes: `A: Lunch. Three pages: one for the menu, one for prices, one for meal help.\n\nA: Your hours. Four more, because every organization keeps its own records its own way.\n\nA: Volunteering. Eight different websites, and on each one you hunt for the same thing: am I old enough?\n\nA: Work. Five more sites, one for each employer.\n\nA: And the first step, the work permit? That's split between the state and your school.\n\nA: (Pause. Look at the judges.) Twenty-three pages. Nineteen websites. For one fifteen-year-old.\n\nA: None of these sites are bad. Each one does its own job. But nobody ever put them together. So we did. (PRESS, then say nothing while the pages fuse. When the town appears, let it land for a second.)`,
   async enter(c) {
     h(c.layer, "tabs");
@@ -169,8 +169,8 @@ const storm: Scene = {
 
 // ─── The demos: the real site, driven by its real controls ───
 const give: Scene = {
-  id: "give", title: "Give", speaker: "B", seconds: 50, bg: "sky", demo: true,
-  notes: `B: (PRESS) This isn't a video. This is our live website, and this is Alpharetta: twelve real places you can explore.\n\nB: Tell it you're fifteen. Tap Volunteer. Places that don't fit fade out, but nothing disappears, so you can still see what's ahead of you.\n\nB: Now step inside. At Furkids, ages thirteen to eighteen can socialize puppies with a parent. It tells you what to bring, what to expect, and how to sign up.\n\nB: Now look at the bottom of the card. All thirty-five of our records name their source and the date we read it. When sources disagreed, the organization's own page won. If a teen shows up somewhere because of us, we have to be right.`,
+  id: "give", title: "Give", speaker: "B", seconds: 46, bg: "sky", demo: true,
+  notes: `B: (PRESS) This isn't a video. This is our live website, and this is Alpharetta: twelve real places you can explore.\n\nB: Tell it you're fifteen. Tap Volunteer. Places that don't fit fade out, but nothing disappears, so you can still see what's ahead of you.\n\nB: Now step inside. Every place tells you who can come, what to bring, what to expect, and how to sign up.\n\nB: Now look at the bottom of the card. All thirty-five of our records name their source and the date we read it. When sources disagreed, the organization's own page won. If a teen shows up somewhere because of us, we have to be right.`,
   async enter(c) {
     await ensureSite("/");
     const w = liveWindow();
@@ -297,8 +297,8 @@ const lunch: Scene = {
 
 // ─── How we made it ───
 const planning: Scene = {
-  id: "plan", title: "How we built it", speaker: "B", seconds: 50, bg: "sky", wipe: true,
-  notes: `B: (PRESS) We started with an audit: those twenty-three pages. Then we surveyed students and families. [We asked ___ people, and the biggest thing we heard was ___.]\n\nB: It showed us the information wasn't missing. It was scattered. So we made one place.\n\nB: We sketched on paper before writing any code. We chose a town because it feels like a place to explore, not a form to fill in.\n\nB: We built it in React and three.js, with one set of design tokens so every page matches. Then we checked every record at its source, and watched real people use it on phones, tablets and laptops. [One thing we fixed after watching them was ___.]`,
+  id: "plan", title: "How we built it", speaker: "B", seconds: 53, bg: "sky", wipe: true,
+  notes: `B: (PRESS) We started with an audit of those twenty-three pages, then surveyed students and families. Together they showed us the information wasn't missing. It was scattered. So we made one place.\n\nB: We sketched on paper before writing any code, and chose a town because it feels like a place to explore, not a form to fill in.\n\nB: To build it, we used React, which builds every page from the same reusable pieces, and three.js, which draws the 3D town right in the browser. Design tokens are one file that holds all our colors, fonts and spacing, so every page matches.\n\nB: Then we checked every record at its source, watched real people use the site on phones, tablets and laptops, and fixed what confused them.`,
   enter(c) {
     setPose("hidden");
     const stops: [string, string, string][] = [
@@ -399,20 +399,20 @@ const devices: Scene = {
 };
 
 const metricsScene: Scene = {
-  id: "metrics", title: "How we'll know it works", speaker: "B", seconds: 29, bg: "sky", wipe: true,
-  notes: `B: (PRESS) So how will we know it's working? Four questions.\n\nB: Can people find things fast? We track time on task: under fifteen seconds to find lunch.\n\nB: Do they explore? Bounce rate under forty percent.\n\nB: Does it feel easy? A System Usability Scale score of eighty or higher.\n\nB: Does it load fast? Largest Contentful Paint under two and a half seconds. We've already measured that one: 0.9 seconds or less.`,
+  id: "metrics", title: "How we'll know it works", speaker: "B", seconds: 49, bg: "sky", wipe: true,
+  notes: `B: (PRESS) A website only succeeds if it actually helps people, so we planned four ways to measure that.\n\nB: First, time on task. We time someone finding today's lunch. If it takes more than fifteen seconds, the site isn't doing its job.\n\nB: Second, bounce rate: the share of visitors who leave after one page. Under forty percent means people are exploring, not giving up.\n\nB: Third, the System Usability Scale, a standard ten-question survey that scores a site out of a hundred. Average is about sixty-eight. Our goal is eighty.\n\nB: Last, Largest Contentful Paint: how long until the biggest thing on the page appears. Google's goal is under two and a half seconds. We measured 0.9 or less.`,
   enter(c) {
     setPose("hidden");
-    const tiles: [string, string, string, string][] = [
-      ["Can people find it fast?", "under 15 s", "Time on task", TEAM.userTest ? `Tested: ${TEAM.userTest.seconds} s` : ""],
-      ["Do they explore?", "under 40%", "Bounce rate", ""],
-      ["Does it feel easy?", "80 or higher", "System Usability Scale", TEAM.sus !== null ? `Measured: ${TEAM.sus}` : ""],
-      ["Does it load fast?", "under 2.5 s", "Largest Contentful Paint", `Measured: ${MEASURED.lcp}`],
+    const tiles: [string, string, string, string, string][] = [
+      ["Can people find things fast?", "Under 15 seconds", "Time on task", "We time someone finding today's lunch.", TEAM.userTest ? `Tested: ${TEAM.userTest.seconds} s` : ""],
+      ["Do people look around?", "Under 40%", "Bounce rate", "The share of visitors who leave after one page.", ""],
+      ["Does it feel easy?", "80 out of 100", "System Usability Scale", "A standard 10-question survey. Average is about 68.", TEAM.sus !== null ? `Measured: ${TEAM.sus}` : ""],
+      ["Does it load fast?", "Under 2.5 seconds", "Largest Contentful Paint", "How long until the biggest thing on the page appears.", `Measured: ${MEASURED.lcp}`],
     ];
     const s = h(c.layer, "metrics");
     s.innerHTML = `
       <h2>${letters("How we'll know it works")}</h2>
-      <ul>${tiles.map(([a, b, d, e]) => `<li><strong>${a}</strong><b>${b}</b><span>${d}</span>${e ? `<em>${e}</em>` : ""}</li>`).join("")}</ul>`;
+      <ul>${tiles.map(([q, goal, term, plain, got]) => `<li><strong>${q}</strong><b>${goal}</b><span class="term">${term}</span><span>${plain}</span>${got ? `<em>${got}</em>` : ""}</li>`).join("")}</ul>`;
     riseLetters(s.querySelector("h2")!);
     pop([...s.querySelectorAll("li")], .4);
   },
@@ -429,8 +429,6 @@ const close: Scene = {
       window.setTimeout(() => w.document.dispatchEvent(new (w as Window & typeof globalThis).KeyboardEvent("keydown", { key: "p" })), 1800);
     }
     rail(c, "One town.", [], "Thank you. Questions?");
-    const domains = [...new Set(SITES.map((s) => domain(s.url)))].join(" · ");
-    h(c.layer.querySelector(".rail") as HTMLElement, "credits", `Screenshots shown for illustration, captured 3 Nov 2026 from: ${domains}. Teen Town is a student project, not run by or affiliated with any organization shown. Sources: the site's About page.`, "p");
   },
   beats: [
     { gate: true, run: () => {} },

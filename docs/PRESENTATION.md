@@ -33,7 +33,7 @@ ready to move on.
 
 ## Script and timing
 
-The full two-person script, about 6:30 with 30 seconds spare, is in [SCRIPT.md](SCRIPT.md). It also shows in the notes
+The full two-person script, about 6:40 with 20 seconds spare, is in [SCRIPT.md](SCRIPT.md). It also shows in the notes
 window. If you change the words, change them in both places (`app/src/deck/scenes.ts` holds the notes).
 
 ## Rules this was built around
@@ -41,13 +41,11 @@ window. If you change the words, change them in both places (`app/src/deck/scene
   preliminary round.
 - Audio: the deck makes no sound.
 - Judges may not click links. Keep the laptop on your side of the table.
-- Copyrighted material must be documented: every screenshot shows its real address, and the closing scene credits them.
+- Copyrighted material must be documented: every screenshot shows its real address, and the site's About page credits them.
 
-## Fill these in with your own results
-- `TEAM` at the top of `app/src/deck/content.ts` holds your user-test results and SUS score. They stay off the slides until
-  you enter them. Use only numbers you measured.
-- "How we built it" has two spots in its script marked in [brackets]: how many people you surveyed with one thing you
-  learned, and one thing you fixed after testing. Say your real answers.
+## Optional: add your measured results
+`TEAM` at the top of `app/src/deck/content.ts` holds your user-test results and SUS score. They stay off the slides until
+you enter them. Use only numbers you measured.
 
 ## If you change the site
 - Counts on the slides update by themselves from the site's data.

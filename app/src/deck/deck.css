@@ -123,10 +123,10 @@ h1, h2 { font-family: var(--font-display); margin: 0; font-weight: 700; }
 .metrics strong { font-size: calc(var(--u) * 1.9); color: var(--forest); }
 .metrics b { font-family: var(--font-display); font-size: calc(var(--u) * 3.2); line-height: 1.1; }
 .metrics li span { font-size: calc(var(--u) * 1.45); color: var(--ink-soft); font-weight: 500; }
+.metrics li .term { font-weight: 700; color: var(--ink); }
 .metrics em { font-style: normal; font-weight: 700; font-size: calc(var(--u) * 1.25); color: var(--butter-ink); background: var(--butter); justify-self: start; border-radius: var(--r-pill); padding: .15em .7em; margin-top: calc(var(--u) * .3); }
 
 /* closing */
-.credits { margin: 0; font-size: calc(var(--u) * .82); line-height: 1.4; color: var(--ink); }
 
 /* notes window */
 body.presenter { overflow: auto; padding: 24px 28px; }
