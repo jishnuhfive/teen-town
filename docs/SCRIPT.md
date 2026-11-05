@@ -119,5 +119,5 @@ Speaker A is Jishnu and speaker B is Lakshiet. Swap any section you like.
 ## Delivery notes
 - **Talk to the judges, not the screen.** The demos run by themselves. Glance over only to point something out.
 - **The pause on slide 3 is the most important moment.** Say "Twenty-three pages" slowly, then stay silent through the fusion.
-- **The cursor won't wait for you.** Each demo takes 21 to 32 seconds. If you finish first, stop and let it finish. If it finishes first, keep talking, because it waits for your press.
+- **The demos are paced to these words.** The cursor follows the script at a calm pace, so rehearse with it. If you get ahead, pause for it. If it finishes first, keep talking, because it waits for your press.
 - **Timekeeping:** the notes window has a 7-minute clock. The one-minute warning should land around slide 11. If it comes before slide 10, shorten slides 10 and 11 to one sentence each, then close.

@@ -179,21 +179,21 @@ const give: Scene = {
     rail(c, "Give.", ["Say your age", "Pick Volunteer", "Open a place", "See the source"], `${RECORD_COUNT} records, all cited`);
   },
   beats: [
-    { hold: 700, run: async ({ pilot: p }) => {
+    { hold: 1000, run: async ({ pilot: p }) => {
       tick(0);
-      await p.wait(1000);
+      await p.wait(5000);
       await p.click(p.byText("header button", "Filters"));
       await p.choose("#town-filters select", "15");
     } },
-    { hold: 2000, run: async ({ pilot: p }) => { tick(1); await p.click(p.byText("#town-filters button", "Volunteer")); } },
-    { hold: 1200, run: async ({ pilot: p }) => {
+    { hold: 7500, run: async ({ pilot: p }) => { tick(1); await p.click(p.byText("#town-filters button", "Volunteer")); } },
+    { hold: 1000, run: async ({ pilot: p }) => {
       tick(2);
       await p.click('nav[aria-label="Places in Teen Town"] button[aria-label^="Outdoors"]');
       await p.wait(1100);
       await p.scrollTo(p.byText("[data-panel] h3", "Furkids"));
     } },
-    { hold: 4000, run: async ({ pilot: p }) => { await p.hover(p.byText("[data-panel] a", "Sign up")); } },
-    { hold: 4000, run: async ({ pilot: p }) => {
+    { hold: 1000, run: async ({ pilot: p }) => { await p.hover(p.byText("[data-panel] a", "Sign up")); } },
+    { hold: 14000, run: async ({ pilot: p }) => {
       tick(3);
       const links = p.byText("[data-panel] a", "Sign up");
       await p.hover(() => {
@@ -217,18 +217,22 @@ const work: Scene = {
     rail(c, "Work.", ["Can I work today?", "Get the permit", "Find and track jobs"], `${EMPLOYER_COUNT} employers, each quoted`);
   },
   beats: [
-    { hold: 5000, run: async ({ pilot: p }) => { tick(0); await tab(p, "/work"); await p.wait(700); await p.scrollTo("#can-work"); } },
-    { hold: 2500, run: async ({ pilot: p }) => {
+    { hold: 12500, run: async ({ pilot: p }) => { tick(0); await tab(p, "/work"); await p.wait(700); await p.scrollTo("#can-work"); } },
+    { hold: 4000, run: async ({ pilot: p }) => {
       tick(1);
       await p.scrollTo("#permit");
       await p.click('section[aria-labelledby="permit"] li:nth-child(1) input');
       await p.click('section[aria-labelledby="permit"] li:nth-child(2) input');
     } },
-    { hold: 3500, run: async ({ pilot: p }) => {
+    { hold: 500, run: async ({ pilot: p }) => {
       tick(2);
       await p.scrollTo("#jobs");
+      await p.wait(6000);
       const addJob = (name: string) => () => p.byText("li", name)()?.querySelector<HTMLButtonElement>('[class*="empActions"] button');
+      await p.hover(addJob("Publix at Alpharetta"));
+      await p.wait(3500);
       await p.click(addJob("Publix at Alpharetta"));
+      await p.wait(1200);
       await p.click(addJob("Chuck E. Cheese"));
       await p.wait(400);
       await p.scrollTo("#my-hunt", .2);
@@ -272,8 +276,8 @@ const lunch: Scene = {
     rail(c, "Lunch.", ["Today's menu", "Tap a day", "Add to my plan", "See my week"], "Fulton County Schools menu");
   },
   beats: [
-    { hold: 2500, run: async ({ pilot: p }) => { tick(0); await tab(p, "/lunch"); } },
-    { hold: 1500, run: async ({ pilot: p }) => {
+    { hold: 12500, run: async ({ pilot: p }) => { tick(0); await tab(p, "/lunch"); } },
+    { hold: 6500, run: async ({ pilot: p }) => {
       tick(1);
       await p.click(() => {
         const days = [...(liveWindow()?.document.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])];
@@ -281,7 +285,7 @@ const lunch: Scene = {
         return days[i < days.length - 1 ? i + 1 : i - 1];
       });
     } },
-    { hold: 1000, run: async ({ pilot: p }) => {
+    { hold: 200, run: async ({ pilot: p }) => {
       tick(2);
       await p.click('button[aria-pressed="false"][aria-label^="Add "]');
       await p.click('button[aria-pressed="false"][aria-label^="Add "]');
@@ -293,6 +297,7 @@ const lunch: Scene = {
       await p.wait(500);
       // At a weekend the menu shows next week, while the plan opens on this one.
       if (!liveWindow()?.document.querySelector('button[aria-label^="Remove "]')) await p.click('button[aria-label="Next week"]');
+      await p.hover(p.byText("button", "Print my week"));
     } },
     { run: () => { tick(4); } },
   ],
@@ -340,18 +345,17 @@ const planning: Scene = {
   },
 };
 
-let uxDone = false;
 const forEveryone: Scene = {
   id: "ux", title: "For everyone", speaker: "A", seconds: 32, bg: "sky", wipe: true, demo: true,
   notes: `A: (PRESS) A community website has to work for the whole community. So watch.\n\nA: High contrast. An easy-read font designed for low vision. Text up to one hundred thirty percent. All live, and all saved on your device.\n\nA: Our main text has a contrast ratio of 13.9 to 1. The standard asks for 4.5. And anyone who can't use 3D, or doesn't want to, gets this: the whole town in 2D, with the same places and the same information.`,
   enter(c) {
-    uxDone = false;
     setPose("rail", 1);
     rail(c, "For everyone.", ["High contrast", "Easy-read font", "Bigger text", "2D town"], "Aiming for WCAG 2.2 AA");
   },
   beats: [
-    { hold: 3000, run: async ({ pilot: p }) => {
+    { hold: 4500, run: async ({ pilot: p }) => {
       tick(0);
+      await p.wait(2500);
       await p.click(p.byText("header button", "Settings"));
       await settingSwitch(p, "High contrast");
       tick(1);
@@ -370,15 +374,9 @@ const forEveryone: Scene = {
       await closeSettings(p);
       await tab(p, "/");
     } },
-    { run: async ({ pilot: p }) => {
-      await p.click(p.byText("header button", "Settings"));
-      await settingSwitch(p, "2D town");
-      await closeSettings(p);
-      tick(4);
-      uxDone = true;
-    } },
+    { run: () => { tick(4); } },
   ],
-  leave(c) { if (!uxDone) c.pilot.resetSettings(); },
+  leave(c) { c.pilot.resetSettings(); },
 };
 
 let extras: HTMLElement[] = [];
