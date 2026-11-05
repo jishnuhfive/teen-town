@@ -33,7 +33,7 @@ ready to move on.
 
 ## Script and timing
 
-The full two-person script, about 6:54 with only a few seconds spare, is in [SCRIPT.md](SCRIPT.md). It also shows in the notes
+The full two-person script, about 6:55 with only a few seconds spare, is in [SCRIPT.md](SCRIPT.md). It also shows in the notes
 window. If you change the words, change them in both places (`app/src/deck/scenes.ts` holds the notes).
 
 ## Rules this was built around

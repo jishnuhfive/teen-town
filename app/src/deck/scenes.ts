@@ -57,7 +57,7 @@ const settingSwitch = (p: Pilot, name: string) => p.click(p.byText("label", name
 // ─── Opening ───
 const title: Scene = {
   id: "title", title: "Teen Town", speaker: "A + B", seconds: 16, bg: "paper",
-  notes: `A: Good morning, judges, and thank you for having us today. I'm Jishnu Hiremath.\n\nB: And I'm Lakshiet Dasari.\n\nA: We're excited to show you Teen Town: everything a teen in Alpharetta needs, in one place. (PRESS)`,
+  notes: `A: Good morning, judges, and thanks for having us today. I'm Jishnu Hiremath.\n\nB: And I'm Lakshiet Dasari.\n\nA: And this is Teen Town. It puts everything a teen in Alpharetta needs in one place. (PRESS)`,
   enter(c) {
     h(c.layer, "sunburst");
     const s = h(c.layer, "title-wrap", `
@@ -75,7 +75,7 @@ const title: Scene = {
 const QUESTIONS = ["What's for lunch?", "Where do I log my hours?", "Who takes volunteers my age?", "Who would hire me?", "How do I even start?"];
 const question: Scene = {
   id: "question", title: "You're 15", speaker: "A", seconds: 27, bg: "sky", wipe: true,
-  notes: `A: Imagine you're fifteen. You want some independence, so you start asking simple questions.\n\nA: What's for lunch? Where do I log my hours? Who takes volunteers my age? Who would hire me? How do I even start?\n\nA: Jobs and volunteering are the big ones, but food matters every day.\n\nA: Five simple questions. Every one has an answer online. So let's go find them. (PRESS)`,
+  notes: `A: Picture this. You're fifteen, you want more independence, and you've got questions.\n\nA: What's for lunch? Where do I log my hours? Who takes volunteers my age? Who would hire me? How do I even start?\n\nA: Jobs and volunteering are the big ones, but you also have to eat every day.\n\nA: These all sound easy, and they all have answers online. So let's go look. (PRESS)`,
   enter(c) {
     const s = h(c.layer, "ask");
     h(s, "ask-big", letters("You're 15."), "h2");
@@ -121,7 +121,7 @@ function chaosBeat(t: Task, i: number): Beat {
 
 const storm: Scene = {
   id: "storm", title: "The mess → one town", speaker: "A", seconds: 50, bg: "storm", wipe: true,
-  notes: `A: Lunch. Three pages: one for the menu, one for prices, one for meal help.\n\nA: Your hours. Four more, because every organization keeps its own records its own way.\n\nA: Volunteering. Eight different websites, and on each one you hunt for the same thing: am I old enough?\n\nA: Work. Five more sites, one for each employer.\n\nA: And the first step, the work permit? That's split between the state and your school.\n\nA: (Pause. Look at the judges.) Twenty-three pages. Nineteen websites. For one fifteen-year-old.\n\nA: None of these sites are bad. Each one does its own job. But nobody ever put them together. So we did. (PRESS, then say nothing while the pages fuse. When the town appears, let it land for a second.)`,
+  notes: `A: Let's start with lunch. That's three pages: the menu, the prices, and meal help.\n\nA: Logging your hours takes four more, because every organization does it differently.\n\nA: Volunteering is eight different websites, and on every one you're digging around for the same thing: am I old enough?\n\nA: Work is five more sites, one for each employer.\n\nA: And the work permit you need first? That's split between the state and your school.\n\nA: (Pause. Look at the judges.) That's twenty-three pages on nineteen websites, just for one fifteen-year-old.\n\nA: And honestly, none of these sites are bad. They just don't connect, and nobody ever put them together. So we did. (PRESS, then say nothing while the pages fuse. When the town appears, let it land for a second.)`,
   async enter(c) {
     h(c.layer, "tabs");
     h(c.layer, "task");
@@ -170,7 +170,7 @@ const storm: Scene = {
 // ─── The demos: the real site, driven by its real controls ───
 const give: Scene = {
   id: "give", title: "Give", speaker: "B", seconds: 46, bg: "sky", demo: true,
-  notes: `B: (PRESS) This isn't a video. This is our live website, and this is Alpharetta: twelve real places you can explore.\n\nB: Tell it you're fifteen. Tap Volunteer. Places that don't fit fade out, but nothing disappears, so you can still see what's ahead of you.\n\nB: Now step inside. Every place tells you who can come, what to bring, what to expect, and how to sign up.\n\nB: Now look at the bottom of the card. All thirty-five of our records name their source and the date we read it. When sources disagreed, the organization's own page won. If a teen shows up somewhere because of us, we have to be right.`,
+  notes: `B: (PRESS) This is our actual website, running live. That's Alpharetta, with twelve real places to explore.\n\nB: Say you're fifteen and you want to volunteer. Places that don't fit fade out, but they stay on the map, so you can see what's ahead.\n\nB: Let's open one up. It shows who can come, what to bring, what to expect, and how to sign up.\n\nB: This part really matters to us. Down here is where this came from and when we read it. All thirty-five records have that, and when sources disagreed, we went with the organization's own page. If a teen shows up somewhere because of us, we'd better be right.`,
   async enter(c) {
     await ensureSite("/");
     const w = liveWindow();
@@ -211,7 +211,7 @@ const give: Scene = {
 
 const work: Scene = {
   id: "work", title: "Work", speaker: "A", seconds: 48, bg: "sky", demo: true,
-  notes: `A: (PRESS) Now the question every fifteen-year-old asks: can I work today? The site applies Georgia's Department of Labor rules to today's date and gives you one straight answer: how many hours, and between what times.\n\nA: Next, the permit. Instead of a state page and a school page, you get one checklist to tick off as you go.\n\nA: Then, real jobs. We only list an employer if its own page states a hiring age, and we quote it. Publix says at least fourteen, so you're in. Add it to your job hunt. Chuck E. Cheese says fifteen, so add that too. Now they're in one list, and you can mark each one as you apply.`,
+  notes: `A: (PRESS) Here's what every fifteen-year-old wants to know: can I work today? The site checks Georgia's Department of Labor rules against today's date and tells you how many hours you can work and when.\n\nA: Next is the permit. Instead of bouncing between a state page and a school page, you get one checklist you can tick off.\n\nA: Then, the actual jobs. We only list an employer if its own page gives a hiring age, and we quote it. Publix says at least fourteen, so you're good. Add it to your job hunt. Chuck E. Cheese says fifteen, so add that too. Now they're both in one list, and you can update each one as you apply.`,
   enter(c) {
     setPose("rail", .6);
     rail(c, "Work.", ["Can I work today?", "Get the permit", "Find and track jobs"], `${EMPLOYER_COUNT} employers, each quoted`);
@@ -245,7 +245,7 @@ const work: Scene = {
 
 const log: Scene = {
   id: "log", title: "Log", speaker: "B", seconds: 30, bg: "sky", demo: true,
-  notes: `B: (PRESS) Volunteer hours. Normally, that's a different record at every organization. Here, you type it once: three hours at North Fulton Community Charities.\n\nB: And watch the tree. It grows with your hours, and so does the one in the town.\n\nB: Need proof? Print a sheet your supervisor can sign. There's no account, and your hours stay on your own device.`,
+  notes: `B: (PRESS) Now, volunteer hours. Usually every organization keeps its own record. Here you just type it in once, like three hours at North Fulton Community Charities.\n\nB: And check out the tree. It grows as your hours go up, and so does the one in the town.\n\nB: If you need proof, you can print a sheet for your supervisor to sign. You don't need an account, and your hours stay on your device.`,
   enter(c) {
     setPose("rail", .6);
     rail(c, "Log.", ["Type it once", "Watch it grow", "Print to sign"], "No account. Stays on this device.");
@@ -270,7 +270,7 @@ const log: Scene = {
 
 const lunch: Scene = {
   id: "lunch", title: "Lunch", speaker: "A", seconds: 42, bg: "sky", demo: true,
-  notes: `A: (PRESS) Work and volunteering aren't the only problems. Food is the third. The menu, prices and meal help are all on separate pages, and a new student doesn't know any of it yet.\n\nA: Here's Alpharetta High's menu. The district posts one month at a time, and we label what's posted and what repeats.\n\nA: See something you like? Add it to your plan. Plan my week lays out your food for the week, ready to print. So you know your options before you reach the line, even on day one.\n\nA: Work, volunteering, food. One town. So how did we build it?`,
+  notes: `A: (PRESS) Work and volunteering aren't the only problems, though. There's also food. The menu, prices and meal help are all on separate pages, and if you're new, you're starting from zero.\n\nA: Here's the menu at Alpharetta High. The district posts one month at a time, so we mark what repeats.\n\nA: See something you like? Add it to your plan. Then Plan my week lays it all out, and you can print it. So you know what you're getting before you're in line, even on your first day.\n\nA: That's work, volunteering and food in one town. So how did we build it?`,
   enter(c) {
     setPose("rail", .6);
     rail(c, "Lunch.", ["Today's menu", "Tap a day", "Add to my plan", "See my week"], "Fulton County Schools menu");
@@ -306,7 +306,7 @@ const lunch: Scene = {
 // ─── How we made it ───
 const planning: Scene = {
   id: "plan", title: "How we built it", speaker: "B", seconds: 53, bg: "sky", wipe: true,
-  notes: `B: (PRESS) We started with an audit of those twenty-three pages, then surveyed students and families. Together they showed us the information wasn't missing. It was scattered. So we made one place.\n\nB: We sketched on paper before writing any code, and chose a town because it feels like a place to explore, not a form to fill in.\n\nB: To build it, we used React, which builds every page from the same reusable pieces, and three.js, which draws the 3D town right in the browser. Design tokens are one file that holds all our colors, fonts and spacing, so every page matches.\n\nB: Then we checked every record at its source, watched real people use the site on phones, tablets and laptops, and fixed what confused them.`,
+  notes: `B: (PRESS) We started by going through those twenty-three pages, then we surveyed students and families. The information wasn't missing, it was just scattered. So we put it all in one place.\n\nB: We sketched it on paper before writing any code, and we went with a town because it feels like somewhere you'd explore, not a form you fill out.\n\nB: We built it with React, which lets us reuse the same pieces on every page, and three.js, which draws the 3D town in your browser. We also keep all our colors, fonts and spacing in one file, called design tokens, so everything matches.\n\nB: Then we checked every record at its source, watched real people use the site on phones, tablets and laptops, and fixed whatever confused them.`,
   enter(c) {
     setPose("hidden");
     const stops: [string, string, string][] = [
@@ -347,7 +347,7 @@ const planning: Scene = {
 
 const forEveryone: Scene = {
   id: "ux", title: "For everyone", speaker: "A", seconds: 32, bg: "sky", wipe: true, demo: true,
-  notes: `A: (PRESS) A community website has to work for the whole community. So watch.\n\nA: High contrast. An easy-read font designed for low vision. Text up to one hundred thirty percent. All live, and all saved on your device.\n\nA: Our main text has a contrast ratio of 13.9 to 1. The standard asks for 4.5. And anyone who can't use 3D, or doesn't want to, gets this: the whole town in 2D, with the same places and the same information.`,
+  notes: `A: (PRESS) It has to work for the whole community, so watch this.\n\nA: There's high contrast, an easy-read font made for low vision, and text up to one hundred thirty percent. It's all live, and saved on your device.\n\nA: Our main text has a contrast ratio of 13.9 to 1, when the standard asks for 4.5. And if you can't use 3D, or don't want to, you get this: the whole town in 2D, with the same information.`,
   enter(c) {
     setPose("rail", 1);
     rail(c, "For everyone.", ["High contrast", "Easy-read font", "Bigger text", "2D town"], "Aiming for WCAG 2.2 AA");
@@ -382,7 +382,7 @@ const forEveryone: Scene = {
 let extras: HTMLElement[] = [];
 const devices: Scene = {
   id: "devices", title: "Every screen", speaker: "B", seconds: 18, bg: "sky",
-  notes: `B: (PRESS) These are three live copies of our site: laptop, tablet and phone. Same header, same tab bar, same colors on every page. Learn it once, and it works everywhere.`,
+  notes: `B: (PRESS) These are three live copies of the site, on a laptop, a tablet and a phone. The header, tab bar and colors are the same everywhere, so once you learn it, you've learned it.`,
   enter(c) {
     setPose("laptop", 1);
     const s = h(c.layer, "devices");
@@ -400,8 +400,8 @@ const devices: Scene = {
 };
 
 const metricsScene: Scene = {
-  id: "metrics", title: "How we'll know it works", speaker: "B", seconds: 38, bg: "sky", wipe: true,
-  notes: `B: (PRESS) A website only succeeds if it actually helps people, so we planned three ways to measure that.\n\nB: First, time on task. We time someone finding today's lunch. If it takes more than fifteen seconds, the site isn't doing its job.\n\nB: Second, bounce rate: the share of visitors who leave after one page. Under forty percent means people are exploring, not giving up.\n\nB: Last, Largest Contentful Paint: how long until the biggest thing on the page appears. Google's goal is under two and a half seconds. We measured 0.9 or less.`,
+  id: "metrics", title: "How we'll know it works", speaker: "B", seconds: 39, bg: "sky", wipe: true,
+  notes: `B: (PRESS) A website only works if it actually helps people, so we planned three ways to measure that.\n\nB: First is time on task. We time someone finding today's lunch, and if it takes more than fifteen seconds, we've got a problem.\n\nB: Second is bounce rate, how many people leave after one page. Under forty percent means people are exploring.\n\nB: Last is Largest Contentful Paint, which is how long the biggest thing on the page takes to show up. Google's goal is under two and a half seconds, and we measured 0.9 or less.`,
   enter(c) {
     setPose("hidden");
     const tiles: [string, string, string, string, string][] = [
@@ -420,7 +420,7 @@ const metricsScene: Scene = {
 
 const close: Scene = {
   id: "close", title: "One town", speaker: "A + B", seconds: 14, bg: "sky", wipe: true,
-  notes: `A: (PRESS) Twenty-three pages. Nineteen websites.\n\nB: Now, one town.\n\nA: Built for every teen in Alpharetta who just had a simple question.\n\nB: Thank you. We'd love your questions. (PRESS once more when the first question comes, so the site fills the screen.)`,
+  notes: `A: (PRESS) So, twenty-three pages and nineteen websites.\n\nB: Now it's just one town.\n\nA: We built it for every teen in Alpharetta who just had a simple question.\n\nB: Thanks for listening. We'd love your questions. (PRESS once more when the first question comes, so the site fills the screen.)`,
   enter(c) {
     setPose("rail", 0);
     const w = liveWindow();
