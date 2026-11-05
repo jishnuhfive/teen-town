@@ -1,6 +1,6 @@
 # Teen Town: the script
 
-About 6:40 at a calm pace, leaving roughly 20 seconds spare. A and B are the two speakers. **PRESS** means press the clicker once. The same script appears in the deck's notes window (press **N**).
+About 6:45 at a calm pace, leaving roughly 15 seconds spare. A and B are the two speakers. **PRESS** means press the clicker once. The same script appears in the deck's notes window (press **N**).
 
 Speaker A is Jishnu and speaker B is Lakshiet. Swap any section you like.
 
@@ -12,11 +12,13 @@ Speaker A is Jishnu and speaker B is Lakshiet. Swap any section you like.
 
 **A:** And this is Teen Town: everything a teen in Alpharetta needs, in one place. *(PRESS)*
 
-## 2. You're 15 (22 s)
+## 2. You're 15 (27 s)
 
 **A:** Imagine you're fifteen. You want some independence, so you start asking simple questions.
 
 **A:** What's for lunch? Where do I log my hours? Who takes volunteers my age? Who would hire me? How do I even start?
+
+**A:** Jobs and volunteering are the big ones, but food matters every day.
 
 **A:** Five simple questions. Every one has an answer online. So let's go find them. *(PRESS)*
 
@@ -62,13 +64,15 @@ Speaker A is Jishnu and speaker B is Lakshiet. Swap any section you like.
 
 **B:** Need proof? Print a sheet your supervisor can sign. There's no account, and your hours stay on your own device.
 
-## 7. Lunch (30 s)
+## 7. Lunch (42 s)
 
-**A:** *(PRESS)* And back to where we started: what's for lunch? Here's the menu for Alpharetta High. The district posts one month at a time and it repeats, so any school day has a menu, and we label which is which.
+**A:** *(PRESS)* Work and volunteering aren't the only problems. Food is the third. The menu, prices and meal help are all on separate pages, and a new student doesn't know any of it yet.
 
-**A:** See something you like? Add it to your plan. Then Plan my week lays out your whole week, ready to print.
+**A:** Here's Alpharetta High's menu. The district posts one month at a time, and we label what's posted and what repeats.
 
-**A:** Five questions. One town. So how did we build it?
+**A:** See something you like? Add it to your plan. Plan my week lays out your food for the week, ready to print. So you know your options before you reach the line, even on day one.
+
+**A:** Work, volunteering, food. One town. So how did we build it?
 
 ## 8. How we built it (53 s)
 
@@ -92,15 +96,13 @@ Speaker A is Jishnu and speaker B is Lakshiet. Swap any section you like.
 
 **B:** *(PRESS)* These are three live copies of our site: laptop, tablet and phone. Same header, same tab bar, same colors on every page. Learn it once, and it works everywhere.
 
-## 11. How we'll know it works (49 s)
+## 11. How we'll know it works (38 s)
 
-**B:** *(PRESS)* A website only succeeds if it actually helps people, so we planned four ways to measure that.
+**B:** *(PRESS)* A website only succeeds if it actually helps people, so we planned three ways to measure that.
 
 **B:** First, time on task. We time someone finding today's lunch. If it takes more than fifteen seconds, the site isn't doing its job.
 
 **B:** Second, bounce rate: the share of visitors who leave after one page. Under forty percent means people are exploring, not giving up.
-
-**B:** Third, the System Usability Scale, a standard ten-question survey that scores a site out of a hundred. Average is about sixty-eight. Our goal is eighty.
 
 **B:** Last, Largest Contentful Paint: how long until the biggest thing on the page appears. Google's goal is under two and a half seconds. We measured 0.9 or less.
 

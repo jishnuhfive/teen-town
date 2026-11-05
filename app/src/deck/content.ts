@@ -9,7 +9,6 @@ import { PLACES } from "../data/places";
 export const TEAM = {
   // From docs/USER-TEST.md, for example { testers: 5, finished: 5, task: "found a volunteer place", seconds: 40 }.
   userTest: null as null | { testers: number; finished: number; task: string; seconds: number },
-  sus: null as null | number, // System Usability Scale score, 0–100
 };
 
 // Measured with Lighthouse 12 (desktop preset) on the production build, 3 Nov 2026. Re-measure if the site changes.

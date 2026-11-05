@@ -74,8 +74,8 @@ const title: Scene = {
 
 const QUESTIONS = ["What's for lunch?", "Where do I log my hours?", "Who takes volunteers my age?", "Who would hire me?", "How do I even start?"];
 const question: Scene = {
-  id: "question", title: "You're 15", speaker: "A", seconds: 22, bg: "sky", wipe: true,
-  notes: `A: Imagine you're fifteen. You want some independence, so you start asking simple questions.\n\nA: What's for lunch? Where do I log my hours? Who takes volunteers my age? Who would hire me? How do I even start?\n\nA: Five simple questions. Every one has an answer online. So let's go find them. (PRESS)`,
+  id: "question", title: "You're 15", speaker: "A", seconds: 27, bg: "sky", wipe: true,
+  notes: `A: Imagine you're fifteen. You want some independence, so you start asking simple questions.\n\nA: What's for lunch? Where do I log my hours? Who takes volunteers my age? Who would hire me? How do I even start?\n\nA: Jobs and volunteering are the big ones, but food matters every day.\n\nA: Five simple questions. Every one has an answer online. So let's go find them. (PRESS)`,
   enter(c) {
     const s = h(c.layer, "ask");
     h(s, "ask-big", letters("You're 15."), "h2");
@@ -262,8 +262,8 @@ const log: Scene = {
 };
 
 const lunch: Scene = {
-  id: "lunch", title: "Lunch", speaker: "A", seconds: 30, bg: "sky", demo: true,
-  notes: `A: (PRESS) And back to where we started: what's for lunch? Here's the menu for Alpharetta High. The district posts one month at a time and it repeats, so any school day has a menu, and we label which is which.\n\nA: See something you like? Add it to your plan. Then Plan my week lays out your whole week, ready to print.\n\nA: Five questions. One town. So how did we build it?`,
+  id: "lunch", title: "Lunch", speaker: "A", seconds: 42, bg: "sky", demo: true,
+  notes: `A: (PRESS) Work and volunteering aren't the only problems. Food is the third. The menu, prices and meal help are all on separate pages, and a new student doesn't know any of it yet.\n\nA: Here's Alpharetta High's menu. The district posts one month at a time, and we label what's posted and what repeats.\n\nA: See something you like? Add it to your plan. Plan my week lays out your food for the week, ready to print. So you know your options before you reach the line, even on day one.\n\nA: Work, volunteering, food. One town. So how did we build it?`,
   enter(c) {
     setPose("rail", .6);
     rail(c, "Lunch.", ["Today's menu", "Tap a day", "Add to my plan", "See my week"], "Fulton County Schools menu");
@@ -399,14 +399,13 @@ const devices: Scene = {
 };
 
 const metricsScene: Scene = {
-  id: "metrics", title: "How we'll know it works", speaker: "B", seconds: 49, bg: "sky", wipe: true,
-  notes: `B: (PRESS) A website only succeeds if it actually helps people, so we planned four ways to measure that.\n\nB: First, time on task. We time someone finding today's lunch. If it takes more than fifteen seconds, the site isn't doing its job.\n\nB: Second, bounce rate: the share of visitors who leave after one page. Under forty percent means people are exploring, not giving up.\n\nB: Third, the System Usability Scale, a standard ten-question survey that scores a site out of a hundred. Average is about sixty-eight. Our goal is eighty.\n\nB: Last, Largest Contentful Paint: how long until the biggest thing on the page appears. Google's goal is under two and a half seconds. We measured 0.9 or less.`,
+  id: "metrics", title: "How we'll know it works", speaker: "B", seconds: 38, bg: "sky", wipe: true,
+  notes: `B: (PRESS) A website only succeeds if it actually helps people, so we planned three ways to measure that.\n\nB: First, time on task. We time someone finding today's lunch. If it takes more than fifteen seconds, the site isn't doing its job.\n\nB: Second, bounce rate: the share of visitors who leave after one page. Under forty percent means people are exploring, not giving up.\n\nB: Last, Largest Contentful Paint: how long until the biggest thing on the page appears. Google's goal is under two and a half seconds. We measured 0.9 or less.`,
   enter(c) {
     setPose("hidden");
     const tiles: [string, string, string, string, string][] = [
       ["Can people find things fast?", "Under 15 seconds", "Time on task", "We time someone finding today's lunch.", TEAM.userTest ? `Tested: ${TEAM.userTest.seconds} s` : ""],
       ["Do people look around?", "Under 40%", "Bounce rate", "The share of visitors who leave after one page.", ""],
-      ["Does it feel easy?", "80 out of 100", "System Usability Scale", "A standard 10-question survey. Average is about 68.", TEAM.sus !== null ? `Measured: ${TEAM.sus}` : ""],
       ["Does it load fast?", "Under 2.5 seconds", "Largest Contentful Paint", "How long until the biggest thing on the page appears.", `Measured: ${MEASURED.lcp}`],
     ];
     const s = h(c.layer, "metrics");

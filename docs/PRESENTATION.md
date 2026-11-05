@@ -33,7 +33,7 @@ ready to move on.
 
 ## Script and timing
 
-The full two-person script, about 6:40 with 20 seconds spare, is in [SCRIPT.md](SCRIPT.md). It also shows in the notes
+The full two-person script, about 6:45 with 15 seconds spare, is in [SCRIPT.md](SCRIPT.md). It also shows in the notes
 window. If you change the words, change them in both places (`app/src/deck/scenes.ts` holds the notes).
 
 ## Rules this was built around
@@ -44,7 +44,7 @@ window. If you change the words, change them in both places (`app/src/deck/scene
 - Copyrighted material must be documented: every screenshot shows its real address, and the site's About page credits them.
 
 ## Optional: add your measured results
-`TEAM` at the top of `app/src/deck/content.ts` holds your user-test results and SUS score. They stay off the slides until
+`TEAM` at the top of `app/src/deck/content.ts` holds your user-test results. They stay off the slides until
 you enter them. Use only numbers you measured.
 
 ## If you change the site

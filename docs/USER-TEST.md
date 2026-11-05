@@ -23,6 +23,4 @@ tap, asking for help).
 | | | | | | | | |
 | | | | | | | | |
 
-Then ask them to fill in the System Usability Scale (SUS, 10 questions) and write the score in About `#metrics`.
-
 **For the presentation:** "__ of 5 finished task __ in under __ seconds." Use only the numbers you measured.

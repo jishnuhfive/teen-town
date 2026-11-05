@@ -59,7 +59,6 @@ function Metrics() {
     ["Pages per session", "Depth of exploration", "over 2.5", s.sessions ? String(s.pagesPerSession) : "No data yet"],
     ["Click-through rate (CTR) on place cards", "Do the cards invite action?", "over 30 %", ev("town-open") ? `${s.ctr("building-select", "town-open")} %` : "No data yet"],
     ["Conversion: saved resource, printed sheet", "Did the site help someone act?", "over 15 % of sessions", `${ev("save")} saves, ${ev("print")} prints`],
-    ["System Usability Scale (SUS)", "How easy it feels", "80 or higher", ""],
     ["Largest Contentful Paint (LCP)", "Loading speed", "under 2.5 s", "0.9 s or less"],
     ["Cumulative Layout Shift (CLS)", "Visual stability", "under 0.1", "0"],
     ["Interaction to Next Paint (INP)", "Responsiveness", "under 200 ms", ""],
