@@ -55,9 +55,9 @@ const METRICS: [string, string, string, string, string][] = [
   ["Click-through rate (CTR) on place cards", "Do the cards invite action?", "over 30%", "Analytics events", "Planned for launch"],
   ["Conversion: saved resource, printed sheet", "Did the site help someone act?", "over 15% of sessions", "Analytics events", "Planned for launch"],
   ["Interaction to Next Paint (INP)", "Responsiveness", "under 200 ms", "Real-user data from Chrome", "Planned for launch"],
-  ["Largest Contentful Paint (LCP)", "Loading speed", "under 2.5 s", "Google Lighthouse", "1.7 to 2.2 s on a phone, 0.5 s or less on a laptop"],
+  ["Largest Contentful Paint (LCP)", "Loading speed", "under 2.5 s", "Google Lighthouse", "0.5 s or less on a laptop. On a simulated slow phone: 1.7 to 2.4 s, and 3.3 s on the 3D town"],
   ["Cumulative Layout Shift (CLS)", "Visual stability", "under 0.1", "Google Lighthouse", "0.012 or less"],
-  ["Lighthouse scores", "Overall quality", "90+ (Accessibility 100)", "Google Lighthouse, phone and laptop", "Accessibility, Best Practices and SEO 100 on every page. Performance 98 to 100 (the 3D town: 86 on a phone)"],
+  ["Lighthouse scores", "Overall quality", "90+ (Accessibility 100)", "Google Lighthouse, phone and laptop", "Accessibility, Best Practices and SEO 100 on every page. Performance 100 on a laptop; on a phone 93 to 99, and 68 to 86 on the 3D town"],
   ["Automated accessibility errors", "Barriers a tool can find", "0", "axe accessibility checker", "0 on every page, on a phone and a laptop"],
 ];
 
@@ -84,7 +84,7 @@ function Metrics() {
         </table>
       </div>
       <p className="small muted">
-        Lab results were measured on 27 November 2026 on the live site: the Town, Lunch, Work, Hours and About pages, on a phone and a laptop. Usage measures need real visitors, so a launch would track them with a privacy-friendly analytics tool such as Plausible, which uses no cookies.
+        Lab results were measured on 28 November 2026 on the live site: the Town, Lunch, Work, Hours and About pages, on a phone and a laptop. Usage measures need real visitors, so a launch would track them with a privacy-friendly analytics tool such as Plausible, which uses no cookies.
       </p>
     </>
   );

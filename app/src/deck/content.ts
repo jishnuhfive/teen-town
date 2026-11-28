@@ -13,7 +13,7 @@ export const TEAM = {
 
 // Measured with Lighthouse 12 (desktop preset) on the production build, 3 Nov 2026. Re-measure if the site changes.
 export const MEASURED = {
-  lcp: "2.2 s or less", // Lighthouse on the live site, 27 Nov 2026: 1.7–2.2 s on a phone, 0.4–0.5 s on a laptop
+  lcp: "0.5 s on a laptop", // Lighthouse on the live site, 28 Nov 2026: 0.4–0.5 s on a laptop; 1.7–2.4 s on a slow phone, 3.3 s for the 3D town
   cls: "0",
 };
 

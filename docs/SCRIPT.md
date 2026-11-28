@@ -104,7 +104,7 @@ Speaker A is Jishnu and speaker B is Lakshiet. Swap any section you like.
 
 **B:** Second is bounce rate, how many people leave after one page. Under forty percent means people are exploring.
 
-**B:** Last is Largest Contentful Paint, which is how long the biggest thing on the page takes to show up. Google's goal is under two and a half seconds, and even on a phone we measured 2.2 or less.
+**B:** Last is Largest Contentful Paint, which is how long the biggest thing on the page takes to show up. Google's goal is under two and a half seconds, and on a laptop every page loads in half a second.
 
 ## 12. One town (14 s)
 

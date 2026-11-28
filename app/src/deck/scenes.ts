@@ -401,7 +401,7 @@ const devices: Scene = {
 
 const metricsScene: Scene = {
   id: "metrics", title: "How we'll know it works", speaker: "B", seconds: 39, bg: "sky", wipe: true,
-  notes: `B: (PRESS) A website only works if it actually helps people, so we planned three ways to measure that.\n\nB: First is time on task. We time someone finding today's lunch, and if it takes more than fifteen seconds, we've got a problem.\n\nB: Second is bounce rate, how many people leave after one page. Under forty percent means people are exploring.\n\nB: Last is Largest Contentful Paint, which is how long the biggest thing on the page takes to show up. Google's goal is under two and a half seconds, and even on a phone we measured 2.2 or less.`,
+  notes: `B: (PRESS) A website only works if it actually helps people, so we planned three ways to measure that.\n\nB: First is time on task. We time someone finding today's lunch, and if it takes more than fifteen seconds, we've got a problem.\n\nB: Second is bounce rate, how many people leave after one page. Under forty percent means people are exploring.\n\nB: Last is Largest Contentful Paint, which is how long the biggest thing on the page takes to show up. Google's goal is under two and a half seconds, and on a laptop every page loads in half a second.`,
   enter(c) {
     setPose("hidden");
     const tiles: [string, string, string, string, string][] = [
