@@ -24,7 +24,6 @@ type Props = {
   growth?: number; // 0–1: how much the Stamp Tree has grown with volunteer hours
 };
 
-const STATUS: Record<OpenState, string> = { open: "open now", closed: "closed now", unknown: "" };
 const SHORT: Record<OpenState, string> = { open: "Open", closed: "Closed", unknown: "" };
 
 export function TownCanvas(p: Props) {
