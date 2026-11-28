@@ -21,8 +21,9 @@ function tagFor(d: string) {
 }
 
 // `embedded`: shown inside the Lunch page ("Plan my week"), so it has no page frame or title of its own.
-export default function Plan({ embedded = false }: { embedded?: boolean }) {
-  const [monday, setMonday] = useState(() => mondayOf(new Date()));
+// `week`: the Monday the Lunch page is showing, so on a weekend or a break the plan opens on the next school week.
+export default function Plan({ embedded = false, week }: { embedded?: boolean; week?: Date }) {
+  const [monday, setMonday] = useState(() => mondayOf(week ?? new Date()));
   const { plan } = progress.use();
   const [copied, setCopied] = useState<"" | "done" | "fallback">("");
   const sheet = useRef<HTMLDivElement>(null);

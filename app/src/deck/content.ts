@@ -13,7 +13,7 @@ export const TEAM = {
 
 // Measured with Lighthouse 12 (desktop preset) on the production build, 3 Nov 2026. Re-measure if the site changes.
 export const MEASURED = {
-  lcp: "0.9 s or less", // Lunch, Work, Hours 0.6 s; the 3D Town 0.9 s
+  lcp: "2.2 s or less", // Lighthouse on the live site, 27 Nov 2026: 1.7–2.2 s on a phone, 0.4–0.5 s on a laptop
   cls: "0",
 };
 
@@ -60,7 +60,7 @@ export const LISTING_COUNT = RESOURCES.length;
 export const EMPLOYER_COUNT = EMPLOYERS.length;
 export const PLACE_COUNT = Object.keys(PLACES).length;
 
-// WCAG contrast ratio of two colours, so the slide shows the real number for the site's own tokens.
+// WCAG contrast ratio of two colors, so the slide shows the real number for the site's own tokens.
 const lum = (hex: string) => {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;

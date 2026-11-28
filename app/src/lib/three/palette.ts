@@ -2,8 +2,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-// Table Town's colours (the same family as tokens.css) and the Kit: a tiny toolbox that builds the town out of
-// primitives, each with a cartoon outline. Units are metres-ish: a person is about 0.9 tall, a building about 3–6.
+// Table Town's colors (the same family as tokens.css) and the Kit: a tiny toolbox that builds the town out of
+// primitives, each with a cartoon outline. Units are meters-ish: a person is about 0.9 tall, a building about 3–6.
 export const PALETTE = {
   cream: "#FFF3DC", wallYellow: "#FFE0A6", sage: "#B7DDB0", skyWall: "#CFE9F5", skyWall2: "#B7DBEE",
   coral: "#F7B7A3", mint: "#CFEFE2", peach: "#FF8A5B", peachFruit: "#FF9A6B", roofRed: "#E5603A",
@@ -74,7 +74,7 @@ export class Kit {
     this.tracked.push({ mat: this.glass, base: this.glass.color.clone() });
   }
 
-  // One material per colour per kit (so a building can be dimmed on its own).
+  // One material per color per kit (so a building can be dimmed on its own).
   mat(hex: string) {
     let m = this.materials.get(hex);
     if (!m) {
@@ -85,7 +85,7 @@ export class Kit {
     return m;
   }
 
-  // 0 = normal colours, 1 = washed-out grey. Used when a filter excludes a building.
+  // 0 = normal colors, 1 = washed-out gray. Used when a filter excludes a building.
   setDim(v: number) {
     for (const { mat, base } of this.tracked) mat.color.copy(base).lerp(DIM_COLOR, v * 0.75);
   }
@@ -122,7 +122,7 @@ export class Kit {
     return m;
   }
 
-  // For the helpers below, pos.y is the BASE (so stacking is easy); for sph it is the centre.
+  // For the helpers below, pos.y is the BASE (so stacking is easy); for sph it is the center.
   box(w: number, h: number, d: number, c: string | THREE.Material, pos: V3 = [0, 0, 0], o: PartOpts = {}) {
     return this.mesh(new THREE.BoxGeometry(w, h, d), c, [pos[0], pos[1] + h / 2, pos[2]], o);
   }

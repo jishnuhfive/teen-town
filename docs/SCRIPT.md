@@ -46,7 +46,7 @@ Speaker A is Jishnu and speaker B is Lakshiet. Swap any section you like.
 
 **B:** Let's open one up. It shows who can come, what to bring, what to expect, and how to sign up.
 
-**B:** This part really matters to us. Down here is where this came from and when we read it. All thirty-five records have that, and when sources disagreed, we went with the organization's own page. If a teen shows up somewhere because of us, we'd better be right.
+**B:** Now look right here. You can see where this came from and when we checked it. All thirty-five records show that, and if sources disagreed, we trusted the organization's own page. If a teen shows up somewhere because of us, we have to get it right.
 
 ## 5. Work (48 s)
 
@@ -94,7 +94,7 @@ Speaker A is Jishnu and speaker B is Lakshiet. Swap any section you like.
 
 ## 10. Every screen (18 s)
 
-**B:** *(PRESS)* These are three live copies of the site, on a laptop, a tablet and a phone. The header, tab bar and colors are the same everywhere, so once you learn it, you've learned it.
+**B:** *(PRESS)* Here's the site running live on a laptop, a tablet and a phone. The header, tab bar and colors stay the same on all three, so it feels familiar on whatever you're using.
 
 ## 11. How we'll know it works (39 s)
 
@@ -104,7 +104,7 @@ Speaker A is Jishnu and speaker B is Lakshiet. Swap any section you like.
 
 **B:** Second is bounce rate, how many people leave after one page. Under forty percent means people are exploring.
 
-**B:** Last is Largest Contentful Paint, which is how long the biggest thing on the page takes to show up. Google's goal is under two and a half seconds, and we measured 0.9 or less.
+**B:** Last is Largest Contentful Paint, which is how long the biggest thing on the page takes to show up. Google's goal is under two and a half seconds, and even on a phone we measured 2.2 or less.
 
 ## 12. One town (14 s)
 

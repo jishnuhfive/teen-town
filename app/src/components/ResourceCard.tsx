@@ -144,7 +144,7 @@ export function ResourceCard({ r, at, headingLevel = 2, showOnTown }: Props) {
       )}
 
       {r.offers.length > 0 && (
-        <section className={css.block} aria-label={guide ? "Steps and rules" : "What you'll find"}>
+        <section className={css.block} aria-label={`${guide ? "Steps and rules" : "What you'll find"}: ${r.name}`}>
           <h3 className={css.sub}>{guide ? "Steps and rules" : "What you'll find"}</h3>
           {guide ? (
             <ol className={css.list}>{r.offers.map((o) => <li key={o}>{o.replace(/^\d+\.\s*/, "")}</li>)}</ol>
@@ -178,7 +178,7 @@ export function ResourceCard({ r, at, headingLevel = 2, showOnTown }: Props) {
       )}
 
       {!landmark && !guide && (
-        <section className={css.block} aria-label="Hours">
+        <section className={css.block} aria-label={`Hours: ${r.name}`}>
           <h3 className={css.sub}>Hours</h3>
           {r.hours && r.hoursConfirmed ? (
             <>
@@ -204,7 +204,7 @@ export function ResourceCard({ r, at, headingLevel = 2, showOnTown }: Props) {
       </dl>
 
       {!landmark && (r.bring.length > 0 || r.expect.length > 0) && (
-        <section className={css.block} aria-label="Before you go">
+        <section className={css.block} aria-label={`Before you go: ${r.name}`}>
           <h3 className={css.sub}>Before you go</h3>
           {r.bring.length > 0 && (
             <fieldset className={css.checks}>
@@ -236,7 +236,7 @@ export function ResourceCard({ r, at, headingLevel = 2, showOnTown }: Props) {
       </p>
 
       {r.kind !== "guide" && mapQuery && (
-        <section className={css.block} aria-label="Map">
+        <section className={css.block} aria-label={`Map: ${r.name}`}>
           <h3 className={css.sub}>Map</h3>
           <MapPreview place={{ name: r.name, address: r.address, mapQuery: r.mapQuery }} phone={r.phone} />
         </section>

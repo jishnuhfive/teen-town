@@ -56,7 +56,7 @@ export function TabIcon({ name }: { name: keyof typeof TAB_ICONS }) {
   return <C />;
 }
 
-// — Flat building glyphs (used by the 2D town and the Help page), in the town's own colours. —
+// — Flat building glyphs (used by the 2D town and the Help page), in the town's own colors. —
 const OL = "#2B2118";
 export function BuildingGlyph({ id, size = 64 }: { id: BuildingId; size?: number }) {
   const s = { stroke: OL, strokeWidth: 2, strokeLinejoin: "round" as const };

@@ -63,7 +63,6 @@ export function MapPreview({ place, phone }: { place: PlaceForMap; phone?: strin
         <a className="btn btn--ghost btn--small" href={mapsOpenUrl(place)} target="_blank" rel="noopener" onClick={() => earn("open-map")}>Open in Google Maps</a>
         <a className="btn btn--ghost btn--small" href={mapsDirectionsUrl(place)} target="_blank" rel="noopener" onClick={() => earn("open-map")}>Directions</a>
       </div>
-      <p className={`small muted ${css.url}`}>{mapsOpenUrl(place)}</p>
       <p className="small muted">Showing the map loads it from Google. Teen Town does not send anything else.</p>
     </div>
   );

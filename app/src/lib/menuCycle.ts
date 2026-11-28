@@ -29,8 +29,17 @@ export function buildCycle(posted: Record<string, MenuDay>): (MenuDay | undefine
   return cycle;
 }
 
-// Days the team knows school is closed (breaks, holidays). Fill from the Fulton County Schools calendar: ISO dates.
-export const NO_SCHOOL: Record<string, string> = {};
+// Days school is closed (breaks, holidays), from the Fulton County Schools 2026–27 calendar: ISO dates.
+// Thanksgiving and winter break only, for now. Add the later breaks once the team confirms them on the district calendar.
+const closedRange = (from: string, to: string, why: string) => {
+  const out: Record<string, string> = {};
+  for (let d = parseIso(from); isoDate(d) <= to; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) out[isoDate(d)] = why;
+  return out;
+};
+export const NO_SCHOOL: Record<string, string> = {
+  ...closedRange("2026-11-23", "2026-11-27", "Thanksgiving break"),
+  ...closedRange("2026-12-21", "2027-01-01", "Winter break"),
+};
 
 export function makeMenuLookup(posted: Record<string, MenuDay>) {
   const cycle = buildCycle(posted);

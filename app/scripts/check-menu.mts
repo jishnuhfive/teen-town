@@ -16,7 +16,9 @@ const postedDays = Object.entries(POSTED).filter(([, m]) => !m.closed).map(([d])
 check(postedDays.every((d) => { const r = at(d); return "source" in r && r.source === "posted" && r.menu === POSTED[d]; }), `all ${postedDays.length} posted school days return "posted"`);
 
 // 2. November dates use the matching October slot (tested pairs from the update prompt).
-const pairs: [string, string][] = [["2026-11-02", "2026-09-28"], ["2026-11-05", "2026-10-01"], ["2026-11-09", "2026-10-05"], ["2026-11-23", "2026-10-19"], ["2026-11-30", "2026-09-28"], ["2026-12-28", "2026-10-26"]];
+const pairs: [string, string][] = [["2026-11-02", "2026-09-28"], ["2026-11-05", "2026-10-01"], ["2026-11-09", "2026-10-05"], ["2026-11-30", "2026-09-28"], ["2027-01-04", "2026-09-28"]];
+// School breaks have no menu even though the cycle would give one.
+for (const d of ["2026-11-23", "2026-11-26", "2026-12-28", "2027-01-01"]) check(lookup(parseIso(d)).menu === null, `${d} is a school break`);
 for (const [date, from] of pairs) {
   const r = at(date);
   check("source" in r && r.source === "cycle" && r.menu === POSTED[from], `${date} repeats the ${from} menu`);

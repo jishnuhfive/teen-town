@@ -4,7 +4,7 @@ import { Kit, PALETTE as P, mergeStatic, type V3 } from "./palette";
 import type { BuildingId } from "../types";
 
 // The seven places in Table Town, built from primitives. Every building faces +z (its front), is roughly 6 wide,
-// and stands on y = 0 with its centre at the origin. The town rotates and places them.
+// and stands on y = 0 with its center at the origin. The town rotates and places them.
 export type Building = {
   id: BuildingId;
   root: THREE.Group; // placed in the world by the town; carries userData.buildingId for picking

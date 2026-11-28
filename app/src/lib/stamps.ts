@@ -15,7 +15,7 @@ export const STAMPS: StampDef[] = [
   { id: "hours-25", group: "Give", name: "25 hours", how: "Log 25 volunteer hours.", glyph: "h25", fill: "#B7DDB0" },
   { id: "hours-50", group: "Give", name: "50 hours", how: "Log 50 volunteer hours.", glyph: "h50", fill: "#FFE0A6" },
   { id: "hours-100", group: "Give", name: "100 hours", how: "Log 100 volunteer hours.", glyph: "h100", fill: "#FFC247" },
-  { id: "three-orgs", group: "Give", name: "Three places", how: "Log hours with 3 different organisations.", glyph: "orgs", fill: "#F7B7A3" },
+  { id: "three-orgs", group: "Give", name: "Three places", how: "Log hours with 3 different organizations.", glyph: "orgs", fill: "#F7B7A3" },
   { id: "set-age", group: "Work", name: "About me", how: "Set your age.", glyph: "age", fill: "#E6E1F5" },
   { id: "permit-read", group: "Work", name: "Permit reader", how: "Open the work-permit steps.", glyph: "permit", fill: "#BFE6F7" },
   { id: "permit-ready", group: "Work", name: "Permit ready", how: "Tick all five work-permit steps.", glyph: "permitok", fill: "#CDEBF8" },

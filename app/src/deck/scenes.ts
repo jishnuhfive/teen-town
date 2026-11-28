@@ -170,7 +170,7 @@ const storm: Scene = {
 // ─── The demos: the real site, driven by its real controls ───
 const give: Scene = {
   id: "give", title: "Give", speaker: "B", seconds: 46, bg: "sky", demo: true,
-  notes: `B: (PRESS) This is our actual website, running live. That's Alpharetta, with twelve real places to explore.\n\nB: Say you're fifteen and you want to volunteer. Places that don't fit fade out, but they stay on the map, so you can see what's ahead.\n\nB: Let's open one up. It shows who can come, what to bring, what to expect, and how to sign up.\n\nB: This part really matters to us. Down here is where this came from and when we read it. All thirty-five records have that, and when sources disagreed, we went with the organization's own page. If a teen shows up somewhere because of us, we'd better be right.`,
+  notes: `B: (PRESS) This is our actual website, running live. That's Alpharetta, with twelve real places to explore.\n\nB: Say you're fifteen and you want to volunteer. Places that don't fit fade out, but they stay on the map, so you can see what's ahead.\n\nB: Let's open one up. It shows who can come, what to bring, what to expect, and how to sign up.\n\nB: Now look right here. You can see where this came from and when we checked it. All thirty-five records show that, and if sources disagreed, we trusted the organization's own page. If a teen shows up somewhere because of us, we have to get it right.`,
   async enter(c) {
     await ensureSite("/");
     const w = liveWindow();
@@ -295,7 +295,7 @@ const lunch: Scene = {
       await p.scrollTo(p.byText("h1", "School lunch"), .1);
       await p.click(p.byText("button", "Plan my week"));
       await p.wait(500);
-      // At a weekend the menu shows next week, while the plan opens on this one.
+      // The plan opens on the week the menu shows; if nothing is planned there, step forward a week.
       if (!liveWindow()?.document.querySelector('button[aria-label^="Remove "]')) await p.click('button[aria-label="Next week"]');
       await p.hover(p.byText("button", "Print my week"));
     } },
@@ -382,7 +382,7 @@ const forEveryone: Scene = {
 let extras: HTMLElement[] = [];
 const devices: Scene = {
   id: "devices", title: "Every screen", speaker: "B", seconds: 18, bg: "sky",
-  notes: `B: (PRESS) These are three live copies of the site, on a laptop, a tablet and a phone. The header, tab bar and colors are the same everywhere, so once you learn it, you've learned it.`,
+  notes: `B: (PRESS) Here's the site running live on a laptop, a tablet and a phone. The header, tab bar and colors stay the same on all three, so it feels familiar on whatever you're using.`,
   enter(c) {
     setPose("laptop", 1);
     const s = h(c.layer, "devices");
@@ -401,7 +401,7 @@ const devices: Scene = {
 
 const metricsScene: Scene = {
   id: "metrics", title: "How we'll know it works", speaker: "B", seconds: 39, bg: "sky", wipe: true,
-  notes: `B: (PRESS) A website only works if it actually helps people, so we planned three ways to measure that.\n\nB: First is time on task. We time someone finding today's lunch, and if it takes more than fifteen seconds, we've got a problem.\n\nB: Second is bounce rate, how many people leave after one page. Under forty percent means people are exploring.\n\nB: Last is Largest Contentful Paint, which is how long the biggest thing on the page takes to show up. Google's goal is under two and a half seconds, and we measured 0.9 or less.`,
+  notes: `B: (PRESS) A website only works if it actually helps people, so we planned three ways to measure that.\n\nB: First is time on task. We time someone finding today's lunch, and if it takes more than fifteen seconds, we've got a problem.\n\nB: Second is bounce rate, how many people leave after one page. Under forty percent means people are exploring.\n\nB: Last is Largest Contentful Paint, which is how long the biggest thing on the page takes to show up. Google's goal is under two and a half seconds, and even on a phone we measured 2.2 or less.`,
   enter(c) {
     setPose("hidden");
     const tiles: [string, string, string, string, string][] = [

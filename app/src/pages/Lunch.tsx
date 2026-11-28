@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { Split } from "../components/Split";
 import { IconCheck, IconChevron, IconPlus, IconSearch, PeachLogo } from "../components/Icons";
 import { MILK, SCHOOL, lookupMenu, parseItem } from "../data/menu";
-import { nextMenuDay, type MenuResult } from "../lib/menuCycle";
+import { nextMenuDay, NO_SCHOOL, type MenuResult } from "../lib/menuCycle";
 import { addDays, fmtLongDay, fmtShort, fmtWeek, fromIso, iso, mondayOf, weekDates, DAYS } from "../lib/dates";
 import { progress } from "../lib/store";
 import { earn } from "../lib/stamps";
@@ -17,7 +17,7 @@ import Plan from "./Plan";
 import { ALL } from "../lib/places";
 import css from "./Lunch.module.css";
 
-// Decoration only: a coloured stripe per group.
+// Decoration only: a colored stripe per group.
 const STRIPE: Record<string, string> = {
   Entree: "#FF8A5B", "Chef Selection Crispy Chicken Basket": "#FFC247", "Chef Selection Hot Sandwich": "#E5603A",
   Vegetarian: "#5FB46F", Fruit: "#F6A5B0", "Fruit Juice": "#FF9F43", Vegetable: "#3E8E5A", Bonus: "#BFE6F7",
@@ -103,7 +103,7 @@ export default function Lunch() {
         <button type="button" aria-pressed={view === "plan"} onClick={() => setParams({ view: "plan" }, { replace: true })}>Plan my week</button>
       </div>
 
-      {view === "plan" ? <Plan embedded /> : (<>
+      {view === "plan" ? <Plan embedded week={monday} /> : (<>
 
       <section className={css.week} aria-labelledby="week-title" data-rise>
         <div className={css.weekHead}>
@@ -157,7 +157,7 @@ export default function Lunch() {
           <div className={`card ${css.empty}`} data-rise>
             <PeachLogo width={72} height={72} />
             <div>
-              <h3>{"reason" in result ? EMPTY[result.reason] : EMPTY["no-menu"]}</h3>
+              <h3>{"reason" in result ? (result.reason === "no-school" && NO_SCHOOL[result.date] ? `No school this day: ${NO_SCHOOL[result.date]}.` : EMPTY[result.reason]) : EMPTY["no-menu"]}</h3>
               <p>Pip only shows the district's menus and their monthly cycle. We never guess.</p>
               {next && (
                 <button type="button" className="btn btn--sun btn--small" onClick={() => { const n = fromIso(next); setMonday(mondayOf(n)); setSelected(next); }}>
@@ -182,9 +182,9 @@ export default function Lunch() {
             {groups.length === 0 && <p className={css.none} role="status">Nothing matches. Try another word, or turn off "Vegetarian only".</p>}
             <div className={css.grid}>
               {groups.map(({ g, items }) => (
-                <section key={g} className={`card ${css.plate}`} aria-labelledby={`g-${g}`} data-rise>
+                <section key={g} className={`card ${css.plate}`} aria-labelledby={`g-${g.replace(/\W+/g, "-")}`} data-rise>
                   <span className={css.stripe} style={{ background: STRIPE[g] ?? "#FF8A5B" }} aria-hidden="true" />
-                  <h3 id={`g-${g}`} className={css.group}>{g}</h3>
+                  <h3 id={`g-${g.replace(/\W+/g, "-")}`} className={css.group}>{g}</h3>
                   <ul className={css.items}>
                     {items.map((it) => {
                       const added = (plan[selected] ?? []).includes(it.name);

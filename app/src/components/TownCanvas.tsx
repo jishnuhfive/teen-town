@@ -126,11 +126,12 @@ export function TownCanvas(p: Props) {
               className={css.label}
               data-state={landmark ? "landmark" : state}
               aria-pressed={p.selected === id}
-              aria-label={landmark ? `${p.names[id]}, landmark` : STATUS[state] ? `${p.names[id]}, ${STATUS[state]}` : p.names[id]}
+              aria-label={landmark ? `${p.names[id]} Landmark` : SHORT[state] ? `${p.names[id]} ${SHORT[state]}` : p.names[id]}
               onClick={() => p.onSelect(p.selected === id ? null : id)}
             >
               {landmark ? <IconFlag className={css.flag} aria-hidden="true" /> : state !== "unknown" && <span className={css.dot} aria-hidden="true" />}
               {p.names[id]}
+              {(landmark || SHORT[state]) && " "}
               {(landmark || SHORT[state]) && <span className={css.status}>{landmark ? "Landmark" : SHORT[state]}</span>}
             </button>
           );

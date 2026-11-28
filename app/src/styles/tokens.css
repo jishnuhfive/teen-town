@@ -1,8 +1,8 @@
 /* src/styles/tokens.css
-   Teen Town's design tokens. Every colour pair used for text was checked against WCAG 2.2.
+   Teen Town's design tokens. Every color pair used for text was checked against WCAG 2.2.
    Use only these variables in the rest of the CSS. */
 :root {
-  /* colour */
+  /* color */
   --cream: #fff8ec;
   --paper: #ffffff;
   --ink: #1e2b24;

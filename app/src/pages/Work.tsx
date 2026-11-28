@@ -15,19 +15,28 @@ import { permit, jobHunt, JOB_STATUSES, newId, type JobStatus } from "../lib/tee
 import { workLimits, isSummerHours } from "../lib/workLimits";
 import { earn } from "../lib/stamps";
 import { iso, fromIso, fmtLongDay } from "../lib/dates";
+import { NO_SCHOOL } from "../lib/menuCycle";
 import { fmt12 } from "../lib/hours";
 import { usePageReveal } from "../lib/reveal";
 import css from "./Work.module.css";
 
 const NO_AGE_FOUND = "We could not find a hiring age on the official pages for: Kroger, Walmart, McDonald's, Culver's, Burger King, Taco Bell, Panera, Jimmy John's and Lava Island. McDonald's and Culver's say the age varies by location.";
 
+// A weekday is a school day unless the district calendar says school is closed. A week is a school week unless it is
+// summer or school is closed all five weekdays.
+const isSchoolDay = (x: Date) => x.getDay() !== 0 && x.getDay() !== 6 && !NO_SCHOOL[iso(x)];
+const isSchoolWeek = (x: Date) => {
+  if (isSummerHours(x)) return false;
+  const monday = new Date(x.getFullYear(), x.getMonth(), x.getDate() - ((x.getDay() + 6) % 7));
+  return [0, 1, 2, 3, 4].some((i) => !NO_SCHOOL[iso(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i))]);
+};
+
 function CanIWork() {
   const { age } = me.use();
   const [date, setDate] = useState(() => iso(new Date()));
   const d = fromIso(date);
-  const weekday = d.getDay() !== 0 && d.getDay() !== 6;
-  const [schoolDay, setSchoolDay] = useState(weekday);
-  const [schoolWeek, setSchoolWeek] = useState(!isSummerHours(new Date()));
+  const [schoolDay, setSchoolDay] = useState(() => isSchoolDay(d));
+  const [schoolWeek, setSchoolWeek] = useState(() => isSchoolWeek(d));
   const result = age === null ? null : workLimits(age, d, schoolDay, schoolWeek);
   const used = useRef(false);
   useEffect(() => {
@@ -41,7 +50,7 @@ function CanIWork() {
       <div className={css.inputs}>
         <label className={css.field}>
           <span>Date</span>
-          <input className="input" type="date" value={date} onChange={(e) => { if (e.target.value) { setDate(e.target.value); const nd = fromIso(e.target.value); setSchoolDay(nd.getDay() !== 0 && nd.getDay() !== 6); } }} />
+          <input className="input" type="date" value={date} onChange={(e) => { if (e.target.value) { setDate(e.target.value); const nd = fromIso(e.target.value); setSchoolDay(isSchoolDay(nd)); setSchoolWeek(isSchoolWeek(nd)); } }} />
         </label>
         <label className={css.check}><input type="checkbox" checked={schoolDay} onChange={(e) => setSchoolDay(e.target.checked)} /> It's a school day</label>
         <label className={css.check}><input type="checkbox" checked={schoolWeek} onChange={(e) => setSchoolWeek(e.target.checked)} /> It's a school week</label>
@@ -110,6 +119,7 @@ function JobHunt() {
   const add = (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) { setError("Write the name of the business."); return; }
+    if (name.trim().length > 80) { setError("Keep the name to 80 characters or fewer."); return; }
     jobHunt.set((s) => ({ jobs: [...s.jobs, { id: newId(), name: name.trim(), status: "Interested" }] }));
     earn("job-tracked");
     setName("");

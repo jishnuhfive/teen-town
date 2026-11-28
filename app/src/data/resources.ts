@@ -1,7 +1,7 @@
 // src/data/resources.ts
 // Every resource in Teen Town, checked online on 2 November 2026 against the sources named on each record.
 // `source.verified` is for a phone or in-person check by the team. Hours drive "Open now" only when `hoursConfirmed`
-// is true (the hours were read from the organisation's or city's own information). Never add a fact without a source.
+// is true (the hours were read from the organization's or city's own information). Never add a fact without a source.
 import type { Hours, Season } from "../lib/hours";
 import type { BuildingId, Track } from "../lib/types";
 
@@ -92,7 +92,7 @@ export const RESOURCES: Resource[] = [
     hoursNote: "Hours from the Alpharetta Library's own page, read 2 Nov 2026. Check holiday closures.",
     address: "10 Park Plaza, Alpharetta, GA 30009", phone: "404-613-6735", email: null, website: "https://www.fulcolibrary.org/locations/ALPH/",
     bring: ["A photo ID if you want a library card (ask the desk what they need)"],
-    expect: ["Sunday: closed.", "The branch page lists a computer lab, study rooms, meeting rooms and a tablet station. It lists no program labelled for teens."],
+    expect: ["Sunday: closed.", "The branch page lists a computer lab, study rooms, meeting rooms and a tablet station. It lists no program labeled for teens."],
     source: { label: "Fulton County Library System: Alpharetta Library", url: "https://www.fulcolibrary.org/locations/ALPH/", read: READ, verified: null },
   },
   {
@@ -194,8 +194,7 @@ export const RESOURCES: Resource[] = [
     hours: null, hoursConfirmed: false, hoursNote: "Shifts are chosen on the sign-up page. The page lists no days or times.",
     address: "11270 Elkins Road, Roswell, GA 30076 (childcare room: 11275 Elkins Road)", phone: "678-387-4471", email: "vsharma@nfcchelp.org", website: "https://nfcchelp.org/student-volunteer-opportunities/",
     signup: [
-      { label: "Food Pantry / Thrift Shop shifts", url: "https://vhub.at/StudentVolunteering" },
-      { label: "Childcare shifts", url: "https://vhub.at/childcareattendant" },
+      { label: "Food Pantry, Thrift Shop and Childcare shifts", url: "https://nfcchelp.org/student-volunteer-opportunities/" },
       { label: "Thrift Donor Door shifts", url: "https://nfcc.volunteerhub.com/vv2/lp/thriftdonationdoorandsorting/" },
     ],
     bring: ["A parent-signed waiver (under 18)", "A water bottle and a snack", "Leave valuables at home; there is no secure storage"],
@@ -274,7 +273,7 @@ export const RESOURCES: Resource[] = [
     free: true, kidFriendly: null, veg: null, noId: null,
     hours: null, hoursConfirmed: false, hoursNote: "Openings are posted through a sign-up site.",
     address: "11235 Alpharetta Highway, Suite 120, Roswell, GA 30076", phone: "470-359-4105", email: null, website: "https://gigisplayhouse.org/atlanta/volunteer",
-    bring: [], expect: ["Program leaders must be certified through the organisation's learning system."],
+    bring: [], expect: ["Program leaders must be certified through the organization's learning system."],
     source: src("GiGi's Playhouse Atlanta: Volunteering", "https://gigisplayhouse.org/atlanta/volunteer"),
   },
   {
@@ -325,7 +324,7 @@ export const RESOURCES: Resource[] = [
     offers: [
       "100 hours, logged in the class Teams spreadsheet before March 1, 2027 (a hard deadline with no exceptions)",
       "Register by December 31, 2026 using the school's form",
-      "Counts: service with registered nonprofits, AHS clubs or other organisations",
+      "Counts: service with registered nonprofits, AHS clubs or other organizations",
       "Does not count: paid work, service that earns class credit, and money or item donations",
       "Your verification contact cannot be a parent",
     ],

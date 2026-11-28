@@ -239,7 +239,7 @@ export default function Town() {
     <TimeTravel day={when.day} hour={shownHour} isNow={when.isNow} playing={playing || presenting} onDay={setDay} onHour={setHour} onNow={backToNow} onPlay={presenting ? togglePresenter : togglePlay} />
   );
   const stampChip = (
-    <a className={css.stampChip} href="#/passport" onClick={(e) => { e.preventDefault(); go("/passport"); }} data-stamp-anchor aria-label={`My passport: ${stampCount} of ${STAMP_TOTAL} stamps`}>
+    <a className={css.stampChip} href="#/passport" onClick={(e) => { e.preventDefault(); go("/passport"); }} data-stamp-anchor aria-label={`${stampCount} / ${STAMP_TOTAL} passport stamps`}>
       <PeachLogo width={26} height={26} /> <span>{stampCount} / {STAMP_TOTAL}</span>
     </a>
   );

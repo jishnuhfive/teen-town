@@ -1,7 +1,7 @@
 // src/pages/Hours.tsx
 // The hours log: log volunteer and work hours, see totals and milestones, watch the tree grow, print a sheet a
 // supervisor can sign, export a CSV, copy a letter request, and back up or delete everything. All of it stays on
-// this device (localStorage). The log is the teen's own copy; verification must come from the organisation.
+// this device (localStorage). The log is the teen's own copy; verification must come from the organization.
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { Split } from "../components/Split";
 import { AboutYou } from "../components/AboutYou";
@@ -26,7 +26,8 @@ function validate(d: Draft) {
   const e: Partial<Record<keyof Draft, string>> = {};
   if (!d.date) e.date = "Pick the date.";
   else if (d.date > iso(new Date())) e.date = "The date can't be in the future.";
-  if (!d.org.trim()) e.org = "Write the organisation's name.";
+  else if (d.date < `${new Date().getFullYear() - 6}-01-01`) e.date = "That date is too long ago. Use a date from the last few years.";
+  if (!d.org.trim()) e.org = "Write the organization's name.";
   const h = Number(d.hours);
   if (!d.hours || Number.isNaN(h)) e.hours = "Write the number of hours.";
   else if (h < 0.25 || h > 12) e.hours = "Hours must be between 0.25 and 12.";
@@ -35,7 +36,7 @@ function validate(d: Draft) {
   return e;
 }
 
-// Stamps for logging: first entry, volunteer-hour milestones, three different organisations.
+// Stamps for logging: first entry, volunteer-hour milestones, three different organizations.
 function awardStamps(log: LogEntry[]) {
   if (log.length) earn("log-first");
   const v = totalHours(log, "volunteer");
@@ -158,7 +159,7 @@ export default function Hours() {
           </ul>
           {orgs.length > 0 && (
             <>
-              <h3 className={css.sub}>By organisation</h3>
+              <h3 className={css.sub}>By organization</h3>
               <ul className={css.orgs}>{orgs.map((o) => <li key={o.org}><span>{o.org}</span><strong>{o.hours} h</strong></li>)}</ul>
             </>
           )}
@@ -179,7 +180,7 @@ export default function Hours() {
             </div>
           </div>
           <div>
-            <label className="label" htmlFor="log-org">Organisation</label>
+            <label className="label" htmlFor="log-org">Organization</label>
             <input id="log-org" className="input" list="org-suggestions" autoComplete="off" value={draft.org} onChange={(e) => set("org", e.target.value)} aria-invalid={!!errors.org} aria-describedby={errors.org ? "log-org-err" : undefined} />
             <datalist id="org-suggestions">{ORG_SUGGESTIONS.map((o) => <option key={o} value={o} />)}</datalist>
             {errors.org && <p id="log-org-err" className="field-error">{errors.org}</p>}
@@ -229,7 +230,7 @@ export default function Hours() {
                 <caption className="visually-hidden">My logged hours</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Date</th><th scope="col">Organisation</th><th scope="col">Hours</th><th scope="col">Type</th><th scope="col">Note</th>
+                    <th scope="col">Date</th><th scope="col">Organization</th><th scope="col">Hours</th><th scope="col">Type</th><th scope="col">Note</th>
                     <th scope="col" className="print-cell">Supervisor name / signature / phone</th>
                     <th scope="col" data-no-print><span className="visually-hidden">Actions</span></th>
                   </tr>
@@ -254,7 +255,7 @@ export default function Hours() {
             </div>
           )}
           <p className="print-only">Total: {totalHours(log)} hours ({vol} volunteer, {work} work).</p>
-          <p className="print-only">Log kept by the student. Verification must come from the organisation. Do not add private details about anyone.</p>
+          <p className="print-only">Log kept by the student. Verification must come from the organization. Do not add private details about anyone.</p>
         </div>
         <div className={css.row} data-rise>
           <button type="button" className="btn" onClick={printSheet} disabled={!log.length}><IconPrint /> Print service hours sheet</button>
@@ -264,8 +265,8 @@ export default function Hours() {
 
       <section className={`card ${css.block}`} aria-labelledby="letter" data-rise>
         <h2 id="letter">Ask for an hours letter</h2>
-        <p>Pick an organisation and copy a short message asking them to confirm your hours.</p>
-        <label className="label" htmlFor="letter-org">Organisation</label>
+        <p>Pick an organization and copy a short message asking them to confirm your hours.</p>
+        <label className="label" htmlFor="letter-org">Organization</label>
         <select id="letter-org" className="select" value={letterOrg} onChange={(e) => { setLetterOrg(e.target.value); setCopied(""); }}>
           <option value="">Choose…</option>
           {orgs.map((o) => <option key={o.org} value={o.org}>{o.org}</option>)}

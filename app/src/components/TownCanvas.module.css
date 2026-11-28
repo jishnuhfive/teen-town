@@ -127,7 +127,7 @@
   background: var(--closed-dot);
   box-shadow: none;
   outline: none;
-  border-radius: 2px; /* a square: shape as well as colour */
+  border-radius: 2px; /* a square: shape as well as color */
 }
 
 .status {

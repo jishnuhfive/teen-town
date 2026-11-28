@@ -320,7 +320,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {(
         <footer className={css.footer} data-shell data-town={isTown && !mode2D ? "3d" : undefined}>
           <p>
-            Teen Town is a student project. It is not run by, or affiliated with, Fulton County Schools, Alpharetta High School, FBLA, the City of Alpharetta or any organisation listed.{" "}
+            Teen Town is a student project. It is not run by, or affiliated with, Fulton County Schools, Alpharetta High School, FBLA, the City of Alpharetta or any organization listed.{" "}
             <TLink to="/about">About &amp; sources →</TLink>
           </p>
         </footer>
