@@ -225,6 +225,10 @@
 .switch input:checked + .switchTrack .switchThumb { transform: translateX(20px); }
 .switch input:focus-visible + .switchTrack { outline: 3px solid var(--forest); outline-offset: 3px; }
 
+.nameField { display: grid; gap: 6px; }
+.nameField :global(.input) { max-width: 320px; }
+.confirm { display: grid; gap: var(--s2); border: 2px solid var(--ink); border-radius: 16px; padding: var(--s3); background: var(--paper); margin-top: var(--s2); }
+
 .presenter {
   justify-self: start;
   min-height: 44px;

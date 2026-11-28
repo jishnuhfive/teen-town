@@ -3,7 +3,7 @@
 .top { display: grid; gap: var(--s4); grid-template-columns: 1fr; margin-bottom: var(--s5); }
 @media (min-width: 860px) { .top { grid-template-columns: minmax(260px, 340px) 1fr; } }
 .totals { display: grid; gap: var(--s2); align-content: start; justify-items: start; }
-.tree { width: 160px; height: 160px; justify-self: center; }
+.greet { justify-self: center; font-weight: 700; color: var(--forest); text-align: center; }
 .big { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; }
 .milestones { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .sub { font-family: var(--font-body); font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); margin-top: var(--s2); }

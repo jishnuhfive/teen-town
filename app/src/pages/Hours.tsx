@@ -9,12 +9,13 @@ import { IconClose, IconCopy, IconPrint } from "../components/Icons";
 import { ALL } from "../lib/places";
 import { me } from "../lib/me";
 import { hoursLog, jobHunt, permit, newId } from "../lib/teenStore";
-import { byOrg, growth, milestonesReached, nextMilestone, toCsv, totalHours, MILESTONES, type LogEntry } from "../lib/hoursLog";
+import { byOrg, milestonesReached, nextMilestone, toCsv, totalHours, MILESTONES, type LogEntry } from "../lib/hoursLog";
 import { earn } from "../lib/stamps";
 import { iso, fmtDate, fromIso } from "../lib/dates";
 import { printElement } from "../lib/print";
 import { track } from "../lib/track";
 import { usePageReveal } from "../lib/reveal";
+import { HoursTree } from "../components/HoursTree";
 import css from "./Hours.module.css";
 
 type Draft = { date: string; org: string; hours: string; kind: LogEntry["kind"]; note: string };
@@ -44,23 +45,9 @@ function awardStamps(log: LogEntry[]) {
   if (new Set(log.filter((e) => e.kind === "volunteer").map((e) => e.org.trim().toLowerCase())).size >= 3) earn("three-orgs");
 }
 
-function TreeArt({ g }: { g: number }) {
-  const s = 0.82 + 0.36 * g; // same growth as the 3D Stamp Tree
-  return (
-    <svg viewBox="0 0 200 200" className={css.tree} role="img" aria-label={`Your tree is ${Math.round(g * 100)}% grown`}>
-      <ellipse cx="100" cy="186" rx="70" ry="8" fill="#8CCB6B" stroke="#2B2118" strokeWidth="2.5" />
-      <g style={{ transform: `scale(${s})`, transformOrigin: "100px 186px", transition: "transform 1.2s cubic-bezier(0.22, 1, 0.36, 1)" }}>
-        <path d="M92 186c3-30 2-52-4-70l12 4 12-4c-6 18-7 40-4 70Z" fill="#8A5A33" stroke="#2B2118" strokeWidth="2.5" strokeLinejoin="round" />
-        {[[100, 84, 50, "#5FB46F"], [62, 104, 32, "#3E8E5A"], [138, 100, 32, "#5FB46F"], [100, 50, 30, "#3E8E5A"]].map(([x, y, r, c], i) => (
-          <circle key={i} cx={x} cy={y} r={r} fill={c as string} stroke="#2B2118" strokeWidth="2.5" />
-        ))}
-      </g>
-    </svg>
-  );
-}
-
 export default function Hours() {
   const { log } = hoursLog.use();
+  const name = me.use().name.trim();
   const [draft, setDraft] = useState<Draft>(blank);
   const [editing, setEditing] = useState<string | null>(null);
   const [errors, setErrors] = useState<Partial<Record<keyof Draft, string>>>({});
@@ -148,7 +135,8 @@ export default function Hours() {
       <div className={css.top}>
         <section className={`card ${css.totals}`} aria-labelledby="totals" data-rise>
           <h2 id="totals">Totals</h2>
-          <TreeArt g={growth(vol)} />
+          <HoursTree hours={vol} />
+          {name && <p className={css.greet}>{vol > 0 ? `Nice work, ${name}!` : `Hi ${name}! Log your first hours to plant your tree.`}</p>}
           <p className={css.big}>{vol} volunteer {vol === 1 ? "hour" : "hours"}</p>
           <p>{work} work {work === 1 ? "hour" : "hours"}</p>
           <p className="small">{next === null ? "You reached 100 volunteer hours. Amazing." : `${Math.round((next - vol) * 100) / 100} more hours to ${next}.`}</p>
@@ -220,7 +208,7 @@ export default function Hours() {
         <div ref={sheet} className={css.sheet}>
           <div className="print-only">
             <h2>Service hours sheet</h2>
-            <p>Student: ______________________ · Printed {fmtDate(new Date())}</p>
+            <p>Student: {name || "______________________"} · Printed {fmtDate(new Date())}</p>
           </div>
           {sorted.length === 0 ? (
             <p className="muted">No hours yet. Use the form above to log your first ones.</p>

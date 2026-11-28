@@ -12,7 +12,8 @@ import { useGo } from "../lib/nav";
 import { STAMP_BY_ID } from "../lib/stamps";
 import { track } from "../lib/track";
 import { DEMO } from "../lib/places";
-import { me } from "../lib/me";
+import { me, NAME_MAX } from "../lib/me";
+import { downloadBackup, restoreBackup } from "../lib/backup";
 import { IconClose, IconFilter, IconSettings, PeachLogo, TabIcon } from "./Icons";
 import { Stamp } from "./Stamp";
 import css from "./Shell.module.css";
@@ -137,6 +138,65 @@ function Switch({ label, hint, checked, onChange }: { label: string; hint?: stri
   );
 }
 
+// The first name is optional and never leaves the device. It only makes the site feel like yours.
+function NameField() {
+  const { name } = me.use();
+  return (
+    <label className={css.nameField}>
+      <span className={css.switchLabel}>Your first name <span className="small muted">(optional)</span></span>
+      <input className="input" value={name} maxLength={NAME_MAX} autoComplete="given-name" onChange={(e) => me.set({ name: e.target.value.replace(/\s+/g, " ").trimStart() })} />
+      <span className="small muted">Used for greetings and on your printed hours sheet. Saved only on this device.</span>
+    </label>
+  );
+}
+
+// No accounts: a backup file is how a teen keeps a copy or moves to another device.
+function MyData() {
+  const file = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState<string | null>(null);
+  const [msg, setMsg] = useState("");
+  const load = (text: string) => {
+    const r = restoreBackup(text);
+    if (!r.ok) { setPending(null); setMsg(r.error); return; }
+    setMsg("Loaded. Opening your data…");
+    window.setTimeout(() => window.location.reload(), 600);
+  };
+  return (
+    <fieldset className={css.seg}>
+      <legend className={css.segLegend}>Your data</legend>
+      <p className="small muted">There are no accounts. To keep a copy, or to use another device, save your data as a file and load it there.</p>
+      <div className={css.segRow}>
+        <button type="button" className="btn btn--small" onClick={() => { downloadBackup(); setMsg("Saved. Look for the file in your downloads."); }}>Save my data</button>
+        <button type="button" className="btn btn--ghost btn--small" onClick={() => file.current?.click()}>Load my data</button>
+        <input
+          ref={file}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (!f) return;
+            if (f.size > 1_000_000) { setMsg("That file is too big to be a Teen Town backup."); return; }
+            setPending(await f.text());
+            setMsg("");
+          }}
+        />
+      </div>
+      {pending && (
+        <div className={css.confirm} role="alert">
+          <p>Loading replaces everything Teen Town has saved on this device. Continue?</p>
+          <div className={css.segRow}>
+            <button type="button" className="btn btn--small" onClick={() => load(pending)}>Yes, load it</button>
+            <button type="button" className="btn btn--ghost btn--small" onClick={() => setPending(null)}>Cancel</button>
+          </div>
+        </div>
+      )}
+      <p className="small" role="status">{msg}</p>
+    </fieldset>
+  );
+}
+
 function SettingsSheet({ onClose }: { onClose: () => void }) {
   const s = settings.use();
   const sheet = useRef<HTMLDivElement>(null);
@@ -177,6 +237,7 @@ function SettingsSheet({ onClose }: { onClose: () => void }) {
           <h2 id="settings-title">Make it comfortable</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close settings"><IconClose /></button>
         </div>
+        <NameField />
         <Segmented
           legend="Motion"
           value={motion}
@@ -186,7 +247,7 @@ function SettingsSheet({ onClose }: { onClose: () => void }) {
         <Segmented
           legend="Text size"
           value={s.textScale}
-          options={[{ v: 1, label: "A", aria: "Normal text" }, { v: 1.15, label: "A+", aria: "Larger text" }, { v: 1.3, label: "A++", aria: "Largest text" }]}
+          options={[{ v: 1, label: "A", aria: "A, normal text" }, { v: 1.15, label: "A+", aria: "A+, larger text" }, { v: 1.3, label: "A++", aria: "A++, largest text" }]}
           onChange={(v) => set({ textScale: v as Settings["textScale"] })}
         />
         <Switch label="2D town" hint="A flat, simple version of the town. No 3D." checked={s.mode2D} onChange={(v) => { set({ mode2D: v }); if (v) track("mode-2d"); }} />
@@ -194,6 +255,7 @@ function SettingsSheet({ onClose }: { onClose: () => void }) {
         <Switch label="Easy-read font" hint="Atkinson Hyperlegible, made for low vision." checked={s.readable} onChange={(v) => set({ readable: v })} />
         <Switch label="Sound" hint="Soft blips on taps and stamps. Off by default." checked={s.sound} onChange={(v) => { unlockAudio(); set({ sound: v }); if (v) blip(660); }} />
         <p className="small muted">These settings stay on this device.</p>
+        <MyData />
         <button
           type="button"
           className={css.presenter}

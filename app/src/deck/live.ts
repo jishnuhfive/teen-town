@@ -242,7 +242,7 @@ export class Pilot {
     if (!d.querySelector('button[aria-label="Close settings"]')) button("Settings")?.click();
     window.setTimeout(() => {
       d.querySelectorAll<HTMLInputElement>('[role="dialog"] input[role="switch"]:checked').forEach((i) => i.click());
-      d.querySelector<HTMLElement>('button[aria-label="Normal text"]')?.click();
+      d.querySelector<HTMLElement>('button[aria-label="A, normal text"]')?.click();
       d.querySelector<HTMLElement>('button[aria-label="Close settings"]')?.click();
     }, 80);
   }

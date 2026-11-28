@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { Split } from "../components/Split";
 import { IconCheck, IconChevron, IconPlus, IconSearch, PeachLogo } from "../components/Icons";
 import { MILK, SCHOOL, lookupMenu, parseItem } from "../data/menu";
-import { nextMenuDay, NO_SCHOOL, type MenuResult } from "../lib/menuCycle";
+import { nextMenuDay, schoolClosed, type MenuResult } from "../lib/menuCycle";
 import { addDays, fmtLongDay, fmtShort, fmtWeek, fromIso, iso, mondayOf, weekDates, DAYS } from "../lib/dates";
 import { progress } from "../lib/store";
 import { earn } from "../lib/stamps";
@@ -157,7 +157,7 @@ export default function Lunch() {
           <div className={`card ${css.empty}`} data-rise>
             <PeachLogo width={72} height={72} />
             <div>
-              <h3>{"reason" in result ? (result.reason === "no-school" && NO_SCHOOL[result.date] ? `No school this day: ${NO_SCHOOL[result.date]}.` : EMPTY[result.reason]) : EMPTY["no-menu"]}</h3>
+              <h3>{"reason" in result ? (result.reason === "no-school" && schoolClosed(result.date) ? `No school this day: ${schoolClosed(result.date)}.` : EMPTY[result.reason]) : EMPTY["no-menu"]}</h3>
               <p>Pip only shows the district's menus and their monthly cycle. We never guess.</p>
               {next && (
                 <button type="button" className="btn btn--sun btn--small" onClick={() => { const n = fromIso(next); setMonday(mondayOf(n)); setSelected(next); }}>

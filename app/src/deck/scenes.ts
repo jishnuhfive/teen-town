@@ -361,7 +361,7 @@ const forEveryone: Scene = {
       tick(1);
       await settingSwitch(p, "Easy-read font");
       tick(2);
-      await p.click('button[aria-label="Largest text"]');
+      await p.click('button[aria-label="A++, largest text"]');
       await closeSettings(p);
     } },
     { hold: 3000, run: async ({ pilot: p }) => {
@@ -369,7 +369,7 @@ const forEveryone: Scene = {
       await p.click(p.byText("header button", "Settings"));
       await settingSwitch(p, "High contrast");
       await settingSwitch(p, "Easy-read font");
-      await p.click('button[aria-label="Normal text"]');
+      await p.click('button[aria-label="A, normal text"]');
       await settingSwitch(p, "2D town");
       await closeSettings(p);
       await tab(p, "/");

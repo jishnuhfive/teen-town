@@ -12,6 +12,7 @@ import { ui } from "../lib/ui";
 import { fmtDate } from "../lib/dates";
 import { usePageReveal } from "../lib/reveal";
 import css from "./Passport.module.css";
+import { me } from "../lib/me";
 
 // Eighteen peach spots on the illustrated tree, in the order they grow.
 const SPOTS: [number, number][] = [
@@ -44,6 +45,7 @@ export default function Passport() {
   const { stamps: rawStamps, days } = progress.use();
   const stamps = validStamps(rawStamps);
   const { celebrate } = ui.use();
+  const name = me.use().name.trim();
   const dates = stampDates();
   const [confirming, setConfirming] = useState(false);
   const [waving, setWaving] = useState(false);
@@ -73,7 +75,7 @@ export default function Passport() {
     <div className="page" ref={root}>
       <div className="page-head">
         <h1 aria-label="My passport"><Split text="My passport" /></h1>
-        <p className="lede">Volunteer, work and explore to collect stamps. Each one grows a peach on the Stamp Tree.</p>
+        <p className="lede">{name ? `${name}, volunteer` : "Volunteer"}, work and explore to collect stamps. Each one grows a peach on the Stamp Tree.</p>
       </div>
 
       <section className={`card ${css.hero}`} aria-labelledby="tree-title" data-rise>

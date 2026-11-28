@@ -29,23 +29,42 @@ export function buildCycle(posted: Record<string, MenuDay>): (MenuDay | undefine
   return cycle;
 }
 
-// Days school is closed (breaks, holidays), from the Fulton County Schools 2026–27 calendar: ISO dates.
-// Thanksgiving and winter break only, for now. Add the later breaks once the team confirms them on the district calendar.
+// Days students have no school, from the official Fulton County Schools 2026–27 calendar (approved 19 Dec 2024):
+// holidays, breaks, teacher workdays and the remote-learning election day. Outside the school year it is summer.
+const FIRST_DAY = "2026-08-03";
+const LAST_DAY = "2027-05-27";
 const closedRange = (from: string, to: string, why: string) => {
   const out: Record<string, string> = {};
   for (let d = parseIso(from); isoDate(d) <= to; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) out[isoDate(d)] = why;
   return out;
 };
-export const NO_SCHOOL: Record<string, string> = {
+const NO_SCHOOL: Record<string, string> = {
+  "2026-09-07": "Labor Day",
+  ...closedRange("2026-09-21", "2026-09-25", "Fall break"),
+  "2026-10-12": "Holiday",
+  "2026-11-03": "Remote learning day (Election Day)",
   ...closedRange("2026-11-23", "2026-11-27", "Thanksgiving break"),
-  ...closedRange("2026-12-21", "2027-01-01", "Winter break"),
+  ...closedRange("2026-12-21", "2026-12-31", "Winter break"),
+  "2027-01-01": "New Year's Day",
+  "2027-01-04": "Teacher workday",
+  "2027-01-18": "Martin Luther King Jr. Day",
+  ...closedRange("2027-02-15", "2027-02-19", "February break"),
+  "2027-03-15": "Holiday",
+  ...closedRange("2027-04-05", "2027-04-09", "Spring break"),
 };
+
+// Why students have no school on this date, or null on a school day (weekends are handled separately).
+export function schoolClosed(date: string): string | null {
+  if (date < FIRST_DAY || date > LAST_DAY) return "Summer break";
+  return NO_SCHOOL[date] ?? null;
+}
 
 export function makeMenuLookup(posted: Record<string, MenuDay>) {
   const cycle = buildCycle(posted);
   return (d: Date): MenuResult => {
     const date = isoDate(d);
-    if (NO_SCHOOL[date]) return { date, menu: null, reason: "no-school" };
+    const pos0 = cyclePosition(d);
+    if (pos0 && schoolClosed(date)) return { date, menu: null, reason: "no-school" };
     const exact = posted[date];
     if (exact) return exact.closed ? { date, menu: null, reason: "no-menu" } : { date, menu: exact, source: "posted" };
     const pos = cyclePosition(d);
@@ -56,7 +75,7 @@ export function makeMenuLookup(posted: Record<string, MenuDay>) {
 }
 
 // The next school day that has a menu, starting from `from` (used when today is a weekend or has no menu).
-export function nextMenuDay(lookup: (d: Date) => MenuResult, from: Date, maxDays = 14): Date | null {
+export function nextMenuDay(lookup: (d: Date) => MenuResult, from: Date, maxDays = 21): Date | null {
   for (let i = 0; i < maxDays; i++) {
     const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i);
     if (lookup(d).menu) return d;

@@ -28,7 +28,7 @@ const DECISIONS = [
   { t: "A town you explore, with a flat version", why: "A town feels like a place to explore, not a form. Not everyone can use 3D, so every building is also a real button, and the whole town works in 2D.", proof: "Lighthouse accessibility: 100 on every page, on a phone and a laptop." },
   { t: "One set of colors, fonts and spacing", why: "Every page shares the same design tokens, header and tab bar, so people always know where they are.", proof: "Our main text on cream has a contrast ratio of 13.9:1. WCAG level AA asks for 4.5:1." },
   { t: "Comfort settings", why: "People read and move differently, so anyone can calm motion, enlarge text, raise contrast or use an easy-read font.", proof: "Atkinson Hyperlegible was designed by the Braille Institute for low vision." },
-  { t: "No accounts, nothing sent", why: "Our visitors are teens, many of them under 18, so age and hours stay on their own device.", proof: "The site has no login, and hours are saved only in the browser." },
+  { t: "No accounts, nothing sent", why: "Our visitors are teens, many of them under 18, so age and hours stay on their own device. A backup file moves them to another device.", proof: "The site has no login, and hours are saved only in the browser. Settings has Save my data and Load my data." },
   { t: "One layout that fits every screen", why: "Teens and families use different devices, and the site should work the same on all of them.", proof: "The site runs on laptop, tablet and phone, and pages reflow down to 320 pixels wide." },
 ];
 
@@ -198,7 +198,7 @@ export default function About() {
 
       <section id="privacy" tabIndex={-1} className={css.section} data-rise>
         <h2>Privacy</h2>
-        <p>We collect nothing. No accounts, no names, no emails, no locations. Your hours log, age, job hunt, stamps and settings stay in this browser, and the numbers on this page are counted on this device only. The only outside request is the Google map, and only when you press "Show map".</p>
+        <p>We collect nothing. No accounts, no emails, no locations. Your first name (if you add one), hours log, age, job hunt, lunch plan, stamps and settings stay in this browser. To keep a copy or move to another device, use Save my data in Settings: the file goes to your own downloads, not to us. The only outside request is the Google map, and only when you press "Show map".</p>
       </section>
 
       <section id="disclaimer" tabIndex={-1} className={css.section} data-rise>

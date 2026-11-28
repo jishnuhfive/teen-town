@@ -15,20 +15,20 @@ import { permit, jobHunt, JOB_STATUSES, newId, type JobStatus } from "../lib/tee
 import { workLimits, isSummerHours } from "../lib/workLimits";
 import { earn } from "../lib/stamps";
 import { iso, fromIso, fmtLongDay } from "../lib/dates";
-import { NO_SCHOOL } from "../lib/menuCycle";
+import { schoolClosed } from "../lib/menuCycle";
 import { fmt12 } from "../lib/hours";
 import { usePageReveal } from "../lib/reveal";
 import css from "./Work.module.css";
 
 const NO_AGE_FOUND = "We could not find a hiring age on the official pages for: Kroger, Walmart, McDonald's, Culver's, Burger King, Taco Bell, Panera, Jimmy John's and Lava Island. McDonald's and Culver's say the age varies by location.";
 
-// A weekday is a school day unless the district calendar says school is closed. A week is a school week unless it is
-// summer or school is closed all five weekdays.
-const isSchoolDay = (x: Date) => x.getDay() !== 0 && x.getDay() !== 6 && !NO_SCHOOL[iso(x)];
+// A weekday is a school day unless the district calendar says students are off. A week is a school week unless it is
+// summer or students are off all five weekdays.
+const isSchoolDay = (x: Date) => x.getDay() !== 0 && x.getDay() !== 6 && !schoolClosed(iso(x));
 const isSchoolWeek = (x: Date) => {
   if (isSummerHours(x)) return false;
   const monday = new Date(x.getFullYear(), x.getMonth(), x.getDate() - ((x.getDay() + 6) % 7));
-  return [0, 1, 2, 3, 4].some((i) => !NO_SCHOOL[iso(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i))]);
+  return [0, 1, 2, 3, 4].some((i) => !schoolClosed(iso(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i))));
 };
 
 function CanIWork() {
